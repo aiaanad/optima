@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Игровой хаб · ОПТИМА // ТЕТИС-7 и Моти-Тетрис</title>
+  <meta name="description" content="Портфолио браузерных игр и геймдизайн-документация: ОПТИМА // ТЕТИС-7 и Моти-Тетрис." />
+  <meta property="og:title" content="Игровой хаб · ОПТИМА // ТЕТИС-7 и Моти-Тетрис" />
+  <meta property="og:description" content="Портфолио браузерных игр и геймдизайн-документация: ОПТИМА // ТЕТИС-7 и Моти-Тетрис." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #120f0e;
+      --panel: #1b1614;
+      --panel-alt: #241d1a;
+      --border: #4a3c35;
+      --amber: #ffb347;
+      --teal: #4fd8c8;
+      --sakura: #ff8fb1;
+      --cream: #efe6d4;
+      --muted: #a6988a;
+      --gold: #d4b45c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 179, 71, 0.08), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(79, 216, 200, 0.07), transparent 45%),
+        var(--bg);
+      color: var(--cream);
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      line-height: 1.6;
+      padding: 36px 20px 48px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    header {
+      border: 2px solid var(--border);
+      background: var(--panel);
+      padding: 24px 26px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+    }
+
+    h1 {
+      font-family: "Press Start 2P", monospace;
+      font-size: clamp(16px, 2.5vw, 22px);
+      line-height: 1.5;
+      color: var(--amber);
+      margin-bottom: 12px;
+    }
+
+    .lead {
+      font-size: 14px;
+      color: var(--muted);
+      max-width: 720px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .card:hover {
+      border-color: var(--amber);
+      transform: translateY(-2px);
+    }
+
+    .card.sakura:hover {
+      border-color: var(--sakura);
+    }
+
+    .card h2 {
+      font-family: "Press Start 2P", monospace;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .card.sakura h2 {
+      color: #ffd3e1;
+    }
+
+    .card p {
+      font-size: 13px;
+      color: var(--cream);
+      opacity: 0.9;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 2px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--cream);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--cream);
+      background: #2f2622;
+    }
+
+    .btn.primary {
+      background: var(--amber);
+      border-color: #ffd38a;
+      color: #171210;
+    }
+
+    .btn.primary:hover {
+      background: #ffc56b;
+    }
+
+    .btn.sakura {
+      background: var(--sakura);
+      border-color: #ffc2d6;
+      color: #241219;
+    }
+
+    .btn.sakura:hover {
+      background: #ffa8c3;
+    }
+
+    .gdd-panel {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      padding: 20px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .gdd-info h3 {
+      font-size: 14px;
+      color: var(--teal);
+      margin-bottom: 4px;
+    }
+
+    .gdd-info p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    footer {
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>ИГРОВАЯ ВИТРИНА</h1>
+      <p class="lead">
+        Два самостоятельных браузерных проекта и геймдизайн-документация. Каждая игра работает полностью локально в браузере без установки.
+      </p>
+    </header>
+
+    <section class="grid" aria-label="Игры">
+      <article class="card">
+        <div>
+          <h2>ОПТИМА // ТЕТИС-7</h2>
+          <p>
+            Научно-фантастическая игра о системе планетарной оптимизации, устаревших допущениях и поиске воды на планете Тетис-7: пролог, модули «Геолог» и «Картограф», учебная валидация, 5 экспедиций и свободный полигон.
+          </p>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="./optima/">ИГРАТЬ В ОПТИМУ →</a>
+          <a class="btn" href="./gdd/optima-gdd.md">ГДД ОПТИМЫ</a>
+        </div>
+      </article>
+
+      <article class="card sakura">
+        <div>
+          <h2>МОТИ-ТЕТРИС</h2>
+          <p>
+            Японский кавайный тетрис со сладостями моти, лепестками сакуры, чиптюн-звуком и локальной таблицей рекордов. Упакован в один самодостаточный файл.
+          </p>
+        </div>
+        <div class="actions">
+          <a class="btn sakura" href="./mochi-tetris/">ИГРАТЬ В МОТИ-ТЕТРИС →</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="gdd-panel" aria-label="Документация">
+      <div class="gdd-info">
+        <h3>Геймдизайн-документация (GDD)</h3>
+        <p>Оглавление и рабочий документ ГДД для проекта «ОПТИМА // ТЕТИС-7» в папке <code>gdd/</code>.</p>
+      </div>
+      <div class="actions">
+        <a class="btn" href="./gdd/README.md">ОГЛАВЛЕНИЕ ГДД</a>
+        <a class="btn" href="./gdd/optima-gdd.md">ОТКРЫТЬ OPTIMA-GDD.MD</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>Статическая витрина · GitHub Pages</span>
+      <span>/optima/ · /mochi-tetris/ · /gdd/</span>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,4073 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>OPTIMA — Полная кампания прототипа (Тетис-7)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #171413;
+      --panel: #201c1a;
+      --panel-alt: #282320;
+      --border: #4a3f38;
+      --amber: #ffb347;
+      --teal: #4fd8c8;
+      --cream: #e8ddc4;
+      --gold: #d4b45c;
+      --muted: #9c8f80;
+      --danger: #e26d5c;
+      --ok: #78e89a;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0d0b0a;
+      color: var(--cream);
+      font-family: "Press Start 2P", monospace;
+      -webkit-font-smoothing: none;
+      font-smooth: never;
+    }
+
+    #letterbox {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0d0b0a;
+    }
+
+    #stage {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+      background: var(--bg);
+      border: 4px solid #352d28;
+      box-shadow: 0 0 0 2px #090807, 0 24px 64px rgba(0, 0, 0, 0.78);
+      display: grid;
+      grid-template-rows: 48px 544px 120px;
+      grid-template-columns: 880px 392px;
+      transform-origin: center center;
+      overflow: hidden;
+    }
+
+    #stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.11) 2px,
+        rgba(0, 0, 0, 0.11) 3px
+      );
+      z-index: 40;
+    }
+
+    #topbar {
+      grid-column: 1 / 3;
+      grid-row: 1;
+      background: var(--panel);
+      border-bottom: 3px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-title {
+      color: var(--amber);
+    }
+
+    .chapter-badge {
+      color: var(--teal);
+      font-size: 9px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #viewport-wrap {
+      grid-column: 1;
+      grid-row: 2;
+      position: relative;
+      background: #13100f;
+      border-right: 3px solid var(--border);
+      border-bottom: 3px solid var(--border);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #game-canvas {
+      width: 864px;
+      height: 536px;
+      display: block;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: crosshair;
+      background: #171413;
+    }
+
+    #dashboard {
+      grid-column: 2;
+      grid-row: 2;
+      background: var(--panel);
+      border-bottom: 3px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow-y: auto;
+    }
+
+    .dash-box {
+      background: var(--panel-alt);
+      border: 2px solid var(--border);
+      padding: 8px 9px;
+    }
+
+    .dash-title {
+      font-size: 9px;
+      color: var(--gold);
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    .dash-text {
+      font-size: 8px;
+      color: var(--cream);
+      line-height: 1.6;
+    }
+
+    .dash-sub {
+      font-size: 8px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    #canvas-hud {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      right: 10px;
+      pointer-events: none;
+      font-size: 8px;
+      line-height: 1.45;
+      color: var(--cream);
+      background: rgba(23, 20, 19, 0.88);
+      border: 2px solid var(--border);
+      padding: 5px 8px;
+      display: none;
+      z-index: 15;
+    }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 9px;
+      line-height: 1.5;
+      margin-top: 4px;
+    }
+
+    .metric-row span:first-child {
+      color: var(--muted);
+    }
+
+    .val-amber { color: var(--amber); }
+    .val-teal { color: var(--teal); }
+    .val-gold { color: var(--gold); }
+    .val-danger { color: var(--danger); }
+    .val-ok { color: var(--ok); }
+
+    .charge-bar {
+      display: grid;
+      gap: 2px;
+      height: 14px;
+      margin-top: 6px;
+    }
+
+    .charge-seg {
+      background: #302a26;
+      border: 1px solid #4d423b;
+    }
+
+    .charge-seg.on {
+      background: var(--amber);
+      border-color: #ffd38a;
+    }
+
+    .charge-seg.low {
+      background: var(--danger);
+      border-color: #ff9c8e;
+    }
+
+    .px-btn {
+      font-family: "Press Start 2P", monospace;
+      font-size: 9px;
+      line-height: 1.4;
+      padding: 9px 8px;
+      background: #2f2925;
+      color: var(--cream);
+      border: 2px solid #594c44;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .px-btn:hover:not(:disabled) {
+      background: #3c342f;
+      border-color: var(--cream);
+    }
+
+    .px-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .px-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .px-btn.primary {
+      background: #463119;
+      color: var(--amber);
+      border-color: var(--amber);
+      width: 100%;
+    }
+
+    .px-btn.primary:hover:not(:disabled) {
+      background: #5b4020;
+    }
+
+    .px-btn.teal {
+      background: #173a37;
+      color: var(--teal);
+      border-color: var(--teal);
+      width: 100%;
+    }
+
+    .px-btn.teal:hover:not(:disabled) {
+      background: #1f4c48;
+    }
+
+    .px-btn.danger {
+      background: #46201c;
+      color: var(--danger);
+      border-color: var(--danger);
+      width: 100%;
+    }
+
+    .px-btn.small {
+      padding: 6px 9px;
+      font-size: 8px;
+    }
+
+    .px-btn.active {
+      background: #1c3d3a;
+      color: var(--teal);
+      border-color: var(--teal);
+    }
+
+    .choice-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .choice-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 8px;
+    }
+
+    .slider-row input[type="range"] {
+      width: 135px;
+      accent-color: var(--amber);
+      cursor: pointer;
+    }
+
+    #event-log {
+      grid-column: 1 / 3;
+      grid-row: 3;
+      background: #12100f;
+      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .log-title {
+      font-size: 9px;
+      color: var(--gold);
+    }
+
+    #log-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 9px;
+      line-height: 1.4;
+    }
+
+    .log-entry {
+      color: var(--cream);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .log-entry.teal { color: var(--teal); }
+    .log-entry.amber { color: var(--amber); }
+    .log-entry.gold { color: var(--gold); }
+    .log-entry.danger { color: var(--danger); }
+    .log-entry.ok { color: var(--ok); }
+
+    /* Overlays inside viewport */
+    .stage-modal {
+      position: absolute;
+      left: 20px;
+      top: 18px;
+      max-width: 560px;
+      background: rgba(23, 20, 19, 0.95);
+      border: 3px solid var(--gold);
+      box-shadow: 0 0 0 2px #090807;
+      padding: 15px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 25;
+    }
+
+    .stage-modal.visible {
+      display: flex;
+    }
+
+    #chapter-modal {
+      position: absolute;
+      inset: 16px 24px;
+      background: rgba(23, 20, 19, 0.97);
+      border: 3px solid var(--amber);
+      padding: 14px 16px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 35;
+    }
+
+    #chapter-modal.visible {
+      display: flex;
+    }
+
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      overflow-y: auto;
+    }
+
+    .chapter-card {
+      text-align: left;
+      padding: 8px;
+      font-size: 8px;
+      line-height: 1.45;
+    }
+
+    #prologue-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 14px;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    #prologue-overlay.visible {
+      display: flex;
+    }
+
+    .pro-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .pro-progress {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(18, 15, 14, 0.88);
+      border: 2px solid var(--border);
+      padding: 5px 8px;
+      font-size: 8px;
+      color: var(--amber);
+    }
+
+    .pro-dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .pro-dot {
+      width: 14px;
+      height: 6px;
+      background: #2f2824;
+      border: 1px solid #4e423b;
+    }
+
+    .pro-dot.done {
+      background: var(--teal);
+      border-color: var(--teal);
+    }
+
+    .pro-dot.active {
+      background: var(--amber);
+      border-color: var(--cream);
+    }
+
+    .pro-card {
+      background: rgba(18, 15, 14, 0.92);
+      border: 2px solid var(--amber);
+      box-shadow: 0 0 0 2px #090807;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      pointer-events: auto;
+    }
+
+    .pro-kicker {
+      font-size: 8px;
+      color: var(--teal);
+    }
+
+    .pro-title {
+      font-size: 11px;
+      color: var(--gold);
+    }
+
+    .pro-text {
+      font-size: 9px;
+      line-height: 1.75;
+      color: var(--cream);
+    }
+
+    .pro-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .chapter-section-title {
+      font-size: 9px;
+      color: var(--teal);
+      margin: 6px 0 4px;
+      padding-bottom: 4px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .lesson-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .lesson-row.three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .lesson-tile {
+      padding: 6px 5px;
+      font-size: 8px;
+      line-height: 1.4;
+      text-align: left;
+    }
+
+    .lesson-tile.done {
+      border-color: var(--ok);
+    }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .polygon-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel-alt);
+      border: 2px solid var(--border);
+      padding: 8px 10px;
+    }
+
+    .phase-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
+    .phase-pill {
+      font-size: 7px;
+      text-align: center;
+      padding: 4px 2px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: #1c1816;
+    }
+
+    .phase-pill.active {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .phase-pill.done {
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .px-slider {
+      width: 100%;
+      accent-color: var(--amber);
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .sample-list {
+      max-height: 104px;
+      overflow-y: auto;
+      margin-top: 5px;
+      border-top: 1px solid var(--border);
+      padding-top: 4px;
+    }
+
+    .sample-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8px;
+      line-height: 1.55;
+      color: var(--cream);
+    }
+
+    .sample-row.best {
+      color: var(--gold);
+    }
+  </style>
+</head>
+<body>
+  <div id="letterbox">
+    <div id="stage">
+      <header id="topbar">
+        <div class="brand-group">
+          <span class="brand-title">ОПТИМА // ТЕТИС-7</span>
+          <span id="chapter-badge" class="chapter-badge">ПРОЛОГ: Высадка на Тетис-7</span>
+        </div>
+        <div class="header-actions">
+          <button id="chapters-btn" type="button" class="px-btn small primary">МЕНЮ ЭТАПОВ</button>
+          <button id="sound-btn" type="button" class="px-btn small">ЗВУК: ВКЛ</button>
+        </div>
+      </header>
+
+      <div id="viewport-wrap">
+        <canvas id="game-canvas" width="432" height="268"></canvas>
+        <div id="canvas-hud"></div>
+
+        <!-- Interactive Prologue Slideshow Overlay -->
+        <div id="prologue-overlay" aria-label="Вступительное слайд-шоу">
+          <div class="pro-top">
+            <div class="pro-progress">
+              <div id="pro-dots" class="pro-dots"></div>
+              <span id="pro-counter">КАДР 1/6</span>
+            </div>
+            <button id="pro-skip-btn" type="button" class="px-btn small">ПРОПУСТИТЬ ⏭</button>
+          </div>
+          <div class="pro-card">
+            <div id="pro-kicker" class="pro-kicker"></div>
+            <div id="pro-title" class="pro-title"></div>
+            <div id="pro-text" class="pro-text"></div>
+            <div class="pro-actions">
+              <button id="pro-prev-btn" type="button" class="px-btn small">← НАЗАД</button>
+              <button id="pro-next-btn" type="button" class="px-btn small primary">ДАЛЕЕ →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Outcome / Lore Modal -->
+        <div id="stage-modal" class="stage-modal" role="dialog" aria-label="Сводка этапа">
+          <div id="modal-title" class="dash-title" style="font-size:11px; margin:0;"></div>
+          <div id="modal-body" class="dash-text"></div>
+          <div id="modal-stats" style="border-top:2px solid var(--border); border-bottom:2px solid var(--border); padding:8px 0;"></div>
+          <div id="modal-actions" class="choice-row"></div>
+        </div>
+
+        <!-- Chapter Select Overlay -->
+        <div id="chapter-modal" role="dialog" aria-label="Меню этапов">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="dash-title" style="margin:0; font-size:11px;">МЕНЮ ЭТАПОВ И ЭКСПЕДИЦИЙ</span>
+            <button id="close-chapters-btn" type="button" class="px-btn small">ЗАКРЫТЬ</button>
+          </div>
+          <div id="chapter-grid" style="overflow-y:auto; display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </div>
+
+      <aside id="dashboard"></aside>
+
+      <footer id="event-log">
+        <div class="log-title">БОРТОВОЙ ЖУРНАЛ ЭКСПЕДИЦИИ</div>
+        <div id="log-lines"></div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =========================================================
+      // 1. Scale 1280x720 desktop 16:9 viewport
+      // =========================================================
+      var stageEl = document.getElementById("stage");
+      function fitStage() {
+        var scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+        stageEl.style.transform = "scale(" + scale.toFixed(6) + ")";
+      }
+      window.addEventListener("resize", fitStage);
+      fitStage();
+
+      // =========================================================
+      // 2. Optional WebAudio Synth
+      // =========================================================
+      var soundOn = true;
+      var audioCtx = null;
+
+      function getAudio() {
+        if (!soundOn) return null;
+        if (!audioCtx) {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function tone(freq, dur, type, vol, delay, endFreq) {
+        var ctx = getAudio();
+        if (!ctx) return;
+        var t0 = ctx.currentTime + (delay || 0);
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = type || "square";
+        osc.frequency.setValueAtTime(freq, t0);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.linearRampToValueAtTime(vol || 0.035, t0 + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.02);
+      }
+
+      function sfxDrill() {
+        tone(210, 0.08, "sawtooth", 0.04, 0, 105);
+        tone(460, 0.07, "triangle", 0.035, 0.09, 600);
+      }
+      function sfxScan() {
+        tone(540, 0.05, "triangle", 0.03, 0, 720);
+      }
+      function sfxWin() {
+        tone(392, 0.1, "square", 0.035, 0);
+        tone(523.25, 0.1, "square", 0.035, 0.1);
+        tone(659.25, 0.18, "square", 0.04, 0.2);
+      }
+      function sfxCrash() {
+        tone(170, 0.18, "sawtooth", 0.05, 0, 75);
+        tone(110, 0.24, "square", 0.04, 0.14, 55);
+      }
+      function sfxClick() {
+        tone(500, 0.04, "square", 0.022, 0);
+      }
+
+      // =========================================================
+      // 3. Canvas & Pixel Primitives (432 x 268)
+      // =========================================================
+      var canvas = document.getElementById("game-canvas");
+      var ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+
+      var CW = 432;
+      var CH = 268;
+      var PLOT_L = 36;
+      var PLOT_R = 412;
+      var PLOT_W = PLOT_R - PLOT_L; // 376 px
+      var PLOT_T = 26;
+      var PLOT_B = 228;
+      var PLOT_H = PLOT_B - PLOT_T; // 202 px
+
+      var Y_MIN = -14;
+      var Y_MAX = 56;
+
+      var C = {
+        skyTop: "#1f1614",
+        skyMid: "#36231c",
+        skyLow: "#533425",
+        mesaFar: "#3e271e",
+        mesaNear: "#2c1c17",
+        sandTop: "#d89a56",
+        sandMid: "#b5743c",
+        clay: "#84482c",
+        rock: "#4d2f25",
+        bedrock: "#2c1e1a",
+        fogA: "#2a201b",
+        fogB: "#1e1714",
+        amber: "#ffb347",
+        teal: "#4fd8c8",
+        cream: "#e8ddc4",
+        gold: "#d4b45c",
+        danger: "#e26d5c",
+        ok: "#78e89a",
+        muted: "#9c8f80",
+        axis: "#695b51",
+        grid: "#2e2622",
+      };
+
+      function pRect(x, y, w, h, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(x | 0, y | 0, w | 0, h | 0);
+      }
+
+      function pPixel(x, y, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(x | 0, y | 0, 1, 1);
+      }
+
+      function pLine(x0, y0, x1, y1, color, dashStep) {
+        x0 |= 0; y0 |= 0; x1 |= 0; y1 |= 0;
+        var dx = Math.abs(x1 - x0);
+        var dy = -Math.abs(y1 - y0);
+        var sx = x0 < x1 ? 1 : -1;
+        var sy = y0 < y1 ? 1 : -1;
+        var err = dx + dy;
+        var step = 0;
+        ctx.fillStyle = color;
+        while (true) {
+          if (!dashStep || step % (dashStep * 2) < dashStep) {
+            ctx.fillRect(x0, y0, 1, 1);
+          }
+          if (x0 === x1 && y0 === y1) break;
+          var e2 = 2 * err;
+          if (e2 >= dy) { err += dy; x0 += sx; }
+          if (e2 <= dx) { err += dx; y0 += sy; }
+          step++;
+        }
+      }
+
+      var MINI_FONT = {
+        "0":[7,5,5,5,7],"1":[2,6,2,2,7],"2":[7,1,7,4,7],"3":[7,1,7,1,7],
+        "4":[5,5,7,1,1],"5":[7,4,7,1,7],"6":[7,4,7,5,7],"7":[7,1,1,2,2],
+        "8":[7,5,7,5,7],"9":[7,5,7,1,7],".":[0,0,0,0,2],"-":[0,0,7,0,0],
+        ":":[0,2,0,2,0],"x":[0,5,2,5,0],"f":[3,4,7,4,4],"R":[6,5,6,5,5],"L":[4,4,4,4,7],
+        "A":[2,5,7,5,5],"B":[6,5,6,5,6],"C":[7,4,4,4,7],"D":[6,5,5,5,6],
+        "=":[0,7,0,7,0]," ":[0,0,0,0,0],"*":[5,2,7,2,5],
+      };
+
+      function drawMini(text, x, y, color, center) {
+        var s = String(text);
+        var w = s.length * 4 - 1;
+        var sx = center ? (x - w / 2) | 0 : x | 0;
+        var sy = y | 0;
+        ctx.fillStyle = color;
+        for (var i = 0; i < s.length; i++) {
+          var g = MINI_FONT[s[i]];
+          if (!g) continue;
+          for (var r = 0; r < 5; r++) {
+            for (var c = 0; c < 3; c++) {
+              if ((g[r] >> (2 - c)) & 1) ctx.fillRect(sx + i * 4 + c, sy + r, 1, 1);
+            }
+          }
+        }
+      }
+
+      function clientToCanvasPixel(clientX, clientY) {
+        var rect = canvas.getBoundingClientRect();
+        return {
+          px: (clientX - rect.left) * (canvas.width / rect.width),
+          py: (clientY - rect.top) * (canvas.height / rect.height),
+        };
+      }
+
+      // =========================================================
+      // 4. Story Chapters Definition
+      // =========================================================
+      var CHAPTERS = [
+        {
+          id: "PROLOGUE",
+          badge: "ПРОЛОГ",
+          title: "Высадка на Тетис-7",
+          cardLabel: "ПРОЛОГ — Высадка на Тетис-7",
+          desc: "Почему ОПТИМА ошиблась, устройство террасы и план подготовки.",
+        },
+        {
+          id: "ACT1_EP1",
+          badge: "ОБУЧЕНИЕ · ГЕОЛОГ 1/6",
+          title: "Наугад",
+          cardLabel: "1. Наугад",
+          desc: "Поиск без подсказок.",
+        },
+        {
+          id: "ACT1_EP2",
+          badge: "ОБУЧЕНИЕ · ГЕОЛОГ 2/6",
+          title: "Крутизна земли",
+          cardLabel: "2. Крутизна",
+          desc: "Линии вниз от замеров.",
+        },
+        {
+          id: "ACT1_EP3",
+          badge: "ОБУЧЕНИЕ · ГЕОЛОГ 3/6",
+          title: "Нижняя граница",
+          cardLabel: "3. Зигзаг",
+          desc: "Отсечение лишнего.",
+        },
+        {
+          id: "ACT1_EP4",
+          badge: "ОБУЧЕНИЕ · ГЕОЛОГ 4/6",
+          title: "Выбор места",
+          cardLabel: "4. Выбор",
+          desc: "Где ещё дёшево.",
+        },
+        {
+          id: "ACT1_EP5",
+          badge: "ОБУЧЕНИЕ · ГЕОЛОГ 5/6",
+          title: "Остановка",
+          cardLabel: "5. Стоп",
+          desc: "Запас ошибки.",
+        },
+        {
+          id: "ACT1_EP6",
+          badge: "ОБУЧЕНИЕ · ГЕОЛОГ 6/6",
+          title: "Сборка правила",
+          cardLabel: "6. Правило",
+          desc: "Автомат и архив.",
+        },
+        {
+          id: "ACT2_EP1",
+          badge: "ОБУЧЕНИЕ · КАРТОГРАФ 1/3",
+          title: "Грубая сетка",
+          cardLabel: "1. Сетка и зум",
+          desc: "Выборочные пробы.",
+        },
+        {
+          id: "ACT2_EP2",
+          badge: "ОБУЧЕНИЕ · КАРТОГРАФ 2/3",
+          title: "Ловушка",
+          cardLabel: "2. Ловушка",
+          desc: "Пропуск узкой полки.",
+        },
+        {
+          id: "ACT2_EP3",
+          badge: "ОБУЧЕНИЕ · КАРТОГРАФ 3/3",
+          title: "Настройка",
+          cardLabel: "3. Настройка",
+          desc: "Размер сетки и выбор.",
+        },
+        {
+          id: "TUTORIAL_VAL",
+          badge: "ОБУЧЕНИЕ · УЧЕБНАЯ ВАЛИДАЦИЯ",
+          title: "Пробная проверка",
+          cardLabel: "Учебная валидация — первый полный цикл",
+          desc: "Геолог → Картограф → Проверка грунтом (без подсказок, но с мягким запасом топлива и зарядов).",
+        },
+      ];
+
+      var PROLOGUE_SLIDES = [
+        {
+          kicker: "КАДР 1/6 · ТЕТИС-7 · СОЛНЕЧНЫЙ ЦИКЛ 4109",
+          title: "Тишина на Тетис-7",
+          text: "Цивилизация Предтеч доверила все решения планетарной системе <b>ОПТИМА</b>. Система не восстала, не сошла с ума и не сломалась — она продолжала идеально делать то, что ей поручили.<br><br><i>«Машина была исправна. Устарели допущения. И некому было это заметить».</i>",
+          log: "Тетис-7: станция ОПТИМА исправна, но гонит воду по мёртвым координатам.",
+        },
+        {
+          kicker: "КАДР 2/6 · ДИАГНОСТИКА АРХИВА",
+          title: "Погибла модель мира",
+          text: "Планета менялась, а допущения внутри модулей — нет. Пока держался запас прочности, ошибки казались мелочью. Когда аномалии накопились, ОПТИМА выдала безупречные расчёты для планеты, которой больше не было. Последние записи Предтеч — спокойные протоколы оптимизации.",
+          log: "Архив Предтеч: отклонения скрывались запасом прочности, пока модель мира не разошлась с планетой.",
+        },
+        {
+          kicker: "КАДР 3/6 · ЦЕЛЬ КОЛОНИЗАЦИИ",
+          title: "Что такое терраса и из чего она состоит",
+          text: "Чтобы основать живой оазис колонии — <b>террасу</b>, нужны три опоры:<br>• <b>Скважина</b> — подаёт воду (цена бурения в <b>МДж</b>);<br>• <b>Опорная плита</b> — держит купол (<b>риск опор, ед.</b>);<br>• <b>Сверка с грунтом</b> — подтверждает расчёт на месте.",
+          log: "Паспорт террасы: скважина (МДж), опорная плита (риск ед.) и обязательная сверка с грунтом.",
+        },
+        {
+          kicker: "КАДР 4/6 · УСТРОЙСТВО МАШИНЫ",
+          title: "Два компонента ОПТИМЫ и их допущения",
+          text: "Вы не чините железо — вы перенастраиваете два рабочих программных компонента системы:<br>• <b>Модуль «Геолог»</b> ищет скважину по допущениям о <b>крутизне породы (МДж/км)</b> и <b>лимите переплаты (МДж)</b>.<br>• <b>Модуль «Картограф»</b> ищет плиту по <b>размеру сетки</b> и <b>числу зон для зума</b>.",
+          log: "Компоненты ОПТИМЫ: модули «Геолог» и «Картограф» исправны, но требуют новых допущений.",
+        },
+        {
+          kicker: "КАДР 5/6 · ПОЛЕВЫЕ ДАТЧИКИ И ВАЛИДАЦИЯ",
+          title: "Откуда берутся ответы — и зачем Валидация",
+          text: "Старый архив лжёт, поэтому цифры приходят вживую с <b>полевых датчиков разведывательного дрона</b> и <b>контрольного зонда</b> в выбранных вами точках. Топливо и заряды не дадут промерить всё подряд — после настройки модулей решение проверяет <b>Валидация</b> на реальном грунте.",
+          log: "Телеметрия: ответы снимаются вживую с датчиков дрона и контрольного зонда, а не из архива.",
+        },
+        {
+          kicker: "КАДР 6/6 · ПОРЯДОК ПОДГОТОВКИ КОЛОНИСТА",
+          title: "Три шага к новой колонии",
+          text: "<b>1. Изучить компоненты:</b> в уроках по Геологу и Картографу вы увидите открытую математику расчётов и подберёте им верные параметры.<br><b>2. Пройти Учебную валидацию:</b> проведёте оба модуля и проверку грунтом без подсказок.<br><b>3. Основать 5 новых террас</b> на изменчивой планете Тетис-7.",
+          log: "Маршрут подготовки открыт: модули 1 и 2 → Учебная валидация → 5 экспедиций колонизации.",
+        },
+      ];
+
+      var STORY_EXPEDITIONS = [
+        {
+          num: 1,
+          id: "STORY_1",
+          title: "Дюнное плато",
+          desc: "Плавный склон и широкая полка на карте — первая боевая экспедиция без подсказок.",
+          seed: 101,
+          archIdx: 0,
+          epsGoal: 1.15,
+          fuelMult: 1.28,
+          fuelPad: 14,
+          lTolLow: 0.86,
+          lTolHigh: 6,
+          gridN: 4,
+          keepLimit: 2,
+          maxScans: 18,
+          landGoal: 4.8,
+          shelfRadius: 1.15,
+          decoyCount: 1,
+        },
+        {
+          num: 2,
+          id: "STORY_2",
+          title: "Двойной разлом",
+          desc: "Две похожие долины на разных краях (осторожнее с перелётами) и ложная низина в 2D.",
+          seed: 207,
+          archIdx: 1,
+          epsGoal: 0.90,
+          fuelMult: 1.20,
+          fuelPad: 10,
+          lTolLow: 0.89,
+          lTolHigh: 5,
+          gridN: 5,
+          keepLimit: 2,
+          maxScans: 20,
+          landGoal: 4.2,
+          shelfRadius: 1.05,
+          decoyCount: 1,
+        },
+        {
+          num: 3,
+          id: "STORY_3",
+          title: "Узкий каньон",
+          desc: "Высокая крутизна L (риск недооценить!) и узкая посадочная полка — нужен точный зум.",
+          seed: 319,
+          archIdx: 2,
+          epsGoal: 0.75,
+          fuelMult: 1.15,
+          fuelPad: 8,
+          lTolLow: 0.90,
+          lTolHigh: 4,
+          gridN: 5,
+          keepLimit: 2,
+          maxScans: 19,
+          landGoal: 3.8,
+          shelfRadius: 0.95,
+          decoyCount: 2,
+        },
+        {
+          num: 4,
+          id: "STORY_4",
+          title: "Ступенчатая терраса",
+          desc: "Резкий обрыв грунта и плотный бюджет как на перелёты, так и на сканирование 2D.",
+          seed: 433,
+          archIdx: 3,
+          epsGoal: 0.65,
+          fuelMult: 1.12,
+          fuelPad: 6,
+          lTolLow: 0.91,
+          lTolHigh: 4,
+          gridN: 5,
+          keepLimit: 2,
+          maxScans: 19,
+          landGoal: 3.5,
+          shelfRadius: 0.90,
+          decoyCount: 2,
+        },
+        {
+          num: 5,
+          id: "STORY_5",
+          title: "Главный водозабор",
+          desc: "Кульминация: обманчивый оазис Предтеч, строгий допуск переплаты и жёсткая валидация.",
+          seed: 577,
+          archIdx: 4,
+          epsGoal: 0.55,
+          fuelMult: 1.10,
+          fuelPad: 5,
+          lTolLow: 0.92,
+          lTolHigh: 4,
+          gridN: 6,
+          keepLimit: 2,
+          maxScans: 22,
+          landGoal: 3.3,
+          shelfRadius: 0.88,
+          decoyCount: 2,
+        },
+      ];
+
+      // =========================================================
+      // 5. Campaign Runtime State
+      // =========================================================
+      var app = {
+        chapterId: "PROLOGUE",
+        logs: [],
+        particles: [],
+        shakeFrames: 0,
+        tick: 0,
+        hoverPx: null,
+        hoverPy: null,
+
+        // Prologue state
+        prologueStep: 0,
+
+        // 1D Geologist state
+        g: {
+          fn: null,
+          L: 16,
+          eps: 1.4,
+          budget: 10,
+          charges: 10,
+          samples: [],
+          valleys: [],
+          deepest: null,
+          best: null,
+          gap: Infinity,
+          prunedPct: 0,
+          trueMin: { x: 5, f: 2 },
+          revealed: false,
+          done: false,
+          won: false,
+          droneX: 5,
+          droneTargetX: 5,
+          drillAnim: null,
+          // Episode-specific
+          predictCorrect: 0,
+          predictGoal: 4,
+          protoStep: 0,
+          ruleChoices: { r: null, sel: null, stop: null },
+          autoTimer: null,
+          calEps: 1.5,
+          calBudget: 14,
+        },
+
+        // 2D Cartographer state
+        c2: {
+          scenario: "normal", // "normal" | "trap" | "calibrate" | "expedition"
+          bounds: { x0: 0, x1: 10, y0: 0, y1: 10 },
+          gridN: 4,
+          keepLimit: 2,
+          cells: [],
+          phase: "PLAY", // "PLAY" | "LANDING" | "DONE"
+          droneX: 5,
+          droneY: 5,
+          droneTargetX: 5,
+          droneTargetY: 5,
+          scansLeft: 18,
+          maxScans: 18,
+          scansUsed: 0,
+          zoomDepth: 0,
+          landerAnim: null,
+          landedPoint: null,
+          globalRange: { min: 1.8, max: 35.0 },
+          bestScanned: null,
+          calGridN: 6,
+          calKeep: 3,
+          rulePicked: null,
+        },
+
+        // Unified 3-phase Expedition (Trial Validation, Story 1..5, Free Polygon)
+        expedition: {
+          mode: "STORY_1", // "TUTORIAL_VAL" | "STORY_1".."STORY_5" | "FREE"
+          storyNum: 1,
+          seed: 101,
+          difficulty: "normal", // "normal" | "hard" | "expert"
+          title: "Дюнное плато",
+          phase: "GEO", // "GEO" | "CARTO" | "VALIDATE"
+          viewMode: "1D", // "1D" | "2D" (post-mortem toggle during VALIDATE)
+          archetype: "Плавный склон",
+          epsGoal: 1.15,
+          fuel: 100,
+          maxFuel: 100,
+          drillCost: 6,
+          moveRate: 10,
+          trueL: 14,
+          minValidL: 12,
+          maxValidL: 20,
+          playerL: 20,
+          landGoal: 4.5,
+          gridN: 4,
+          keepLimit: 2,
+          maxScans: 18,
+          spec2D: null,
+          geoResult: null,
+          result: null,
+        },
+
+        progress: {
+          tutorialDone: {},
+          tutorialValDone: false,
+          storyUnlocked: 1,
+          storyDone: {},
+          freeWins: 0,
+          freeDiff: "normal",
+        },
+      };
+
+      // Ambient desert dust specks
+      var dust = [];
+      for (var i = 0; i < 40; i++) {
+        dust.push({
+          x: Math.random() * CW,
+          y: Math.random() * CH,
+          spd: 0.4 + Math.random() * 1.1,
+          len: 1 + ((Math.random() * 2) | 0),
+        });
+      }
+
+      // =========================================================
+      // 6. Logging & Modal Helpers
+      // =========================================================
+      function logMsg(text, tone) {
+        app.logs.push({ text: text, tone: tone || "cream" });
+        if (app.logs.length > 5) app.logs.shift();
+        var box = document.getElementById("log-lines");
+        box.innerHTML = "";
+        for (var i = 0; i < app.logs.length; i++) {
+          var div = document.createElement("div");
+          div.className = "log-entry " + app.logs[i].tone;
+          div.textContent = "> " + app.logs[i].text;
+          box.appendChild(div);
+        }
+      }
+
+      function hideModal() {
+        document.getElementById("stage-modal").classList.remove("visible");
+      }
+
+      function showModal(title, bodyHtml, statsRows, buttons) {
+        var m = document.getElementById("stage-modal");
+        document.getElementById("modal-title").textContent = title;
+        document.getElementById("modal-body").innerHTML = bodyHtml;
+
+        var st = document.getElementById("modal-stats");
+        st.innerHTML = "";
+        if (!statsRows || statsRows.length === 0) {
+          st.style.display = "none";
+        } else {
+          st.style.display = "block";
+          for (var i = 0; i < statsRows.length; i++) {
+            var row = document.createElement("div");
+            row.className = "metric-row";
+            row.innerHTML =
+              "<span>" + statsRows[i][0] + "</span>" +
+              "<span class='" + (statsRows[i][2] || "val-amber") + "'>" + statsRows[i][1] + "</span>";
+            st.appendChild(row);
+          }
+        }
+
+        var act = document.getElementById("modal-actions");
+        act.innerHTML = "";
+        act.style.gridTemplateColumns = buttons.length >= 3 ? "repeat(3, 1fr)" : buttons.length === 2 ? "1fr 1fr" : "1fr";
+        for (var b = 0; b < buttons.length; b++) {
+          (function (btnDef) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "px-btn " + (btnDef.cls || "primary");
+            btn.textContent = btnDef.label;
+            btn.addEventListener("click", function () {
+              sfxClick();
+              btnDef.onClick();
+            });
+            act.appendChild(btn);
+          })(buttons[b]);
+        }
+
+        m.classList.add("visible");
+      }
+
+      // =========================================================
+      // 7. 1D Geologist Math (Piyavskii-Shubert)
+      // =========================================================
+      function domainXToPx(x) {
+        return Math.round(PLOT_L + (x / 10) * PLOT_W);
+      }
+
+      function pxToDomainX(px) {
+        return Math.max(0.02, Math.min(9.98, ((px - PLOT_L) / PLOT_W) * 10));
+      }
+
+      function domainYToPy(y) {
+        return Math.round(PLOT_B - ((y - Y_MIN) / (Y_MAX - Y_MIN)) * PLOT_H);
+      }
+
+      function findMin1D(fn) {
+        var bx = 0, bf = Infinity;
+        for (var i = 0; i <= 2000; i++) {
+          var x = (i / 2000) * 10;
+          var v = fn(x);
+          if (v < bf) { bf = v; bx = x; }
+        }
+        return { x: bx, f: bf };
+      }
+
+      function evalSaw1D(x) {
+        var g = app.g;
+        var best = -Infinity;
+        for (var i = 0; i < g.samples.length; i++) {
+          var v = g.samples[i].f - g.L * Math.abs(x - g.samples[i].x);
+          if (v > best) best = v;
+        }
+        return best;
+      }
+
+      function recompute1D() {
+        var g = app.g;
+        g.samples.sort(function (a, b) { return a.x - b.x; });
+        var best = g.samples[0];
+        for (var i = 1; i < g.samples.length; i++) {
+          if (g.samples[i].f < best.f) best = g.samples[i];
+        }
+        g.best = best;
+
+        var valleys = [];
+        var deepest = null;
+        for (var k = 0; k < g.samples.length - 1; k++) {
+          var a = g.samples[k].x, b = g.samples[k + 1].x;
+          var fa = g.samples[k].f, fb = g.samples[k + 1].f;
+          var R = (fa + fb - g.L * (b - a)) / 2;
+          var xStar = (a + b) / 2 - (fb - fa) / (2 * g.L);
+          var v = { a: a, b: b, fa: fa, fb: fb, R: R, xStar: xStar };
+          valleys.push(v);
+          if (!deepest || v.R < deepest.R) deepest = v;
+        }
+        g.valleys = valleys;
+        g.deepest = deepest;
+        g.gap = deepest ? best.f - deepest.R : 0;
+
+        var pruned = 0;
+        for (var p = 0; p <= 400; p++) {
+          var px = (p / 400) * 10;
+          if (evalSaw1D(px) > best.f + 1e-6) pruned++;
+        }
+        g.prunedPct = Math.round((pruned / 401) * 100);
+      }
+
+      function spawnSandBurst(px, py, color) {
+        var cols = [color || C.amber, C.sandTop, C.cream, C.gold];
+        for (var i = 0; i < 16; i++) {
+          var ang = -Math.PI * (0.1 + Math.random() * 0.8);
+          var spd = 0.7 + Math.random() * 2.0;
+          app.particles.push({
+            x: px, y: py,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 0.3,
+            life: 14 + ((Math.random() * 12) | 0),
+            color: cols[i % cols.length],
+          });
+        }
+      }
+
+      // =========================================================
+      // 8. 2D Cartographer Desert Terrain & Shrinking Grid
+      // =========================================================
+      function evalExpedition2D(x, y, spec2D) {
+        var val = 19.5 + 0.16 * ((x - 5) * (x - 5) + (y - 5) * (y - 5));
+        for (var i = 0; i < spec2D.decoys.length; i++) {
+          var d = spec2D.decoys[i];
+          val -= d.depth * Math.exp(-((x - d.x) * (x - d.x) + (y - d.y) * (y - d.y)) / d.radius);
+        }
+        var d2Safe = (x - spec2D.safeX) * (x - spec2D.safeX) + (y - spec2D.safeY) * (y - spec2D.safeY);
+        // Broad outer approach basin so nearby coarse cells hint at the canyon, plus narrow inner landing shelf
+        val -= spec2D.outerDepth * Math.exp(-d2Safe / spec2D.outerRadius);
+        val -= spec2D.safeDepth * Math.exp(-d2Safe / spec2D.shelfRadius);
+        val += 1.4 * Math.sin(x * spec2D.ridgeFreq + spec2D.ridgePhase) * Math.cos(y * 0.9);
+        return Math.max(1.5, val);
+      }
+
+      function evalDesert2D(x, y, scenario) {
+        if (scenario === "expedition" && app.expedition.spec2D) {
+          return evalExpedition2D(x, y, app.expedition.spec2D);
+        }
+        if (scenario === "trap") {
+          // Broad tempting basin near (3.35, 3.35) with hidden fault,
+          // plus a very narrow safe canyon shelf at (7.95, 6.85) (cost ~1.8) that coarse 4x4 misses!
+          var base = 18 + 0.28 * ((x - 5) * (x - 5) + (y - 5) * (y - 5));
+          var broadBasin = -14.8 * Math.exp(-((x - 3.35) * (x - 3.35) + (y - 3.35) * (y - 3.35)) / 4.2);
+          var narrowShelf = -23.5 * Math.exp(-((x - 7.95) * (x - 7.95) + (y - 6.85) * (y - 6.85)) / 0.14);
+          var ridge = 2.4 * Math.sin(x * 1.1) * Math.cos(y * 0.9);
+          return Math.max(1.8, base + broadBasin + narrowShelf + ridge);
+        }
+        if (scenario === "calibrate") {
+          var baseC = 19 + 0.22 * ((x - 5) * (x - 5) + (y - 5) * (y - 5));
+          var localC = -11.5 * Math.exp(-((x - 2.6) * (x - 2.6) + (y - 7.2) * (y - 7.2)) / 4.5);
+          var outerShelf = -8.5 * Math.exp(-((x - 7.5) * (x - 7.5) + (y - 2.5) * (y - 2.5)) / 3.8);
+          var innerShelf = -14.0 * Math.exp(-((x - 7.5) * (x - 7.5) + (y - 2.5) * (y - 2.5)) / 0.55);
+          return Math.max(1.5, baseC + localC + outerShelf + innerShelf + 1.6 * Math.cos(x + y));
+        }
+        // Standard smooth desert basin near (6.4, 4.1)
+        var d2 = (x - 6.4) * (x - 6.4) + (y - 4.1) * (y - 4.1);
+        return Math.max(1.8, 2.2 + 0.72 * d2 + 2.4 * Math.sin(x * 0.9) * Math.cos(y * 0.8));
+      }
+
+      function computeGlobalRange2D(scenario) {
+        var mn = Infinity, mx = -Infinity;
+        for (var i = 0; i <= 80; i++) {
+          for (var j = 0; j <= 80; j++) {
+            var v = evalDesert2D((i / 80) * 10, (j / 80) * 10, scenario);
+            if (v < mn) mn = v;
+            if (v > mx) mx = v;
+          }
+        }
+        return { min: mn, max: mx };
+      }
+
+      function buildCartoGrid() {
+        var c2 = app.c2;
+        var b = c2.bounds;
+        var n = c2.gridN;
+        var dx = (b.x1 - b.x0) / n;
+        var dy = (b.y1 - b.y0) / n;
+        c2.cells = [];
+        for (var gy = 0; gy < n; gy++) {
+          for (var gx = 0; gx < n; gx++) {
+            var x0 = b.x0 + gx * dx;
+            var x1 = x0 + dx;
+            var y0 = b.y0 + gy * dy;
+            var y1 = y0 + dy;
+            var cx = (x0 + x1) / 2;
+            var cy = (y0 + y1) / 2;
+            c2.cells.push({
+              gx: gx, gy: gy,
+              x0: x0, x1: x1, y0: y0, y1: y1,
+              cx: cx, cy: cy,
+              cost: null, // Computed lazily ONLY when the player clicks this cell!
+              scanned: false,
+              selected: false,
+            });
+          }
+        }
+      }
+
+      function shrinkCartoGrid() {
+        var c2 = app.c2;
+        var chosen = c2.cells.filter(function (c) { return c.selected; });
+        if (chosen.length === 0) return;
+
+        var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (var i = 0; i < chosen.length; i++) {
+          if (chosen[i].x0 < minX) minX = chosen[i].x0;
+          if (chosen[i].x1 > maxX) maxX = chosen[i].x1;
+          if (chosen[i].y0 < minY) minY = chosen[i].y0;
+          if (chosen[i].y1 > maxY) maxY = chosen[i].y1;
+        }
+        c2.bounds = { x0: minX, x1: maxX, y0: minY, y1: maxY };
+        c2.zoomDepth += 1;
+        c2.droneX = (minX + maxX) / 2;
+        c2.droneY = (minY + maxY) / 2;
+        c2.droneTargetX = c2.droneX;
+        c2.droneTargetY = c2.droneY;
+        buildCartoGrid();
+        c2.phase = "PLAY";
+        var stepKm = ((maxX - minX) / c2.gridN).toFixed(2);
+        logMsg("Зум ×" + (c2.zoomDepth + 1) + ": область сужена [" + minX.toFixed(1) + ".." + maxX.toFixed(1) + "] × [" + minY.toFixed(1) + ".." + maxY.toFixed(1) + "], шаг " + stepKm + " км", "teal");
+        updateCanvasHud();
+        renderDashboard();
+      }
+
+      function triggerCartoLanding() {
+        var c2 = app.c2;
+        var scannedInView = c2.cells.filter(function (c) { return c.scanned; });
+        var target = null;
+        if (scannedInView.length > 0) {
+          target = scannedInView[0];
+          for (var i = 1; i < scannedInView.length; i++) {
+            if (scannedInView[i].cost < target.cost) target = scannedInView[i];
+          }
+          c2.landedPoint = { x: target.cx, y: target.cy, cost: target.cost };
+        } else if (c2.bestScanned) {
+          c2.landedPoint = { x: c2.bestScanned.x, y: c2.bestScanned.y, cost: c2.bestScanned.cost };
+        } else {
+          return;
+        }
+        c2.phase = "LANDING";
+        c2.landerAnim = { frame: 0, total: 24, x: c2.landedPoint.x, y: c2.landedPoint.y };
+        sfxDrill();
+      }
+
+      // =========================================================
+      // 9. Progress Persistence, Expedition Generator & Chapters
+      // =========================================================
+      var PROGRESS_STORAGE_KEY = "optima_expeditions_v2";
+
+      function loadProgress() {
+        try {
+          var raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
+          if (!raw) return;
+          var p = JSON.parse(raw);
+          if (p && p.tutorialDone) app.progress.tutorialDone = p.tutorialDone;
+          if (p && typeof p.tutorialValDone === "boolean") app.progress.tutorialValDone = p.tutorialValDone;
+          if (p && typeof p.storyUnlocked === "number") app.progress.storyUnlocked = Math.max(1, Math.min(5, p.storyUnlocked));
+          if (p && p.storyDone) app.progress.storyDone = p.storyDone;
+          if (p && typeof p.freeWins === "number") app.progress.freeWins = p.freeWins;
+          if (p && (p.freeDiff === "normal" || p.freeDiff === "hard" || p.freeDiff === "expert")) app.progress.freeDiff = p.freeDiff;
+        } catch (e) { /* ignore storage errors */ }
+      }
+
+      function saveProgress() {
+        try {
+          window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(app.progress));
+        } catch (e) { /* ignore storage errors */ }
+      }
+
+      loadProgress();
+
+      function mulberry32(seed) {
+        var a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          var t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function generateExpeditionSpec(mode, seed, difficulty) {
+        var rnd = mulberry32(seed || 101);
+        var presets = null;
+        if (mode && mode.indexOf("STORY_") === 0) {
+          for (var sp = 0; sp < STORY_EXPEDITIONS.length; sp++) {
+            if (STORY_EXPEDITIONS[sp].id === mode) { presets = STORY_EXPEDITIONS[sp]; break; }
+          }
+        }
+
+        var isTutVal = mode === "TUTORIAL_VAL";
+        var diff = difficulty || (presets ? "story" : "normal");
+        var archetypes = [
+          "Плавный склон",
+          "Две долины",
+          "Узкий каньон",
+          "Ступенчатый разлом",
+          "Скрытый оазис",
+        ];
+        var archIdx = isTutVal ? 0 : presets ? presets.archIdx : Math.floor(rnd() * 5);
+        var archetype = archetypes[archIdx];
+
+        var minSide = rnd() < 0.5 ? -1 : 1;
+        var minPos = minSide < 0 ? (1.20 + rnd() * 2.35) : (6.45 + rnd() * 2.35);
+        var altPos = minSide < 0 ? (6.30 + rnd() * 2.40) : (1.25 + rnd() * 2.40);
+
+        var freq = 1.4 + rnd() * 1.3;
+        var phase = rnd() * Math.PI * 2;
+        var waveAmp = 2.0 + rnd() * 2.4;
+        var baseL = isTutVal ? 14 : presets ? (13 + presets.num * 3 + Math.floor(rnd() * 4)) : (diff === "expert" ? 26 : diff === "hard" ? 21 : 15) + Math.floor(rnd() * 6);
+        if (archIdx === 2 || archIdx === 3) baseL = Math.max(baseL, 20 + Math.floor(rnd() * 7));
+        var targetL = Math.max(12, Math.min(31, baseL));
+
+        var rawFn;
+        if (archIdx === 0) {
+          var asym = 0.70 + rnd() * 0.50;
+          rawFn = function (x) {
+            return 16 + asym * (x - minPos) * (x - minPos) * 0.45 - 8.5 * Math.exp(-((x - minPos) * (x - minPos)) / 0.58) - 5.0 * Math.exp(-((x - altPos) * (x - altPos)) / 2.2) + 0.6 * waveAmp * Math.sin(freq * x + phase);
+          };
+        } else if (archIdx === 1) {
+          var d1 = 16 + rnd() * 4.5;
+          var d2 = 10.5 + rnd() * 3.0;
+          rawFn = function (x) {
+            return 22 - d1 * Math.exp(-((x - minPos) * (x - minPos)) / 0.75) - d2 * Math.exp(-((x - altPos) * (x - altPos)) / 1.9) + 0.35 * waveAmp * Math.sin(freq * x + phase);
+          };
+        } else if (archIdx === 2) {
+          var wC = 0.24 + rnd() * 0.12;
+          var dC = 18 + rnd() * 5.0;
+          rawFn = function (x) {
+            return 20 + 0.32 * (x - 5) * (x - 5) - dC * Math.exp(-((x - minPos) * (x - minPos)) / wC) - 5.5 * Math.exp(-((x - altPos) * (x - altPos)) / 2.1) + 0.48 * waveAmp * Math.cos(freq * x + phase);
+          };
+        } else if (archIdx === 3) {
+          var stepX = 4.2 + rnd() * 1.6;
+          var stepH = 7 + rnd() * 5;
+          rawFn = function (x) {
+            var sigmoid = 1 / (1 + Math.exp(-(x - stepX) * 4.2));
+            return 15 + stepH * (minPos > stepX ? (1 - sigmoid) : sigmoid) - 13.5 * Math.exp(-((x - minPos) * (x - minPos)) / 0.48) - 6.0 * Math.exp(-((x - altPos) * (x - altPos)) / 1.8) + 0.45 * waveAmp * Math.sin(freq * x + phase);
+          };
+        } else {
+          var oasisW = 0.20 + rnd() * 0.10;
+          rawFn = function (x) {
+            return 21 - 11.2 * Math.exp(-((x - altPos) * (x - altPos)) / 3.4) - 19.6 * Math.exp(-((x - minPos) * (x - minPos)) / oasisW) + 0.42 * waveAmp * Math.sin(freq * x + phase);
+          };
+        }
+
+        var rawMin = Infinity, rawMax = -Infinity, rawMaxSlope = 0;
+        var steps = 500;
+        var prevV = rawFn(0);
+        for (var i = 0; i <= steps; i++) {
+          var x = (i / steps) * 10;
+          var v = rawFn(x);
+          if (v < rawMin) rawMin = v;
+          if (v > rawMax) rawMax = v;
+          if (i > 0) {
+            var sl = Math.abs(v - prevV) / (10 / steps);
+            if (sl > rawMaxSlope) rawMaxSlope = sl;
+          }
+          prevV = v;
+        }
+
+        var scaleByL = targetL / Math.max(1e-4, rawMaxSlope);
+        var rawSpan = Math.max(1e-4, rawMax - rawMin);
+        var scale = Math.min(scaleByL, 42 / rawSpan);
+        if (rawMaxSlope * scale < 11.0 && rawMaxSlope > 0) {
+          scale = Math.min(44 / rawSpan, 12.0 / rawMaxSlope);
+        }
+        var targetMin = 2.0 + rnd() * 4.0;
+        var fn = function (x) {
+          return targetMin + (rawFn(x) - rawMin) * scale;
+        };
+
+        var trueMin = findMin1D(fn);
+        var trueL = 0;
+        var pVal = fn(0);
+        for (var j = 1; j <= steps; j++) {
+          var xj = (j / steps) * 10;
+          var vj = fn(xj);
+          var slj = Math.abs(vj - pVal) / (10 / steps);
+          if (slj > trueL) trueL = slj;
+          pVal = vj;
+        }
+        trueL = Math.max(10.5, Math.min(33, Math.round(trueL * 10) / 10));
+
+        var epsGoal = isTutVal ? 1.45 : presets ? presets.epsGoal : (diff === "expert" ? 0.55 : diff === "hard" ? 0.75 : 1.05);
+        var drillCost = 6;
+        var moveRate = 10;
+
+        function simulateFuelRun(travelWeight) {
+          var sArr = [{ x: 0, f: fn(0) }, { x: 10, f: fn(10) }];
+          var refL = Math.ceil(trueL);
+          var curX = 5.0;
+          var totalFuel = 0;
+          for (var it = 0; it < 26; it++) {
+            sArr.sort(function (a, b) { return a.x - b.x; });
+            var rBest = sArr[0];
+            for (var rb = 1; rb < sArr.length; rb++) {
+              if (sArr[rb].f < rBest.f) rBest = sArr[rb];
+            }
+            if (it >= 3 && rBest.f - trueMin.f <= epsGoal * 0.80) break;
+            var bestPick = null, bestScore = Infinity, lowestR = Infinity;
+            for (var vk = 0; vk < sArr.length - 1; vk++) {
+              var va = sArr[vk].x, vb = sArr[vk + 1].x;
+              var vfa = sArr[vk].f, vfb = sArr[vk + 1].f;
+              var vR = (vfa + vfb - refL * (vb - va)) / 2;
+              var vxStar = Math.max(va + 0.02, Math.min(vb - 0.02, (va + vb) / 2 - (vfb - vfa) / (2 * refL)));
+              if (vR < lowestR) lowestR = vR;
+              if (vR <= rBest.f - epsGoal * 0.25 || bestPick === null) {
+                var score = vR + travelWeight * Math.abs(vxStar - curX);
+                if (score < bestScore) { bestScore = score; bestPick = { R: vR, xStar: vxStar }; }
+              }
+            }
+            if (!bestPick) break;
+            if (it >= 3 && rBest.f - lowestR <= epsGoal * 0.80) break;
+            var nx = Math.max(0.02, Math.min(9.98, bestPick.xStar));
+            totalFuel += drillCost + Math.round(moveRate * Math.abs(nx - curX));
+            curX = nx;
+            sArr.push({ x: nx, f: fn(nx) });
+          }
+          return totalFuel;
+        }
+
+        var refFuel = Math.min(simulateFuelRun(0), simulateFuelRun(1.4));
+        var safetyMult = isTutVal ? 1.40 : presets ? presets.fuelMult : (diff === "expert" ? 1.10 : diff === "hard" ? 1.15 : 1.24);
+        var extraPad = isTutVal ? 20 : presets ? presets.fuelPad : (diff === "expert" ? 6 : diff === "hard" ? 9 : 14);
+        var maxFuel = Math.max(54, Math.round(refFuel * safetyMult) + extraPad);
+
+        var lTolLow = isTutVal ? 0.80 : presets ? presets.lTolLow : (diff === "expert" ? 0.92 : diff === "hard" ? 0.90 : 0.87);
+        var lTolHigh = isTutVal ? 7 : presets ? presets.lTolHigh : (diff === "expert" ? 4 : diff === "hard" ? 5 : 6);
+        var minValidL = Math.max(8, Math.round(trueL * lTolLow));
+        var maxValidL = Math.min(36, Math.ceil(trueL) + lTolHigh);
+        var defaultL = trueL >= 20 ? 11 : 30;
+
+        // 2D Cartographer spec for Phase 2
+        var gridN = isTutVal ? 4 : presets ? presets.gridN : (diff === "expert" ? 6 : diff === "hard" ? 5 : 4);
+        var keepLimit = isTutVal ? 2 : presets ? presets.keepLimit : 2;
+        var maxScans = isTutVal ? 22 : presets ? presets.maxScans : (diff === "expert" ? 22 : diff === "hard" ? 20 : 18);
+        var landGoal = isTutVal ? 4.8 : presets ? presets.landGoal : (diff === "expert" ? 3.5 : diff === "hard" ? 4.0 : 4.6);
+        var shelfRadius = isTutVal ? 1.35 : presets ? presets.shelfRadius : (diff === "expert" ? 0.95 : diff === "hard" ? 1.05 : 1.25);
+        var decoyCount = isTutVal ? 1 : presets ? presets.decoyCount : (diff === "normal" ? 1 : 2);
+
+        var safeX = 1.6 + rnd() * 6.8;
+        var safeY = 1.6 + rnd() * 6.8;
+        var decoys = [];
+        for (var di = 0; di < decoyCount; di++) {
+          var dx = safeX < 5 ? (6.2 + rnd() * 2.2) : (1.6 + rnd() * 2.2);
+          var dy = di === 0 ? (safeY < 5 ? (6.2 + rnd() * 2.2) : (1.6 + rnd() * 2.2)) : (2.0 + rnd() * 6.0);
+          decoys.push({ x: dx, y: dy, depth: 8.6 + rnd() * 1.4, radius: 2.6 + rnd() * 0.8 });
+        }
+        var spec2D = {
+          safeX: safeX,
+          safeY: safeY,
+          outerDepth: 11.2 + rnd() * 1.0,
+          outerRadius: 5.4,
+          safeDepth: 8.8 + rnd() * 1.4,
+          shelfRadius: shelfRadius,
+          decoys: decoys,
+          ridgeFreq: 0.75 + rnd() * 0.45,
+          ridgePhase: rnd() * Math.PI * 2,
+        };
+
+        // Ensure true minimum of 2D map is safely below landGoal
+        var min2D = Infinity;
+        for (var xi = 0; xi <= 40; xi++) {
+          for (var yi = 0; yi <= 40; yi++) {
+            var v2 = evalExpedition2D((xi / 40) * 10, (yi / 40) * 10, spec2D);
+            if (v2 < min2D) min2D = v2;
+          }
+        }
+        if (min2D > landGoal - 1.2) {
+          spec2D.safeDepth += (min2D - (landGoal - 1.4));
+        }
+
+        return {
+          mode: mode,
+          storyNum: presets ? presets.num : 0,
+          title: isTutVal ? "Учебная валидация" : presets ? presets.title : "Случайная экспедиция",
+          seed: seed,
+          difficulty: diff,
+          archetype: archetype,
+          fn: fn,
+          trueMin: trueMin,
+          trueL: trueL,
+          minValidL: minValidL,
+          maxValidL: maxValidL,
+          defaultL: defaultL,
+          epsGoal: epsGoal,
+          drillCost: drillCost,
+          moveRate: moveRate,
+          maxFuel: maxFuel,
+          refFuel: refFuel,
+          gridN: gridN,
+          keepLimit: keepLimit,
+          maxScans: maxScans,
+          landGoal: landGoal,
+          spec2D: spec2D,
+        };
+      }
+
+      function updateExpeditionBadge() {
+        var exp = app.expedition;
+        var phaseLbl = exp.phase === "GEO" ? "1/3 Геолог" : exp.phase === "CARTO" ? "2/3 Картограф" : "3/3 Валидация";
+        var prefix = "";
+        if (exp.mode === "TUTORIAL_VAL") {
+          prefix = "ОБУЧЕНИЕ · УЧЕБНАЯ ВАЛИДАЦИЯ";
+        } else if (exp.mode.indexOf("STORY_") === 0) {
+          prefix = "ЭКСПЕДИЦИЯ " + exp.storyNum + "/5 «" + exp.title + "»";
+        } else {
+          var dTxt = exp.difficulty === "expert" ? "Эксперт" : exp.difficulty === "hard" ? "Сложно" : "Стандарт";
+          prefix = "ПОЛИГОН (" + dTxt + ")";
+        }
+        document.getElementById("chapter-badge").textContent = prefix + " · [" + phaseLbl + "]";
+      }
+
+      function initExpedition(mode, seedVal, diffVal) {
+        var usedSeed = seedVal || Math.floor(1000 + Math.random() * 89999);
+        var spec = generateExpeditionSpec(mode, usedSeed, diffVal || app.progress.freeDiff);
+        var exp = app.expedition;
+        exp.mode = mode;
+        exp.storyNum = spec.storyNum;
+        exp.seed = spec.seed;
+        exp.difficulty = spec.difficulty;
+        exp.title = spec.title;
+        exp.phase = "GEO";
+        exp.viewMode = "1D";
+        exp.archetype = spec.archetype;
+        exp.epsGoal = spec.epsGoal;
+        exp.fuel = spec.maxFuel;
+        exp.maxFuel = spec.maxFuel;
+        exp.drillCost = spec.drillCost;
+        exp.moveRate = spec.moveRate;
+        exp.trueL = spec.trueL;
+        exp.minValidL = spec.minValidL;
+        exp.maxValidL = spec.maxValidL;
+        exp.playerL = spec.defaultL;
+        exp.landGoal = spec.landGoal;
+        exp.gridN = spec.gridN;
+        exp.keepLimit = spec.keepLimit;
+        exp.maxScans = spec.maxScans;
+        exp.spec2D = spec.spec2D;
+        exp.geoResult = null;
+        exp.result = null;
+
+        var g = app.g;
+        g.fn = spec.fn;
+        g.L = spec.defaultL;
+        g.eps = spec.epsGoal;
+        g.budget = spec.maxFuel;
+        g.charges = spec.maxFuel;
+        g.trueMin = spec.trueMin;
+        g.revealed = false;
+        g.done = false;
+        g.won = false;
+        g.droneX = 5;
+        g.droneTargetX = 5;
+        g.drillAnim = null;
+        g.samples = [
+          { x: 0, f: spec.fn(0), init: true },
+          { x: 10, f: spec.fn(10), init: true },
+        ];
+        recompute1D();
+
+        updateExpeditionBadge();
+        logMsg(spec.title + " — Фаза 1/3 (Геолог): расчёты скрыты. Учитывайте перелёт и оцените крутизну L.", "teal");
+      }
+
+      function advanceExpeditionToCarto() {
+        var g = app.g;
+        var exp = app.expedition;
+        if (exp.phase !== "GEO" || g.drillAnim) return;
+        var manualDrills = 0;
+        for (var si = 0; si < g.samples.length; si++) {
+          if (!g.samples[si].init) manualDrills++;
+        }
+        if (manualDrills < 3) {
+          sfxCrash();
+          logMsg("Сделано замеров: " + manualDrills + "/3. Нужно минимум 3 замера на участке!", "danger");
+          return;
+        }
+
+        exp.geoResult = {
+          bestX: g.best.x,
+          bestF: g.best.f,
+          overpay: Math.max(0, g.best.f - g.trueMin.f),
+          playerL: exp.playerL,
+          fuelLeft: exp.fuel,
+        };
+        exp.phase = "CARTO";
+        exp.viewMode = "2D";
+        init2D("expedition", exp.gridN, exp.keepLimit, exp.maxScans);
+        updateExpeditionBadge();
+        updateCanvasHud();
+        renderDashboard();
+        logMsg("Фаза 2/3 (Картограф): выберите перспективные клетки, сделайте зум и укажите посадку (цель ≤ " + exp.landGoal.toFixed(1) + ").", "teal");
+      }
+
+      function finalizeExpeditionValidation() {
+        var g = app.g;
+        var c2 = app.c2;
+        var exp = app.expedition;
+        exp.phase = "VALIDATE";
+        g.done = true;
+        g.revealed = true;
+        g.L = Math.ceil(exp.trueL);
+        recompute1D();
+
+        var geo = exp.geoResult;
+        var priceOk = geo.overpay <= exp.epsGoal + 1e-6;
+        var lTooLow = geo.playerL < exp.minValidL;
+        var lTooHigh = geo.playerL > exp.maxValidL;
+        var lOk = !lTooLow && !lTooHigh;
+        var landedCost = c2.landedPoint ? c2.landedPoint.cost : Infinity;
+        var zoomOk = c2.zoomDepth >= 1;
+        var cartoOk = zoomOk && landedCost <= exp.landGoal + 1e-6;
+        var won = priceOk && lOk && cartoOk;
+
+        g.won = won;
+        exp.viewMode = cartoOk ? "1D" : "2D";
+        exp.result = {
+          won: won,
+          priceOk: priceOk,
+          lOk: lOk,
+          lTooLow: lTooLow,
+          lTooHigh: lTooHigh,
+          cartoOk: cartoOk,
+          zoomOk: zoomOk,
+          landedCost: landedCost,
+        };
+
+        var reasons = [];
+        if (!priceOk) {
+          reasons.push("Геолог: переплата " + geo.overpay.toFixed(2) + " МДж превысила лимит (≤ " + exp.epsGoal.toFixed(2) + " МДж).");
+        }
+        if (lTooLow) {
+          reasons.push("Оценка породы: крутизна занижена (" + geo.playerL + " при реальной " + exp.trueL.toFixed(1) + " МДж/км) — станция пропустила опасную яму!");
+        } else if (lTooHigh) {
+          reasons.push("Оценка породы: крутизна завышена (" + geo.playerL + " при реальной " + exp.trueL.toFixed(1) + " МДж/км).");
+        }
+        if (!zoomOk) {
+          reasons.push("Картограф: посадка без зума (сначала приблизьте выбранные клетки).");
+        } else if (!cartoOk) {
+          reasons.push("Картограф: высокий риск посадки (" + landedCost.toFixed(1) + " ед., нужно ≤ " + exp.landGoal.toFixed(1) + " ед.).");
+        }
+
+        if (won) {
+          sfxWin();
+          if (exp.mode === "TUTORIAL_VAL") {
+            app.progress.tutorialValDone = true;
+          } else if (exp.mode.indexOf("STORY_") === 0) {
+            app.progress.storyDone[exp.storyNum] = true;
+            if (exp.storyNum >= app.progress.storyUnlocked && exp.storyNum < 5) {
+              app.progress.storyUnlocked = exp.storyNum + 1;
+            }
+          } else if (exp.mode === "FREE") {
+            app.progress.freeWins += 1;
+          }
+          saveProgress();
+          logMsg("ВАЛИДАЦИЯ ПРОЙДЕНА! Показания контрольного зонда совпали с допущениями модулей.", "ok");
+        } else {
+          sfxCrash();
+          app.shakeFrames = 10;
+          logMsg("ВАЛИДАЦИЯ ПРОВАЛЕНА: " + reasons.join(" "), "danger");
+        }
+
+        updateExpeditionBadge();
+        updateCanvasHud();
+
+        var bodyHtml;
+        if (won && exp.mode === "TUTORIAL_VAL") {
+          bodyHtml = "<b>Обучение завершено!</b> Вы прошли полный цикл без подсказок: нашли скважину Геологом, оценили крутизну породы, выбрали площадку Картографом и подтвердили посадку.<br><br>Теперь открыты настоящие сюжетные экспедиции по Тетис-7.";
+        } else if (won && exp.mode === "STORY_5") {
+          bodyHtml = "<b>ОПТИМА ПОЛНОСТЬЮ ВОССТАНОВЛЕНА!</b> Вода переподключена к главному водозабору. Обе модели работают в связке и сверяются с реальной планетой, а не со старой картой.<br><br>Теперь можно тренироваться на Свободном полигоне.";
+        } else if (won) {
+          bodyHtml = "<b>Проверка грунтом пройдена!</b> Расходы бурения и риск посадки уложились в допуск.<br><br>Нажмите «Смотреть разбор», чтобы увидеть реальный рельеф 1D и карту 2D.";
+        } else {
+          bodyHtml = "<b>Причина провала проверки:</b><br>" + reasons.join("<br>") + "<br><br>Нажмите «Смотреть разбор», чтобы увидеть скрытый рельеф и ошибку.";
+        }
+
+        var stats = [
+          ["Скважина vs зонд (Геолог)", "переплата " + geo.overpay.toFixed(2) + " / ≤ " + exp.epsGoal.toFixed(2) + " МДж", priceOk ? "val-ok" : "val-danger"],
+          ["Допущение крутизны vs зонд", geo.playerL + " МДж/км (норма " + exp.minValidL + ".." + exp.maxValidL + ", зонд " + exp.trueL.toFixed(1) + ")", lOk ? "val-teal" : "val-danger"],
+          ["Опорная плита vs зонд (Картограф)", landedCost.toFixed(1) + " / ≤ " + exp.landGoal.toFixed(1) + " ед.", cartoOk ? "val-ok" : "val-danger"],
+          ["Остаток топлива дрона", geo.fuelLeft + " / " + exp.maxFuel + " ед.", "val-amber"],
+        ];
+
+        var btns = [
+          {
+            label: "СМОТРЕТЬ РАЗБОР",
+            cls: "",
+            onClick: function () { hideModal(); renderDashboard(); },
+          },
+        ];
+
+        if (exp.mode === "FREE") {
+          btns.push({
+            label: "ПОВТОРИТЬ ЭТУ ЖЕ",
+            cls: "",
+            onClick: function () { enterExpedition("FREE", exp.seed, exp.difficulty); },
+          });
+          btns.push({
+            label: "НОВАЯ ЭКСПЕДИЦИЯ →",
+            cls: "primary",
+            onClick: function () { enterExpedition("FREE", null, exp.difficulty); },
+          });
+        } else if (won && exp.mode === "TUTORIAL_VAL") {
+          btns.push({
+            label: "ЭКСПЕДИЦИЯ 1: ДЮННОЕ ПЛАТО →",
+            cls: "primary",
+            onClick: function () { enterChapter("STORY_1"); },
+          });
+        } else if (won && exp.mode.indexOf("STORY_") === 0 && exp.storyNum < 5) {
+          btns.push({
+            label: "ЭКСПЕДИЦИЯ " + (exp.storyNum + 1) + " →",
+            cls: "primary",
+            onClick: function () { enterChapter("STORY_" + (exp.storyNum + 1)); },
+          });
+        } else if (won && exp.mode === "STORY_5") {
+          btns.push({
+            label: "НА СВОБОДНЫЙ ПОЛИГОН →",
+            cls: "teal",
+            onClick: function () { enterExpedition("FREE", null, app.progress.freeDiff); },
+          });
+        } else {
+          btns.push({
+            label: "ПОВТОРИТЬ ЭКСПЕДИЦИЮ",
+            cls: "primary",
+            onClick: function () { enterExpedition(exp.mode, exp.seed, exp.difficulty); },
+          });
+        }
+
+        showModal(
+          won ? "ВАЛИДАЦИЯ: ПРОГНОЗ СОВПАЛ" : "ВАЛИДАЦИЯ: ОШИБКА МОДЕЛЕЙ",
+          bodyHtml,
+          stats,
+          btns
+        );
+        renderDashboard();
+      }
+
+      function updatePrologueOverlay() {
+        var ov = document.getElementById("prologue-overlay");
+        if (!ov) return;
+        if (app.chapterId !== "PROLOGUE") {
+          ov.classList.remove("visible");
+          return;
+        }
+        ov.classList.add("visible");
+        var step = Math.max(0, Math.min(PROLOGUE_SLIDES.length - 1, app.prologueStep));
+        app.prologueStep = step;
+        var sl = PROLOGUE_SLIDES[step];
+
+        var dots = document.getElementById("pro-dots");
+        dots.innerHTML = "";
+        for (var i = 0; i < PROLOGUE_SLIDES.length; i++) {
+          var d = document.createElement("div");
+          d.className = "pro-dot" + (i === step ? " active" : i < step ? " done" : "");
+          dots.appendChild(d);
+        }
+        document.getElementById("pro-counter").textContent = "КАДР " + (step + 1) + "/" + PROLOGUE_SLIDES.length;
+        document.getElementById("pro-kicker").textContent = sl.kicker;
+        document.getElementById("pro-title").textContent = sl.title;
+        document.getElementById("pro-text").innerHTML = sl.text;
+
+        var prevBtn = document.getElementById("pro-prev-btn");
+        prevBtn.style.visibility = step === 0 ? "hidden" : "visible";
+        var nextBtn = document.getElementById("pro-next-btn");
+        nextBtn.textContent = step === PROLOGUE_SLIDES.length - 1 ? "НАЧАТЬ ОБУЧЕНИЕ →" : "ДАЛЕЕ →";
+      }
+
+      function enterExpedition(mode, seedVal, diffVal) {
+        if (app.g.autoTimer) {
+          clearInterval(app.g.autoTimer);
+          app.g.autoTimer = null;
+        }
+        app.chapterId = "EXPEDITION";
+        hideModal();
+        updatePrologueOverlay();
+        app.particles = [];
+        app.shakeFrames = 0;
+        var resolvedSeed = seedVal;
+        if (!resolvedSeed && mode && mode.indexOf("STORY_") === 0) {
+          for (var i = 0; i < STORY_EXPEDITIONS.length; i++) {
+            if (STORY_EXPEDITIONS[i].id === mode) { resolvedSeed = STORY_EXPEDITIONS[i].seed; break; }
+          }
+        }
+        initExpedition(mode, resolvedSeed, diffVal);
+        updateCanvasHud();
+        renderDashboard();
+      }
+
+      function enterChapter(id) {
+        if (id === "TUTORIAL_VAL" || (id && id.indexOf("STORY_") === 0)) {
+          enterExpedition(id);
+          return;
+        }
+        if (id === "FREE") {
+          enterExpedition("FREE", null, app.progress.freeDiff);
+          return;
+        }
+
+        if (app.g.autoTimer) {
+          clearInterval(app.g.autoTimer);
+          app.g.autoTimer = null;
+        }
+        app.chapterId = id;
+        app.progress.tutorialDone[id] = true;
+        saveProgress();
+        hideModal();
+        updatePrologueOverlay();
+        app.particles = [];
+        app.shakeFrames = 0;
+
+        for (var i = 0; i < CHAPTERS.length; i++) {
+          if (CHAPTERS[i].id === id) {
+            document.getElementById("chapter-badge").textContent = CHAPTERS[i].badge + ": " + CHAPTERS[i].title;
+          }
+        }
+
+        if (id === "PROLOGUE") {
+          app.prologueStep = 0;
+          updatePrologueOverlay();
+          logMsg(PROLOGUE_SLIDES[0].log, "teal");
+        } else if (id === "ACT1_EP1") {
+          init1D({
+            fn: function (x) { return (x - 6.8) * (x - 6.8) + 4.5 * Math.sin(1.9 * x) + 6; },
+            L: 22, eps: 1.5, budget: 5,
+            intro: "Обучение (Геолог 1/6) — Наугад: кликните 5 раз в любом месте линии.",
+          });
+        } else if (id === "ACT1_EP2") {
+          init1D({
+            fn: function (x) { return (x - 4.2) * (x - 4.2) + 4.0 * Math.sin(2.1 * x) + 5; },
+            L: 22, eps: 1.5, budget: 8,
+            intro: "Обучение (Геолог 2/6) — Крутизна земли (22): линии вниз показывают, где ещё может быть дёшево.",
+          });
+        } else if (id === "ACT1_EP3") {
+          init1D({
+            fn: function (x) { return (x - 7.0) * (x - 7.0) + 5.0 * Math.sin(2 * x) + 5; },
+            L: 24, eps: 1.5, budget: 10,
+            intro: "Обучение (Геолог 3/6) — Нижняя граница: исключите не меньше 60% линии.",
+          });
+        } else if (id === "ACT1_EP4") {
+          init1D({
+            fn: function (x) { return (x - 5.2) * (x - 5.2) + 4.5 * Math.cos(2.2 * x) + 6; },
+            L: 22, eps: 1.5, budget: 10,
+            intro: "Обучение (Геолог 4/6) — Укажите отрезок с самой низкой возможной ценой (4 раза подряд).",
+          });
+          app.g.predictCorrect = 0;
+          app.g.predictGoal = 4;
+        } else if (id === "ACT1_EP5") {
+          init1D({
+            fn: function (x) { return 0.55 * (x - 6.2) * (x - 6.2) + 3.2 * Math.sin(1.8 * x) + 5; },
+            L: 12, eps: 1.4, budget: 14,
+            intro: "Обучение (Геолог 5/6) — Добейтесь запаса ошибки ≤ 1.40 и подпишите договор.",
+          });
+        } else if (id === "ACT1_EP6") {
+          init1D({
+            fn: function (x) { return 0.55 * (x - 6.2) * (x - 6.2) + 3.2 * Math.sin(1.8 * x) + 5; },
+            L: 12, eps: 1.5, budget: 14,
+            intro: "Обучение (Геолог 6/6) — Соберите правило сами и запустите автомат.",
+          });
+          app.g.protoStep = 0;
+          app.g.ruleChoices = { r: null, sel: null, stop: null };
+        } else if (id === "ACT2_EP1") {
+          init2D("normal", 4, 2, 18);
+          logMsg("Обучение (Картограф 1/3): открывайте нужные клетки (как в сапёре) и делайте зум.", "teal");
+        } else if (id === "ACT2_EP2") {
+          init2D("trap", 4, 1, 18);
+          logMsg("Обучение (Картограф 2/3): сетка грубая (4×4), и для зума можно выбрать только 1 клетку.", "amber");
+        } else if (id === "ACT2_EP3") {
+          init2D("calibrate", 6, 3, 26);
+          app.c2.rulePicked = null;
+          logMsg("Обучение (Картограф 3/3): настройте сетку и выберите клетки с умом.", "teal");
+        }
+
+        updateCanvasHud();
+        renderDashboard();
+      }
+
+      function init1D(cfg) {
+        var g = app.g;
+        g.fn = cfg.fn;
+        g.L = cfg.L;
+        g.eps = cfg.eps;
+        g.budget = cfg.budget;
+        g.charges = cfg.budget;
+        g.trueMin = findMin1D(cfg.fn);
+        g.revealed = false;
+        g.done = false;
+        g.won = false;
+        g.droneX = 5;
+        g.droneTargetX = 5;
+        g.drillAnim = null;
+        g.samples = [
+          { x: 0, f: cfg.fn(0), init: true },
+          { x: 10, f: cfg.fn(10), init: true },
+        ];
+        recompute1D();
+        logMsg(cfg.intro, "teal");
+      }
+
+      function init2D(scenario, gridN, keepLimit, maxScans) {
+        var c2 = app.c2;
+        c2.scenario = scenario;
+        c2.bounds = { x0: 0, x1: 10, y0: 0, y1: 10 };
+        c2.gridN = gridN;
+        c2.keepLimit = keepLimit;
+        c2.maxScans = maxScans;
+        c2.scansLeft = maxScans;
+        c2.scansUsed = 0;
+        c2.zoomDepth = 0;
+        c2.phase = "PLAY";
+        c2.droneX = 5;
+        c2.droneY = 5;
+        c2.droneTargetX = 5;
+        c2.droneTargetY = 5;
+        c2.landerAnim = null;
+        c2.landedPoint = null;
+        c2.bestScanned = null;
+        c2.globalRange = computeGlobalRange2D(scenario);
+        buildCartoGrid();
+      }
+
+      // =========================================================
+      // 10. Episode Completion & Transitions
+      // =========================================================
+      function complete1DEpisode(won, customBody) {
+        var g = app.g;
+        g.done = true;
+        g.won = won;
+        g.revealed = true;
+        if (won) sfxWin(); else sfxCrash();
+
+        var spent = g.budget - g.charges;
+        var deltaF = Math.max(0, g.best.f - g.trueMin.f);
+
+        var nextMap = {
+          ACT1_EP1: "ACT1_EP2",
+          ACT1_EP2: "ACT1_EP3",
+          ACT1_EP3: "ACT1_EP4",
+          ACT1_EP4: "ACT1_EP5",
+          ACT1_EP5: "ACT1_EP6",
+        };
+        var nextId = nextMap[app.chapterId];
+
+        var stats = [
+          ["БУРЕНИЙ ПОТРАЧЕНО", spent + " / " + g.budget, "val-amber"],
+          ["ЛУЧШАЯ СКВАЖИНА", g.best.x.toFixed(2) + " км → " + g.best.f.toFixed(2) + " МДж", "val-cream"],
+          ["ЛУЧШЕЕ МЕСТО НА УЧАСТКЕ", g.trueMin.x.toFixed(2) + " км → " + g.trueMin.f.toFixed(2) + " МДж", "val-gold"],
+          ["ПЕРЕПЛАТА", deltaF.toFixed(2) + " МДж (отброшено " + g.prunedPct + "%)", "val-teal"],
+        ];
+
+        var btns = [
+          {
+            label: "НАЧАТЬ СНАЧАЛА",
+            cls: "",
+            onClick: function () { enterChapter(app.chapterId); },
+          },
+        ];
+        if (nextId && (won || app.chapterId === "ACT1_EP1")) {
+          btns.push({
+            label: "ДАЛЕЕ →",
+            cls: "primary",
+            onClick: function () { enterChapter(nextId); },
+          });
+        }
+
+        showModal(
+          won ? "ЭТАП ПРОЙДЕН" : "ПОПЫТКИ ЗАКОНЧИЛИСЬ",
+          customBody,
+          stats,
+          btns
+        );
+      }
+
+      function finish1DDrill(xVal) {
+        var g = app.g;
+        var fx = g.fn(xVal);
+        g.samples.push({ x: xVal, f: fx, init: false });
+        if (app.chapterId !== "EXPEDITION") {
+          g.charges -= 1;
+        }
+        recompute1D();
+
+        var py = Math.max(PLOT_T + 8, Math.min(PLOT_B - 6, domainYToPy(fx)));
+        spawnSandBurst(domainXToPx(xVal), py, C.amber);
+        app.shakeFrames = 6;
+
+        if (app.chapterId === "EXPEDITION") {
+          var exp = app.expedition;
+          logMsg("Замер: " + xVal.toFixed(2) + " км → " + fx.toFixed(2) + " МДж | Топливо: " + exp.fuel + "/" + exp.maxFuel + " ед.", "amber");
+          if (exp.fuel < exp.drillCost) {
+            logMsg("Топлива меньше " + exp.drillCost + " ед. — бурить больше нельзя. Оцените крутизну и переходите к Картографу!", "gold");
+          }
+          renderDashboard();
+          return;
+        }
+
+        logMsg("Отметка " + xVal.toFixed(2) + " км: стоимость " + fx.toFixed(2) + " МДж | Отброшено " + g.prunedPct + "%", "amber");
+
+        if (app.chapterId === "ACT1_EP1" && g.charges <= 0) {
+          complete1DEpisode(
+            true,
+            "Вы потратили все попытки наугад. Настоящая лучшая скважина была на отметке " +
+              g.trueMin.x.toFixed(2) +
+              " км. Без знаний о земле мы просто угадываем."
+          );
+        } else if (app.chapterId === "ACT1_EP2") {
+          if (g.best.f <= 4.6) {
+            complete1DEpisode(
+              true,
+              "Линии вниз показали, где цена бурения не может упасть слишком низко. Поиск сразу стал точнее!"
+            );
+          } else if (g.charges <= 0) {
+            complete1DEpisode(
+              false,
+              "Заряды закончились (лучшая скважина " + g.best.f.toFixed(2) + " МДж). Смотрите, куда линии вниз опускаются глубже всего."
+            );
+          }
+        } else if (app.chapterId === "ACT1_EP3") {
+          if (g.prunedPct >= 60) {
+            complete1DEpisode(
+              true,
+              "Нижняя граница отбросила " + g.prunedPct + "% участка! Вы исключили дорогие зоны без лишних бурений."
+            );
+          } else if (g.charges <= 0) {
+            complete1DEpisode(
+              false,
+              "Удалось отбросить только " + g.prunedPct + "% участка (нужно ≥ 60%). Бурите в самый низкий угол зигзага!"
+            );
+          }
+        } else if (app.chapterId === "ACT1_EP4") {
+          if (g.predictCorrect >= g.predictGoal) {
+            complete1DEpisode(
+              true,
+              "Вы 4 раза подряд верно выбрали самый перспективный участок. Логика умного поиска Геолога освоена!"
+            );
+          } else if (g.charges <= 0) {
+            complete1DEpisode(false, "Попытки закончились до серии из 4 верных ответов подряд.");
+          }
+        } else if (app.chapterId === "ACT1_EP5") {
+          if (g.gap <= g.eps) {
+            logMsg("Риск переплаты снижен до " + g.gap.toFixed(2) + " ≤ 1.40 МДж. Можно подписывать договор!", "teal");
+          } else if (g.charges <= 0) {
+            complete1DEpisode(
+              false,
+              "Заряды закончились при риске переплаты " + g.gap.toFixed(2) + " МДж (нужно ≤ " + g.eps.toFixed(2) + " МДж). Бурите туда, где зигзаг опускается глубже всего."
+            );
+          }
+        }
+
+        renderDashboard();
+      }
+
+      // =========================================================
+      // 11. Act 1 Ep 6 (Rule Assembly & Precursor Archive)
+      // =========================================================
+      function runAutoGeoProtocol() {
+        var g = app.g;
+        if (g.autoTimer) clearInterval(g.autoTimer);
+
+        g.fn = function (x) { return 0.55 * (x - 6.2) * (x - 6.2) + 3.2 * Math.sin(1.8 * x) + 5; };
+        g.L = 12;
+        g.eps = g.calEps;
+        g.budget = g.calBudget;
+        g.charges = g.calBudget;
+        g.trueMin = findMin1D(g.fn);
+        g.revealed = false;
+        g.done = false;
+        g.samples = [
+          { x: 0, f: g.fn(0), init: true },
+          { x: 10, f: g.fn(10), init: true },
+        ];
+        recompute1D();
+        logMsg("Запуск автомата: допустимая ошибка=" + g.eps.toFixed(1) + ", замеров=" + g.budget, "teal");
+
+        g.autoTimer = setInterval(function () {
+          if (g.gap <= g.eps) {
+            clearInterval(g.autoTimer);
+            g.autoTimer = null;
+            g.revealed = true;
+            g.done = true;
+            sfxWin();
+            if (g.eps > 2.1) {
+              showModal(
+                "ОШИБКА СЛИШКОМ БОЛЬШАЯ",
+                "Модуль «Геолог» остановился слишком рано. Поставьте лимит переплаты не больше 1.8 МДж.",
+                [["Запас ошибки", g.gap.toFixed(2), "val-amber"], ["Переплата", (g.best.f - g.trueMin.f).toFixed(2), "val-danger"]],
+                [{ label: "НАСТРОИТЬ ЗАНОВО", cls: "primary", onClick: function () { hideModal(); renderDashboard(); } }]
+              );
+            } else {
+              logMsg("Правило «Геолог» записано и проверено на автомате!", "ok");
+              g.protoStep = 2;
+              renderDashboard();
+              showModal(
+                "ПРАВИЛО «ГЕОЛОГ» ЗАПИСАНО",
+                "Автоматическая работа закончилась за " + (g.budget - g.charges) + " замеров. В памяти найден архив Предтеч.",
+                [
+                  ["Попыток потрачено", (g.budget - g.charges) + " / " + g.budget, "val-teal"],
+                  ["Лучшая цена", g.best.f.toFixed(2) + " (минимум " + g.trueMin.f.toFixed(2) + ")", "val-ok"],
+                ],
+                [{
+                  label: "ЧИТАТЬ АРХИВ ПРЕДТЕЧ",
+                  cls: "teal",
+                  onClick: function () {
+                    showModal(
+                      "АРХИВ ПРЕДТЕЧ",
+                      "«Цикл 4107: вода по террасам 1–9 — норма, отчёт оптимизации 0.00% отклонений.<br><br>Цикл 4108: замер на склоне разошёлся с расчётом на +19.4 МДж. Модуль продолжает считать склон гладким. Внешняя проверка отключена...»<br><br><b>Что это значит:</b> Машина была исправна — устарели допущения, и никто не сверял модель с планетой.",
+                      [["Модуль «Геолог»", "ПЕРЕНАСТРОЕН", "val-ok"]],
+                      [{
+                        label: "ПЕРЕЙТИ В МОДУЛЬ 2: КАРТОГРАФ →",
+                        cls: "primary",
+                        onClick: function () { enterChapter("ACT2_EP1"); },
+                      }]
+                    );
+                  },
+                }]
+              );
+            }
+            return;
+          }
+
+          if (g.charges <= 0) {
+            clearInterval(g.autoTimer);
+            g.autoTimer = null;
+            g.revealed = true;
+            g.done = true;
+            sfxCrash();
+            showModal(
+              "ПОПЫТКИ ЗАКОНЧИЛИСЬ",
+              "При такой ошибке не хватило замеров. Разрешите больше замеров или чуть увеличьте ошибку.",
+              [["Запас ошибки", g.gap.toFixed(2), "val-danger"]],
+              [{ label: "НАСТРОИТЬ ЗАНОВО", cls: "primary", onClick: function () { hideModal(); renderDashboard(); } }]
+            );
+            return;
+          }
+
+          var nx = g.deepest ? g.deepest.xStar : 5;
+          g.droneX = nx;
+          g.droneTargetX = nx;
+          var fx = g.fn(nx);
+          g.samples.push({ x: nx, f: fx, init: false });
+          g.charges -= 1;
+          recompute1D();
+          sfxDrill();
+          spawnSandBurst(domainXToPx(nx), Math.max(PLOT_T + 8, domainYToPy(fx)), C.teal);
+          logMsg("Автозамер: место " + nx.toFixed(2) + ", цена " + fx.toFixed(2) + " | запас ошибки " + g.gap.toFixed(2), "cream");
+          renderDashboard();
+        }, 260);
+      }
+
+      // =========================================================
+      // 13. Mouse Interaction on Canvas
+      // =========================================================
+      function getHovered2DCell() {
+        if (app.hoverPx === null || app.hoverPy === null) return null;
+        if (app.hoverPx < PLOT_L || app.hoverPx > PLOT_R || app.hoverPy < PLOT_T || app.hoverPy > PLOT_B) return null;
+        var c2 = app.c2;
+        var nx = ((app.hoverPx - PLOT_L) / PLOT_W) * 10;
+        var ny = ((app.hoverPy - PLOT_T) / PLOT_H) * 10;
+        var bx = c2.bounds.x0 + (nx / 10) * (c2.bounds.x1 - c2.bounds.x0);
+        var by = c2.bounds.y0 + (ny / 10) * (c2.bounds.y1 - c2.bounds.y0);
+        for (var ci = 0; ci < c2.cells.length; ci++) {
+          var cell = c2.cells[ci];
+          if (bx >= cell.x0 && bx <= cell.x1 && by >= cell.y0 && by <= cell.y1) return cell;
+        }
+        return null;
+      }
+
+      function updateCanvasHud() {
+        var hud = document.getElementById("canvas-hud");
+        if (!hud) return;
+
+        if (app.chapterId === "EXPEDITION") {
+          var exp = app.expedition;
+          if (exp.phase === "GEO") {
+            var gC = app.g;
+            var fPrev = document.getElementById("fuel-hover-info");
+            if (app.hoverPx !== null && app.hoverPx >= PLOT_L && app.hoverPx <= PLOT_R && !gC.done) {
+              var chx = pxToDomainX(app.hoverPx);
+              var dist = Math.abs(chx - gC.droneX);
+              var moveCost = Math.round(exp.moveRate * dist);
+              var stepCost = exp.drillCost + moveCost;
+              var leftAfter = exp.fuel - stepCost;
+              var knownC = null;
+              for (var cs = 0; cs < gC.samples.length; cs++) {
+                if (Math.abs(gC.samples[cs].x - chx) < 0.14) { knownC = gC.samples[cs].f; break; }
+              }
+              if (knownC !== null) {
+                hud.textContent = "Отметка: " + chx.toFixed(2) + " км | Скважина уже замерена: " + knownC.toFixed(2) + " МДж";
+                if (fPrev) fPrev.innerHTML = '<span class="val-gold">Точка уже пробурена</span>';
+              } else if (stepCost > exp.fuel) {
+                hud.textContent = "Отметка: " + chx.toFixed(2) + " км | Нужно " + stepCost + " ед. топлива (перелёт " + dist.toFixed(1) + " км), а осталось " + exp.fuel + "!";
+                if (fPrev) fPrev.innerHTML = '<span class="val-danger">Не долететь: нужно −' + stepCost + " ед.</span>";
+              } else {
+                var heavy = stepCost > exp.fuel * 0.4;
+                hud.textContent = "Отметка: " + chx.toFixed(2) + " км | Перелёт " + dist.toFixed(1) + " км (−" + moveCost + ") + бур (−" + exp.drillCost + ") = −" + stepCost + " ед. (ост. " + leftAfter + ")";
+                if (fPrev) {
+                  fPrev.innerHTML = '<span class="' + (heavy ? "val-amber" : "val-teal") + '">Маршрут: −' + moveCost + " перелёт −" + exp.drillCost + " бур = −" + stepCost + " ед. (ост. " + leftAfter + ")</span>";
+                }
+              }
+              hud.style.display = "block";
+              return;
+            }
+            if (fPrev) {
+              fPrev.textContent = "Бур: −" + exp.drillCost + " ед., перелёт: −" + exp.moveRate + " ед./км (планируйте маршрут!)";
+            }
+            hud.textContent = "Фаза 1/3 (Геолог) — подсказки отключены: клик отправит дрон на перелёт и замер";
+            hud.style.display = "block";
+            return;
+          } else if (exp.phase === "CARTO") {
+            var c2e = app.c2;
+            var hCe = getHovered2DCell();
+            var rStrE = "Спутник: от " + c2e.globalRange.min.toFixed(1) + " до " + c2e.globalRange.max.toFixed(1) + " ед.";
+            if (hCe && c2e.phase === "PLAY") {
+              hud.textContent = !hCe.scanned
+                ? (rStrE + " | Клетка скрыта — клик измерит риск посадки (−1 заряд)")
+                : (rStrE + " | Риск клетки: " + hCe.cost.toFixed(1) + " ед." + (hCe.selected ? " [выбрана для зума]" : " — клик выберет для зума"));
+            } else {
+              hud.textContent = rStrE + " | Фаза 2/3 (Картограф): откройте клетки, сделайте зум и выберите посадку";
+            }
+            hud.style.display = "block";
+            return;
+          } else {
+            hud.textContent = exp.viewMode === "1D"
+              ? "Разбор Геолога: зелёным — лучшее место на участке, янтарным — нижняя граница"
+              : "Разбор Картографа: итог сканирования и точка посадки";
+            hud.style.display = "block";
+            return;
+          }
+        }
+
+        if (app.chapterId.indexOf("ACT1_EP") === 0 && app.chapterId !== "ACT1_EP6") {
+          var g = app.g;
+          if (app.hoverPx !== null && app.hoverPx >= PLOT_L && app.hoverPx <= PLOT_R && !g.done) {
+            var hx = pxToDomainX(app.hoverPx);
+            var knownPrice = null;
+            for (var s = 0; s < g.samples.length; s++) {
+              if (Math.abs(g.samples[s].x - hx) < 0.18) {
+                knownPrice = g.samples[s].f;
+                break;
+              }
+            }
+            if (knownPrice === null && g.revealed) {
+              knownPrice = g.fn(hx);
+            }
+            if (knownPrice !== null) {
+              hud.textContent = "Отметка: " + hx.toFixed(2) + " км | Скважина: " + knownPrice.toFixed(2) + " МДж (меньше = дешевле)";
+            } else if (app.chapterId === "ACT1_EP1") {
+              hud.textContent = "Отметка: " + hx.toFixed(2) + " км | Затраты: ? МДж (клик — пробурить)";
+            } else {
+              var lower = evalSaw1D(hx);
+              hud.textContent = "Отметка: " + hx.toFixed(2) + " км | Возможный минимум здесь: от " + lower.toFixed(2) + " МДж";
+            }
+            hud.style.display = "block";
+            return;
+          }
+        } else if (app.chapterId.indexOf("ACT2_EP") === 0) {
+          var c2 = app.c2;
+          var hCell = getHovered2DCell();
+          var rangeStr = "Спутник: от " + c2.globalRange.min.toFixed(1) + " до " + c2.globalRange.max.toFixed(1) + " ед.";
+          if (hCell && c2.phase === "PLAY") {
+            if (!hCell.scanned) {
+              hud.textContent = rangeStr + " | Клетка скрыта — клик измерит риск (−1 заряд)";
+            } else {
+              hud.textContent = rangeStr + " | Риск клетки: " + hCell.cost.toFixed(1) + " ед." + (hCell.selected ? " [выбрана для зума]" : " — клик выберет для зума");
+            }
+            hud.style.display = "block";
+            return;
+          }
+          hud.textContent = rangeStr + " | Открывайте клетки выборочно, чтобы сберечь заряды";
+          hud.style.display = "block";
+          return;
+        }
+        hud.style.display = "none";
+      }
+
+      canvas.addEventListener("mousemove", function (e) {
+        var pt = clientToCanvasPixel(e.clientX, e.clientY);
+        app.hoverPx = pt.px;
+        app.hoverPy = pt.py;
+        updateCanvasHud();
+      });
+
+      canvas.addEventListener("mouseleave", function () {
+        app.hoverPx = null;
+        app.hoverPy = null;
+        updateCanvasHud();
+      });
+
+      canvas.addEventListener("click", function (e) {
+        var pt = clientToCanvasPixel(e.clientX, e.clientY);
+        var isExpGeo = app.chapterId === "EXPEDITION" && app.expedition.phase === "GEO";
+        var isExpCarto = app.chapterId === "EXPEDITION" && app.expedition.phase === "CARTO";
+
+        // 1D Geologist (Tutorial Ep 1-5 or Expedition Phase 1)
+        if (isExpGeo || (app.chapterId.indexOf("ACT1_EP") === 0 && app.chapterId !== "ACT1_EP6")) {
+          var g = app.g;
+          if (g.done || g.drillAnim) return;
+          if (!isExpGeo && g.charges <= 0) return;
+          if (pt.px < PLOT_L || pt.px > PLOT_R || pt.py < PLOT_T - 14 || pt.py > PLOT_B + 16) return;
+
+          var clickX = Math.round(pxToDomainX(pt.px) * 100) / 100;
+
+          if (app.chapterId === "ACT1_EP4") {
+            if (!g.deepest) return;
+            var closestV = null, bestDist = Infinity;
+            for (var i = 0; i < g.valleys.length; i++) {
+              var d = Math.abs(g.valleys[i].xStar - clickX);
+              if (d < bestDist) { bestDist = d; closestV = g.valleys[i]; }
+            }
+            if (!closestV || bestDist > 0.75) {
+              logMsg("Кликните прямо по маркеру на линии!", "gold");
+              return;
+            }
+            if (Math.abs(closestV.R - g.deepest.R) > 0.05) {
+              sfxCrash();
+              logMsg(
+                "Не то. Здесь самое низкое возможное значение — " + closestV.R.toFixed(1) + ", а есть место, где оно ещё ниже. Кликните прямо по маркеру на линии!",
+                "danger"
+              );
+              return;
+            }
+            g.predictCorrect += 1;
+            logMsg("Верно! Самая низкая возможная цена здесь — " + closestV.R.toFixed(1) + " (" + g.predictCorrect + "/" + g.predictGoal + ")", "teal");
+            clickX = closestV.xStar;
+          } else {
+            for (var s = 0; s < g.samples.length; s++) {
+              if (Math.abs(g.samples[s].x - clickX) < 0.03) {
+                logMsg("Место " + clickX.toFixed(2) + " уже замерено", "gold");
+                return;
+              }
+            }
+          }
+
+          if (isExpGeo) {
+            var exp = app.expedition;
+            var stepCost = exp.drillCost + Math.round(exp.moveRate * Math.abs(clickX - g.droneX));
+            if (stepCost > exp.fuel) {
+              sfxCrash();
+              logMsg("Не хватает топлива на этот перелёт (нужно " + stepCost + ", осталось " + exp.fuel + ")!", "danger");
+              return;
+            }
+            exp.fuel -= stepCost;
+            updateCanvasHud();
+            renderDashboard();
+          }
+
+          sfxDrill();
+          g.droneTargetX = clickX;
+          g.drillAnim = { x: clickX, frame: 0, total: 8 };
+          return;
+        }
+
+        // 2D Cartographer (Tutorial Act 2 or Expedition Phase 2)
+        if (isExpCarto || app.chapterId.indexOf("ACT2_EP") === 0) {
+          var c2 = app.c2;
+          if (c2.phase !== "PLAY") return;
+          if (pt.px < PLOT_L || pt.px > PLOT_R || pt.py < PLOT_T || pt.py > PLOT_B) return;
+          var nx = ((pt.px - PLOT_L) / PLOT_W) * 10;
+          var ny = ((pt.py - PLOT_T) / PLOT_H) * 10;
+          var bx = c2.bounds.x0 + (nx / 10) * (c2.bounds.x1 - c2.bounds.x0);
+          var by = c2.bounds.y0 + (ny / 10) * (c2.bounds.y1 - c2.bounds.y0);
+
+          for (var ci = 0; ci < c2.cells.length; ci++) {
+            var cell = c2.cells[ci];
+            if (bx >= cell.x0 && bx <= cell.x1 && by >= cell.y0 && by <= cell.y1) {
+              if (!cell.scanned) {
+                if (c2.scansLeft <= 0) {
+                  logMsg("Попытки закончились! Выберите открытые клетки для зума или посадите модуль.", "danger");
+                  return;
+                }
+                cell.cost = evalDesert2D(cell.cx, cell.cy, c2.scenario);
+                cell.scanned = true;
+                c2.scansLeft -= 1;
+                c2.scansUsed += 1;
+                c2.droneTargetX = cell.cx;
+                c2.droneTargetY = cell.cy;
+                if (!c2.bestScanned || cell.cost < c2.bestScanned.cost) {
+                  c2.bestScanned = { x: cell.cx, y: cell.cy, cost: cell.cost };
+                }
+                sfxScan();
+                var pxCell = Math.round(PLOT_L + ((cell.cx - c2.bounds.x0) / (c2.bounds.x1 - c2.bounds.x0)) * PLOT_W);
+                var pyCell = Math.round(PLOT_T + ((cell.cy - c2.bounds.y0) / (c2.bounds.y1 - c2.bounds.y0)) * PLOT_H);
+                spawnSandBurst(pxCell, pyCell, cell.cost < 6.0 ? C.ok : C.amber);
+                logMsg("Клетка открыта: цена " + cell.cost.toFixed(1) + " (осталось попыток: " + c2.scansLeft + ")", cell.cost < 6.0 ? "ok" : "amber");
+                if (c2.scansLeft === 0) {
+                  logMsg("Заряд исчерпан! Посадите модуль на лучшее найденное место или начните заново.", "gold");
+                }
+              } else {
+                if (cell.selected) {
+                  cell.selected = false;
+                  sfxClick();
+                } else {
+                  var selectedCount = c2.cells.filter(function (c) { return c.selected; }).length;
+                  if (selectedCount >= c2.keepLimit) {
+                    logMsg("Можно выбрать не больше " + c2.keepLimit + " клеток для зума", "gold");
+                    return;
+                  }
+                  cell.selected = true;
+                  sfxClick();
+                }
+              }
+              updateCanvasHud();
+              renderDashboard();
+              return;
+            }
+          }
+          return;
+        }
+      });
+
+      // =========================================================
+      // 14. Right Dashboard Builder
+      // =========================================================
+      function renderDashboard() {
+        var dash = document.getElementById("dashboard");
+        dash.innerHTML = "";
+        var id = app.chapterId;
+
+        if (id === "EXPEDITION") {
+          if (app.expedition.phase === "GEO") renderExpeditionGeoDash(dash);
+          else if (app.expedition.phase === "CARTO") render2DDash(dash);
+          else renderExpeditionValidateDash(dash);
+        } else if (id === "PROLOGUE") {
+          renderPrologueDash(dash);
+        } else if (id === "ACT1_EP6") {
+          renderEp6Dash(dash);
+        } else if (id.indexOf("ACT1_EP") === 0) {
+          render1DDash(dash);
+        } else if (id.indexOf("ACT2_EP") === 0) {
+          render2DDash(dash);
+        }
+      }
+
+      function buildPhaseBarHtml(activePhase) {
+        var p1 = activePhase === "GEO" ? "active" : "done";
+        var p2 = activePhase === "CARTO" ? "active" : activePhase === "VALIDATE" ? "done" : "";
+        var p3 = activePhase === "VALIDATE" ? "active" : "";
+        return (
+          '<div class="phase-pills">' +
+          '<div class="phase-pill ' + p1 + '">1. ГЕОЛОГ' + (p1 === "done" ? " ✓" : "") + "</div>" +
+          '<div class="phase-pill ' + p2 + '">2. КАРТОГРАФ' + (p2 === "done" ? " ✓" : "") + "</div>" +
+          '<div class="phase-pill ' + p3 + '">3. ВАЛИДАЦИЯ</div>' +
+          "</div>"
+        );
+      }
+
+      function renderExpeditionGeoDash(dash) {
+        var g = app.g;
+        var exp = app.expedition;
+
+        // 1. Phase Strip + Fuel Header
+        var fBox = document.createElement("div");
+        fBox.className = "dash-box";
+        var segs = 12;
+        var filled = Math.ceil((exp.fuel / exp.maxFuel) * segs);
+        var fHtml = buildPhaseBarHtml("GEO") +
+          '<div class="metric-row" style="margin-top:0;"><span class="dash-title" style="margin:0;">' + exp.title + "</span>" +
+          '<span class="' + (exp.fuel <= 25 ? "val-danger" : "val-amber") + '">' + exp.fuel + " / " + exp.maxFuel + " ед.</span></div>" +
+          '<div class="charge-bar" style="grid-template-columns:repeat(' + segs + ', 1fr);">';
+        for (var i = 0; i < segs; i++) {
+          fHtml += '<div class="charge-seg' + (i < filled ? (exp.fuel <= 25 ? " low" : " on") : "") + '"></div>';
+        }
+        fHtml += '</div><div id="fuel-hover-info" class="dash-sub" style="margin-top:5px;">Бур: −' + exp.drillCost + " ед., перелёт: −" + exp.moveRate + " ед./км (планируйте маршрут!)</div>";
+        fBox.innerHTML = fHtml;
+        dash.appendChild(fBox);
+
+        // 2. Raw Measurements (NO hidden algorithm readouts while playing!)
+        var mBox = document.createElement("div");
+        mBox.className = "dash-box";
+        var sorted = g.samples.slice().sort(function (a, b) { return a.x - b.x; });
+        var manualDrills = 0;
+        for (var md = 0; md < sorted.length; md++) { if (!sorted[md].init) manualDrills++; }
+        var mHtml =
+          '<div class="dash-title">ДАННЫЕ СКВАЖИН · ' + exp.archetype + "</div>" +
+          '<div class="metric-row"><span>Лучшая скважина</span><span class="val-amber">' + g.best.f.toFixed(2) + " МДж (" + g.best.x.toFixed(2) + " км)</span></div>" +
+          '<div class="metric-row"><span>Лимит переплаты</span><span class="val-gold">≤ ' + exp.epsGoal.toFixed(2) + " МДж</span></div>" +
+          '<div class="metric-row"><span>Сделано бурений</span><span class="' + (manualDrills >= 3 ? "val-teal" : "val-amber") + '">' + manualDrills + " (мин. 3)</span></div>" +
+          '<div class="sample-list">';
+        for (var s = 0; s < sorted.length; s++) {
+          var sm = sorted[s];
+          var isB = Math.abs(sm.x - g.best.x) < 1e-6;
+          mHtml += '<div class="sample-row' + (isB ? " best" : "") + '"><span>' + sm.x.toFixed(2) + ' км</span><span>' + sm.f.toFixed(2) + ' МДж</span></div>';
+        }
+        mHtml += "</div>";
+        mBox.innerHTML = mHtml;
+        dash.appendChild(mBox);
+
+        // 3. Unknown Steepness Estimation Slider
+        var lBox = document.createElement("div");
+        lBox.className = "dash-box";
+        lBox.innerHTML =
+          '<div class="metric-row" style="margin-top:0;"><span class="dash-title" style="margin:0;">ОЦЕНКА КРУТИЗНЫ</span><span id="l-est-val" class="val-teal">±' + exp.playerL + " МДж/км</span></div>" +
+          '<div class="dash-sub">По перепаду между соседями: |разница МДж| / расстояние (км). Если занизить — модель пропустит яму на проверке.</div>';
+        var slider = document.createElement("input");
+        slider.type = "range";
+        slider.className = "px-slider";
+        slider.min = "8";
+        slider.max = "36";
+        slider.step = "1";
+        slider.value = String(exp.playerL);
+        slider.addEventListener("input", function () {
+          exp.playerL = Number(this.value);
+          var lbl = document.getElementById("l-est-val");
+          if (lbl) lbl.textContent = "±" + exp.playerL + " МДж/км";
+        });
+        lBox.appendChild(slider);
+        dash.appendChild(lBox);
+
+        // 4. Advance to Phase 2 (Cartographer)
+        var nextBtn = document.createElement("button");
+        nextBtn.type = "button";
+        nextBtn.className = "px-btn teal";
+        nextBtn.disabled = manualDrills < 3;
+        nextBtn.textContent = manualDrills < 3 ? ("ПЕРЕДАТЬ КАРТОГРАФУ (НУЖНО ≥ 3 ЗАМЕРА: " + manualDrills + "/3)") : "ПЕРЕДАТЬ КАРТОГРАФУ (ФАЗА 2/3) →";
+        nextBtn.addEventListener("click", function () {
+          sfxClick();
+          advanceExpeditionToCarto();
+        });
+        dash.appendChild(nextBtn);
+
+        var retryBtn = document.createElement("button");
+        retryBtn.type = "button";
+        retryBtn.className = "px-btn";
+        retryBtn.textContent = "Начать экспедицию заново";
+        retryBtn.addEventListener("click", function () {
+          sfxClick();
+          enterExpedition(exp.mode, exp.seed, exp.difficulty);
+        });
+        dash.appendChild(retryBtn);
+      }
+
+      function renderExpeditionValidateDash(dash) {
+        var g = app.g;
+        var exp = app.expedition;
+        var res = exp.result;
+        var geo = exp.geoResult;
+
+        var box = document.createElement("div");
+        box.className = "dash-box";
+        box.innerHTML = buildPhaseBarHtml("VALIDATE") +
+          '<div class="dash-title" style="color:' + (res.won ? "var(--ok)" : "var(--danger)") + ';">' +
+          (res.won ? "ВАЛИДАЦИЯ ПРОЙДЕНА" : "ВАЛИДАЦИЯ НЕ ПРОЙДЕНА") + "</div>" +
+          '<div class="dash-sub" style="margin-bottom:6px;">Сверка допущений модулей с показаниями контрольного зонда:</div>' +
+          '<div class="metric-row"><span>Скважина (Геолог)</span><span class="' + (res.priceOk ? "val-ok" : "val-danger") + '">' + geo.overpay.toFixed(2) + " / ≤ " + exp.epsGoal.toFixed(2) + " МДж</span></div>" +
+          '<div class="metric-row"><span>Крутизна (зонд ' + exp.trueL.toFixed(1) + ')</span><span class="' + (res.lOk ? "val-teal" : "val-danger") + '">' + geo.playerL + " [" + exp.minValidL + ".." + exp.maxValidL + "] МДж/км</span></div>" +
+          '<div class="metric-row"><span>Опорная плита (Картограф)</span><span class="' + (res.cartoOk ? "val-ok" : "val-danger") + '">' + res.landedCost.toFixed(1) + " / ≤ " + exp.landGoal.toFixed(1) + " ед.</span></div>" +
+          '<div class="metric-row"><span>Лучшая точка по зонду</span><span class="val-gold">' + g.trueMin.f.toFixed(2) + " МДж (" + g.trueMin.x.toFixed(2) + " км)</span></div>";
+        dash.appendChild(box);
+
+        // Toggle 1D vs 2D post-mortem view
+        var toggleRow = document.createElement("div");
+        toggleRow.className = "choice-row";
+        var b1d = document.createElement("button");
+        b1d.type = "button";
+        b1d.className = "px-btn" + (exp.viewMode === "1D" ? " active" : "");
+        b1d.textContent = "РАЗБОР 1D (ГЕОЛОГ)";
+        b1d.addEventListener("click", function () { sfxClick(); exp.viewMode = "1D"; updateCanvasHud(); renderDashboard(); });
+        var b2d = document.createElement("button");
+        b2d.type = "button";
+        b2d.className = "px-btn" + (exp.viewMode === "2D" ? " active" : "");
+        b2d.textContent = "РАЗБОР 2D (КАРТОГРАФ)";
+        b2d.addEventListener("click", function () { sfxClick(); exp.viewMode = "2D"; updateCanvasHud(); renderDashboard(); });
+        toggleRow.appendChild(b1d);
+        toggleRow.appendChild(b2d);
+        dash.appendChild(toggleRow);
+
+        if (exp.mode === "FREE") {
+          var newBtn = document.createElement("button");
+          newBtn.type = "button";
+          newBtn.className = "px-btn primary";
+          newBtn.textContent = "НОВАЯ СЛУЧАЙНАЯ ЭКСПЕДИЦИЯ →";
+          newBtn.addEventListener("click", function () { sfxClick(); enterExpedition("FREE", null, exp.difficulty); });
+          dash.appendChild(newBtn);
+        } else if (res.won && exp.mode === "TUTORIAL_VAL") {
+          var s1Btn = document.createElement("button");
+          s1Btn.type = "button";
+          s1Btn.className = "px-btn primary";
+          s1Btn.textContent = "ЭКСПЕДИЦИЯ 1: ДЮННОЕ ПЛАТО →";
+          s1Btn.addEventListener("click", function () { sfxClick(); enterChapter("STORY_1"); });
+          dash.appendChild(s1Btn);
+        } else if (res.won && exp.mode.indexOf("STORY_") === 0 && exp.storyNum < 5) {
+          var nxtBtn = document.createElement("button");
+          nxtBtn.type = "button";
+          nxtBtn.className = "px-btn primary";
+          nxtBtn.textContent = "ЭКСПЕДИЦИЯ " + (exp.storyNum + 1) + " →";
+          nxtBtn.addEventListener("click", function () { sfxClick(); enterChapter("STORY_" + (exp.storyNum + 1)); });
+          dash.appendChild(nxtBtn);
+        } else if (res.won && exp.mode === "STORY_5") {
+          var polyBtn = document.createElement("button");
+          polyBtn.type = "button";
+          polyBtn.className = "px-btn teal";
+          polyBtn.textContent = "НА СВОБОДНЫЙ ПОЛИГОН →";
+          polyBtn.addEventListener("click", function () { sfxClick(); enterExpedition("FREE", null, app.progress.freeDiff); });
+          dash.appendChild(polyBtn);
+        }
+
+        var retryBtn = document.createElement("button");
+        retryBtn.type = "button";
+        retryBtn.className = "px-btn";
+        retryBtn.textContent = "Пройти эту экспедицию заново";
+        retryBtn.addEventListener("click", function () { sfxClick(); enterExpedition(exp.mode, exp.seed, exp.difficulty); });
+        dash.appendChild(retryBtn);
+      }
+
+      function renderPrologueDash(dash) {
+        var b1 = document.createElement("div");
+        b1.className = "dash-box";
+        b1.innerHTML =
+          '<div class="dash-title">ПАМЯТКА КОЛОНИСТА · ОПТИМА</div>' +
+          '<div class="metric-row"><span>Железо системы</span><span class="val-teal">ИСПРАВНО</span></div>' +
+          '<div class="metric-row"><span>Допущения модулей</span><span class="val-danger">УСТАРЕЛИ</span></div>' +
+          '<div class="metric-row"><span>Откуда ответы</span><span class="val-ok">ДАТЧИКИ ДРОНА И ЗОНДА</span></div>' +
+          '<div class="metric-row"><span>Проверка грунтом</span><span class="val-amber">ТРЕБУЕТ ВАЛИДАЦИИ</span></div>';
+        dash.appendChild(b1);
+
+        var b2 = document.createElement("div");
+        b2.className = "dash-box";
+        b2.innerHTML =
+          '<div class="dash-title">ТЕРРАСА И ЕЁ МЕТРИКИ</div>' +
+          '<div class="dash-text">' +
+          '<b>Скважина (МДж)</b> — энергия бурения до воды (меньше — лучше).<br><br>' +
+          '<b>Крутизна (МДж/км)</b> — допущение Геолога: насколько резко меняется порода на 1 км.<br><br>' +
+          '<b>Опорная плита (риск, ед.)</b> — нагрузка на опоры купола сверху (выбирает Картограф).' +
+          '</div>';
+        dash.appendChild(b2);
+
+        var startBtn = document.createElement("button");
+        startBtn.type = "button";
+        startBtn.className = "px-btn primary";
+        startBtn.textContent = "НАЧАТЬ С УРОКА 1 (ГЕОЛОГ) →";
+        startBtn.addEventListener("click", function () {
+          sfxClick();
+          enterChapter("ACT1_EP1");
+        });
+        dash.appendChild(startBtn);
+
+        var menuBtn = document.createElement("button");
+        menuBtn.type = "button";
+        menuBtn.className = "px-btn";
+        menuBtn.textContent = "ОТКРЫТЬ МЕНЮ ЭТАПОВ";
+        menuBtn.addEventListener("click", function () {
+          sfxClick();
+          renderChapterGrid();
+          document.getElementById("chapter-modal").classList.add("visible");
+        });
+        dash.appendChild(menuBtn);
+      }
+
+      function render1DDash(dash) {
+        var g = app.g;
+        var showL = app.chapterId !== "ACT1_EP1";
+        var showSaw = app.chapterId !== "ACT1_EP1" && app.chapterId !== "ACT1_EP2";
+        var showGap = app.chapterId === "ACT1_EP5";
+        var minPossible = g.deepest ? g.deepest.R : g.best.f;
+
+        // Attempts box
+        var cBox = document.createElement("div");
+        cBox.className = "dash-box";
+        var cHtml =
+          '<div class="metric-row" style="margin-top:0;"><span class="dash-title" style="margin:0;">Заряды бура</span>' +
+          '<span class="' + (g.charges <= 3 ? "val-danger" : "val-amber") + '">' + g.charges + " / " + g.budget + "</span></div>" +
+          '<div class="charge-bar" style="grid-template-columns:repeat(' + g.budget + ', 1fr);">';
+        for (var i = 0; i < g.budget; i++) {
+          var on = i < g.charges;
+          cHtml += '<div class="charge-seg' + (on ? (g.charges <= 3 ? " low" : " on") : "") + '"></div>';
+        }
+        cHtml += "</div>";
+        cBox.innerHTML = cHtml;
+        dash.appendChild(cBox);
+
+        // Metrics box
+        var mBox = document.createElement("div");
+        mBox.className = "dash-box";
+        var mHtml = '<div class="dash-title">ДАННЫЕ ГЕОЛОГА</div>';
+        mHtml += '<div class="metric-row"><span>Лучшая скважина</span><span class="val-amber">' + g.best.f.toFixed(2) + " МДж (" + g.best.x.toFixed(2) + " км)</span></div>";
+        if (showL) mHtml += '<div class="metric-row"><span>Макс. перепад грунта</span><span>±' + g.L + " МДж/км</span></div>";
+        if (showSaw) mHtml += '<div class="metric-row"><span>Отброшено пустых мест</span><span class="val-teal">' + g.prunedPct + "% участка</span></div>";
+        if (showGap) {
+          mHtml += '<div class="metric-row"><span>Под песком возможно от</span><span class="val-cream">' + minPossible.toFixed(2) + " МДж</span></div>";
+          mHtml += '<div class="metric-row"><span>Риск переплаты (разброс)</span><span class="' + (g.gap <= g.eps ? "val-teal" : "val-amber") + '">' + g.gap.toFixed(2) + " МДж</span></div>";
+          mHtml += '<div class="metric-row"><span>Лимит по договору</span><span class="val-gold">≤ ' + g.eps.toFixed(2) + " МДж</span></div>";
+        }
+        if (app.chapterId === "ACT1_EP4") {
+          mHtml += '<div class="metric-row"><span>Верных выборов подряд</span><span class="val-teal">' + g.predictCorrect + " / " + g.predictGoal + "</span></div>";
+        }
+        mBox.innerHTML = mHtml;
+        dash.appendChild(mBox);
+
+        // Objective brief
+        var oBox = document.createElement("div");
+        oBox.className = "dash-box";
+        var goals = {
+          ACT1_EP1: "Кликните 5 раз по линии. Каждый клик — бурение и замер затрат энергии (в МДж).<br><br><b>Зачем:</b> Увидеть, что без знаний о грунте мы тратим заряды вслепую.",
+          ACT1_EP2: "Известно: на 1 км в сторону цена меняется не быстрее чем на <b>±22 МДж/км</b>. От точек тянутся линии вниз — ниже них цена упасть не может. Найдите скважину ≤ <b>4.6 МДж</b>.<br><br><b>Зачем:</b> Не бурить там, где точно не будет дёшево.",
+          ACT1_EP3: "Линии от всех замеров образуют зигзаг внизу. Всё, что выше него, уже дороже найденного — это можно вычеркнуть. Отбросьте ≥ <b>60%</b> участка.<br><br><b>Зачем:</b> Сузить поиск и сберечь заряды.",
+          ACT1_EP4: "Между замерами есть отрезки. Внизу каждого стоит цифра — самая дешёвая цена в МДж, возможная на нём. Кликните по маркеру с самой низкой цифрой (4 раза подряд).<br><br><b>Зачем:</b> Именно туда выгоднее всего бурить дальше.",
+          ACT1_EP5: "Разница между вашей лучшей точкой и самой низкой возможной под песком — это <b>риск переплаты</b>. Когда он станет ≤ <b>1.40 МДж</b>, подпишите договор.<br><br><b>Зачем:</b> Вовремя остановиться и не сжечь лишние заряды.",
+        };
+        oBox.innerHTML = '<div class="dash-title">ЗАДАЧА ЭТАПА</div><div class="dash-text">' + goals[app.chapterId] + "</div>";
+        dash.appendChild(oBox);
+
+        // Action buttons
+        if (app.chapterId === "ACT1_EP5" && !g.done) {
+          var signBtn = document.createElement("button");
+          signBtn.type = "button";
+          signBtn.className = "px-btn teal";
+          signBtn.disabled = g.gap > g.eps;
+          signBtn.textContent = g.gap <= g.eps ? "ПОДПИСАТЬ ДОГОВОР (СТОП)" : "Снизьте риск переплаты до ≤ 1.40 МДж";
+          signBtn.addEventListener("click", function () {
+            complete1DEpisode(
+              true,
+              "Договор подписан: риск переплаты " + g.gap.toFixed(2) + " ≤ 1.40 МДж! Вы вовремя остановились и сберегли заряды (" + g.charges + ")."
+            );
+          });
+          dash.appendChild(signBtn);
+        }
+
+        var resetBtn = document.createElement("button");
+        resetBtn.type = "button";
+        resetBtn.className = "px-btn";
+        resetBtn.textContent = "Начать сначала";
+        resetBtn.addEventListener("click", function () {
+          sfxClick();
+          enterChapter(app.chapterId);
+        });
+        dash.appendChild(resetBtn);
+      }
+
+      function renderEp6Dash(dash) {
+        var g = app.g;
+        var box = document.createElement("div");
+        box.className = "dash-box";
+
+        if (g.protoStep === 0) {
+          box.innerHTML = '<div class="dash-title">СОБЕРИТЕ ПРАВИЛО ГЕОЛОГА</div><div class="dash-sub">Закрепите правило поиска, чтобы перенастроить компонент «Геолог» и проверить его на автомате.</div>';
+          dash.appendChild(box);
+
+          var q1 = document.createElement("div");
+          q1.className = "dash-box";
+          q1.innerHTML = '<div class="dash-sub">1. Самая низкая возможная цена (МДж) между двумя замерами:</div>';
+          [
+            { id: "ok", lbl: "(цена слева + цена справа − крутизна × км) / 2" },
+            { id: "bad1", lbl: "(цена слева + цена справа) / 2" },
+          ].forEach(function (o) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "px-btn" + (g.ruleChoices.r === o.id ? " active" : "");
+            b.style.width = "100%"; b.style.marginTop = "4px";
+            b.textContent = o.lbl;
+            b.addEventListener("click", function () { sfxClick(); g.ruleChoices.r = o.id; renderDashboard(); });
+            q1.appendChild(b);
+          });
+          dash.appendChild(q1);
+
+          var q2 = document.createElement("div");
+          q2.className = "dash-box";
+          q2.innerHTML = '<div class="dash-sub">2. Куда бурить дальше:</div>';
+          [
+            { id: "ok", lbl: "Туда, где возможна самая низкая цена" },
+            { id: "bad1", lbl: "В середину самого широкого отрезка" },
+          ].forEach(function (o) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "px-btn" + (g.ruleChoices.sel === o.id ? " active" : "");
+            b.style.width = "100%"; b.style.marginTop = "4px";
+            b.textContent = o.lbl;
+            b.addEventListener("click", function () { sfxClick(); g.ruleChoices.sel = o.id; renderDashboard(); });
+            q2.appendChild(b);
+          });
+          dash.appendChild(q2);
+
+          var q3 = document.createElement("div");
+          q3.className = "dash-box";
+          q3.innerHTML = '<div class="dash-sub">3. Когда остановиться:</div>';
+          [
+            { id: "ok", lbl: "Когда риск переплаты (разброс до нижней границы) стал в пределах лимита" },
+            { id: "bad1", lbl: "Когда закончатся все заряды" },
+          ].forEach(function (o) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "px-btn" + (g.ruleChoices.stop === o.id ? " active" : "");
+            b.style.width = "100%"; b.style.marginTop = "4px";
+            b.textContent = o.lbl;
+            b.addEventListener("click", function () { sfxClick(); g.ruleChoices.stop = o.id; renderDashboard(); });
+            q3.appendChild(b);
+          });
+          dash.appendChild(q3);
+
+          var saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.className = "px-btn primary";
+          saveBtn.textContent = "ЗАПИСАТЬ ПРАВИЛО →";
+          saveBtn.addEventListener("click", function () {
+            if (g.ruleChoices.r === "ok" && g.ruleChoices.sel === "ok" && g.ruleChoices.stop === "ok") {
+              sfxWin();
+              g.protoStep = 1;
+              logMsg("Правило записано! Теперь настройте лимит переплаты и запустите автомат.", "teal");
+              renderDashboard();
+            } else {
+              sfxCrash();
+              logMsg("Ошибка в правиле: проверьте расчёт минимума, выбор отрезка и условие остановки.", "danger");
+            }
+          });
+          dash.appendChild(saveBtn);
+        } else {
+          box.innerHTML =
+            '<div class="dash-title">НАСТРОЙКА ДОПУЩЕНИЙ АВТОМАТА</div>' +
+            '<div class="dash-text">Задайте допущения модуля «Геолог»: лимит переплаты (МДж) и максимум бурений для проверки.</div>';
+          dash.appendChild(box);
+
+          var calBox = document.createElement("div");
+          calBox.className = "dash-box";
+          calBox.innerHTML =
+            '<div class="slider-row"><span>Лимит переплаты: <b id="eps-lbl" class="val-amber">' + g.calEps.toFixed(1) + ' МДж</b></span>' +
+            '<input id="eps-range" type="range" min="0.8" max="3.0" step="0.1" value="' + g.calEps + '" /></div>' +
+            '<div class="slider-row"><span>Лимит замеров: <b id="bud-lbl" class="val-teal">' + g.calBudget + '</b></span>' +
+            '<input id="bud-range" type="range" min="6" max="16" step="1" value="' + g.calBudget + '" /></div>';
+          dash.appendChild(calBox);
+
+          document.getElementById("eps-range").addEventListener("input", function () {
+            g.calEps = parseFloat(this.value);
+            document.getElementById("eps-lbl").textContent = g.calEps.toFixed(1) + " МДж";
+          });
+          document.getElementById("bud-range").addEventListener("input", function () {
+            g.calBudget = parseInt(this.value, 10);
+            document.getElementById("bud-lbl").textContent = String(g.calBudget);
+          });
+
+          var stBox = document.createElement("div");
+          stBox.className = "dash-box";
+          stBox.innerHTML =
+            '<div class="metric-row" style="margin-top:0;"><span>Заряды бура</span><span class="val-amber">' + g.charges + " / " + g.budget + "</span></div>" +
+            '<div class="metric-row"><span>Риск переплаты</span><span class="val-teal">' + g.gap.toFixed(2) + " МДж</span></div>";
+          dash.appendChild(stBox);
+
+          var runBtn = document.createElement("button");
+          runBtn.type = "button";
+          runBtn.className = "px-btn teal";
+          runBtn.textContent = "ЗАПУСТИТЬ АВТОМАТИЧЕСКУЮ РАБОТУ";
+          runBtn.addEventListener("click", runAutoGeoProtocol);
+          dash.appendChild(runBtn);
+        }
+      }
+
+      function render2DDash(dash) {
+        var c2 = app.c2;
+        var selectedCount = c2.cells.filter(function (c) { return c.selected; }).length;
+        var scannedInView = c2.cells.filter(function (c) { return c.scanned; }).length;
+        var stepKm = ((c2.bounds.x1 - c2.bounds.x0) / c2.gridN).toFixed(2);
+
+        var isExp = app.chapterId === "EXPEDITION";
+        var exp = app.expedition;
+
+        var stBox = document.createElement("div");
+        stBox.className = "dash-box";
+        stBox.innerHTML =
+          (isExp ? buildPhaseBarHtml("CARTO") : "") +
+          '<div class="dash-title">' + (isExp ? (exp.title + " · МОДУЛЬ КАРТОГРАФ") : "МОДУЛЬ КАРТОГРАФ") + "</div>" +
+          '<div class="metric-row"><span>Заряды сканера</span><span class="' + (c2.scansLeft <= 4 ? "val-danger" : "val-amber") + '">' + c2.scansLeft + " / " + c2.maxScans + "</span></div>" +
+          '<div class="metric-row"><span>Риск с датчиков</span><span class="val-teal">' + c2.globalRange.min.toFixed(1) + " (ровно) .. " + c2.globalRange.max.toFixed(1) + " (разлом)</span></div>" +
+          '<div class="metric-row"><span>Сетка (зум ×' + (c2.zoomDepth + 1) + ')</span><span>' + c2.gridN + "×" + c2.gridN + " (" + stepKm + " км)</span></div>" +
+          '<div class="metric-row"><span>Выбрано для зума</span><span class="val-gold">' + selectedCount + " / " + c2.keepLimit + "</span></div>" +
+          (isExp ? '<div class="metric-row"><span>Лимит плиты</span><span class="val-gold">≤ ' + exp.landGoal.toFixed(1) + " ед.</span></div>" : "") +
+          (c2.bestScanned ? '<div class="metric-row"><span>Лучшая точка пока</span><span class="val-ok">' + c2.bestScanned.cost.toFixed(1) + " ед.</span></div>" : "");
+        dash.appendChild(stBox);
+
+        if (c2.scenario === "calibrate" && c2.phase === "PLAY" && c2.scansUsed === 0 && c2.zoomDepth === 0) {
+          var cal = document.createElement("div");
+          cal.className = "dash-box";
+          cal.innerHTML =
+            '<div class="dash-title">Допущения Картографа перед поиском</div>' +
+            '<div class="slider-row"><span>Сетка: <b id="g-lbl" class="val-amber">' + c2.calGridN + '×' + c2.calGridN + '</b></span>' +
+            '<input id="g-rng" type="range" min="4" max="7" step="1" value="' + c2.calGridN + '" /></div>' +
+            '<div class="slider-row"><span>Сохранять для зума: <b id="k-lbl" class="val-teal">' + c2.calKeep + '</b></span>' +
+            '<input id="k-rng" type="range" min="1" max="4" step="1" value="' + c2.calKeep + '" /></div>';
+          dash.appendChild(cal);
+
+          document.getElementById("g-rng").addEventListener("input", function () {
+            c2.calGridN = parseInt(this.value, 10);
+            c2.gridN = c2.calGridN;
+            document.getElementById("g-lbl").textContent = c2.calGridN + "×" + c2.calGridN;
+            buildCartoGrid();
+            renderDashboard();
+          });
+          document.getElementById("k-rng").addEventListener("input", function () {
+            c2.calKeep = parseInt(this.value, 10);
+            c2.keepLimit = c2.calKeep;
+            document.getElementById("k-lbl").textContent = String(c2.calKeep);
+          });
+        }
+
+        var info = document.createElement("div");
+        info.className = "dash-box";
+        var hint = "";
+        if (isExp) {
+          hint =
+            "<b>1.</b> Открывайте клетки как в сапёре, чтобы нащупать низину с малым риском (ближе к <b>" + c2.globalRange.min.toFixed(1) + " ед.</b>).<br>" +
+            "<b>2.</b> Выберите 1–" + c2.keepLimit + " лучшие открытые клетки, сделайте зум, найдите точку ≤ <b>" + exp.landGoal.toFixed(1) + " ед.</b> и сажайте модуль.";
+        } else if (c2.scenario === "trap") {
+          hint =
+            "Кликайте по скрытым клеткам, чтобы измерить риск только в них (−1 заряд). Не тратьте все заряды на старте.<br><br>" +
+            "Здесь сетка грубая (4×4) и для зума можно взять лишь <b>1</b> клетку — посмотрим, к чему приведёт такая грубость.";
+        } else if (c2.scenario === "calibrate") {
+          hint =
+            "Поставьте сетку не меньше 5×5 и сохраняйте ≥ 2 клеток для зума.<br>" +
+            "Зарядов на всю карту не хватит — ищите градиент к <b>" + c2.globalRange.min.toFixed(1) + " ед.</b>, делайте зум и сажайте модуль.";
+        } else {
+          hint =
+            "<b>1.</b> Кликайте по скрытым клеткам (−1 заряд).<br>" +
+            "<b>2.</b> Ищите район с низким риском (ближе к <b>" + c2.globalRange.min.toFixed(1) + " ед.</b>).<br>" +
+            "<b>3.</b> Выделите 1–" + c2.keepLimit + " открытые клетки, нажмите «УВЕЛИЧИТЬ СЕТКУ», замерьте дно и сажайте модуль.";
+        }
+        info.innerHTML = '<div class="dash-title">КАК ИСКАТЬ</div><div class="dash-text">' + hint + "</div>";
+        dash.appendChild(info);
+
+        if (c2.phase === "PLAY") {
+          var shrinkBtn = document.createElement("button");
+          shrinkBtn.type = "button";
+          shrinkBtn.className = "px-btn teal";
+          shrinkBtn.disabled = selectedCount === 0;
+          shrinkBtn.textContent = "УВЕЛИЧИТЬ СЕТКУ · ЗУМ (" + selectedCount + ")";
+          shrinkBtn.addEventListener("click", shrinkCartoGrid);
+          dash.appendChild(shrinkBtn);
+
+          var canLand = (c2.zoomDepth >= 1 && scannedInView >= 1) || (c2.scansLeft === 0 && c2.bestScanned !== null);
+          var landBtn = document.createElement("button");
+          landBtn.type = "button";
+          landBtn.className = "px-btn primary";
+          landBtn.disabled = !canLand;
+          landBtn.textContent = canLand ? (isExp ? "ПОСАДИТЬ И ПРОВЕРИТЬ (ФАЗА 3/3)" : "ПОСАДИТЬ МОДУЛЬ") : "Сначала сделайте зум и замер";
+          landBtn.addEventListener("click", triggerCartoLanding);
+          dash.appendChild(landBtn);
+        }
+
+        var resetBtn = document.createElement("button");
+        resetBtn.type = "button";
+        resetBtn.className = "px-btn";
+        resetBtn.textContent = isExp ? "Начать экспедицию заново" : "Начать сначала";
+        resetBtn.addEventListener("click", function () {
+          sfxClick();
+          if (isExp) enterExpedition(exp.mode, exp.seed, exp.difficulty);
+          else enterChapter(app.chapterId);
+        });
+        dash.appendChild(resetBtn);
+      }
+
+      // =========================================================
+      // 15. Structured Menu Modal & Header Controls
+      // =========================================================
+      function renderChapterGrid() {
+        var grid = document.getElementById("chapter-grid");
+        grid.innerHTML = "";
+
+        // 1. Prologue
+        var pTitle = document.createElement("div");
+        pTitle.className = "chapter-section-title";
+        pTitle.textContent = "1. ПРОЛОГ";
+        grid.appendChild(pTitle);
+
+        var pBtn = document.createElement("button");
+        pBtn.type = "button";
+        pBtn.className = "px-btn lesson-tile" + (app.chapterId === "PROLOGUE" ? " active" : app.progress.tutorialDone["PROLOGUE"] ? " done" : "");
+        pBtn.innerHTML = '<span class="val-amber">ПРОЛОГ: Высадка на Тетис-7</span> — <span style="color:var(--cream);">история ОПТИМЫ, устройство террасы и полевые датчики</span>';
+        pBtn.addEventListener("click", function () {
+          sfxClick();
+          document.getElementById("chapter-modal").classList.remove("visible");
+          enterChapter("PROLOGUE");
+        });
+        grid.appendChild(pBtn);
+
+        // 2. Training (Model 1 -> Model 2 -> Trial Validation with uniform formatting)
+        var tTitle = document.createElement("div");
+        tTitle.className = "chapter-section-title";
+        tTitle.textContent = "2. ОБУЧЕНИЕ (МОДЕЛЬ 1 → МОДЕЛЬ 2 → УЧЕБНАЯ ВАЛИДАЦИЯ)";
+        grid.appendChild(tTitle);
+
+        var gSub = document.createElement("div");
+        gSub.className = "dash-sub";
+        gSub.textContent = "Модель 1 · Модуль «Геолог» (уроки 1–6 с подсказками):";
+        grid.appendChild(gSub);
+
+        var gRow = document.createElement("div");
+        gRow.className = "lesson-row";
+        CHAPTERS.filter(function (ch) { return ch.id.indexOf("ACT1_EP") === 0; }).forEach(function (ch) {
+          var b = document.createElement("button");
+          b.type = "button";
+          var isDone = !!app.progress.tutorialDone[ch.id];
+          b.className = "px-btn lesson-tile" + (app.chapterId === ch.id ? " active" : isDone ? " done" : "");
+          b.innerHTML = '<div class="val-amber">' + ch.cardLabel + (isDone ? " ✓" : "") + '</div><div style="color:var(--muted);">' + ch.desc + "</div>";
+          b.addEventListener("click", function () {
+            sfxClick();
+            document.getElementById("chapter-modal").classList.remove("visible");
+            enterChapter(ch.id);
+          });
+          gRow.appendChild(b);
+        });
+        grid.appendChild(gRow);
+
+        var cSub = document.createElement("div");
+        cSub.className = "dash-sub";
+        cSub.textContent = "Модель 2 · Модуль «Картограф» (уроки 1–3 с подсказками):";
+        grid.appendChild(cSub);
+
+        var cRow = document.createElement("div");
+        cRow.className = "lesson-row three";
+        CHAPTERS.filter(function (ch) { return ch.id.indexOf("ACT2_EP") === 0; }).forEach(function (ch) {
+          var b = document.createElement("button");
+          b.type = "button";
+          var isDone = !!app.progress.tutorialDone[ch.id];
+          b.className = "px-btn lesson-tile" + (app.chapterId === ch.id ? " active" : isDone ? " done" : "");
+          b.innerHTML = '<div class="val-amber">' + ch.cardLabel + (isDone ? " ✓" : "") + '</div><div style="color:var(--cream);">' + ch.desc + "</div>";
+          b.addEventListener("click", function () {
+            sfxClick();
+            document.getElementById("chapter-modal").classList.remove("visible");
+            enterChapter(ch.id);
+          });
+          cRow.appendChild(b);
+        });
+        grid.appendChild(cRow);
+
+        var vSub = document.createElement("div");
+        vSub.className = "dash-sub";
+        vSub.textContent = "Модель 1 + 2 · Учебная валидация (первый полный цикл без подсказок):";
+        grid.appendChild(vSub);
+
+        var valCh = CHAPTERS.filter(function (ch) { return ch.id === "TUTORIAL_VAL"; })[0];
+        if (valCh) {
+          var vBtn = document.createElement("button");
+          vBtn.type = "button";
+          var vDone = app.progress.tutorialValDone;
+          var vCur = app.chapterId === "EXPEDITION" && app.expedition.mode === "TUTORIAL_VAL";
+          vBtn.className = "px-btn lesson-tile" + (vCur ? " active" : vDone ? " done" : "");
+          vBtn.innerHTML = '<div class="val-teal">' + valCh.cardLabel + (vDone ? " ✓" : "") + '</div><div style="color:var(--cream); margin-top:2px;">' + valCh.desc + "</div>";
+          vBtn.addEventListener("click", function () {
+            sfxClick();
+            document.getElementById("chapter-modal").classList.remove("visible");
+            enterChapter(valCh.id);
+          });
+          grid.appendChild(vBtn);
+        }
+
+        // 3. Main Story: 5 Expeditions (Full 3-phase loop)
+        var sTitle = document.createElement("div");
+        sTitle.className = "chapter-section-title";
+        sTitle.textContent = "3. ОСНОВНОЙ ЭТАП — 5 ЭКСПЕДИЦИЙ (ГЕОЛОГ → КАРТОГРАФ → ВАЛИДАЦИЯ)";
+        grid.appendChild(sTitle);
+
+        var sGrid = document.createElement("div");
+        sGrid.className = "story-grid";
+        STORY_EXPEDITIONS.forEach(function (st) {
+          var b = document.createElement("button");
+          b.type = "button";
+          var isDone = !!app.progress.storyDone[st.num];
+          var isCur = app.chapterId === "EXPEDITION" && app.expedition.mode === st.id;
+          b.className = "px-btn lesson-tile" + (isCur ? " active" : isDone ? " done" : "");
+          b.innerHTML =
+            '<div class="val-amber">' + st.num + ". " + st.title + (isDone ? " ✓" : "") + "</div>" +
+            '<div style="color:var(--cream); margin-top:3px;">' + st.desc + "</div>";
+          b.addEventListener("click", function () {
+            sfxClick();
+            document.getElementById("chapter-modal").classList.remove("visible");
+            enterChapter(st.id);
+          });
+          sGrid.appendChild(b);
+        });
+        grid.appendChild(sGrid);
+
+        // 4. Compact Free Polygon Bar (No 50-button grid!)
+        var fTitle = document.createElement("div");
+        fTitle.className = "chapter-section-title";
+        fTitle.textContent = "4. СВОБОДНЫЙ ПОЛИГОН (СЛУЧАЙНАЯ ЭКСПЕДИЦИЯ)";
+        grid.appendChild(fTitle);
+
+        var pBar = document.createElement("div");
+        pBar.className = "polygon-bar";
+
+        var leftGroup = document.createElement("div");
+        leftGroup.style.display = "flex";
+        leftGroup.style.alignItems = "center";
+        leftGroup.style.gap = "6px";
+        leftGroup.style.flexWrap = "wrap";
+
+        [
+          { id: "normal", lbl: "Стандарт" },
+          { id: "hard", lbl: "Сложно" },
+          { id: "expert", lbl: "Эксперт" },
+        ].forEach(function (d) {
+          var db = document.createElement("button");
+          db.type = "button";
+          db.className = "px-btn small" + (app.progress.freeDiff === d.id ? " active" : "");
+          db.textContent = d.lbl;
+          db.addEventListener("click", function () {
+            sfxClick();
+            app.progress.freeDiff = d.id;
+            saveProgress();
+            renderChapterGrid();
+          });
+          leftGroup.appendChild(db);
+        });
+
+        var cntSpan = document.createElement("span");
+        cntSpan.className = "dash-sub";
+        cntSpan.textContent = "Пройдено: " + app.progress.freeWins;
+        leftGroup.appendChild(cntSpan);
+        pBar.appendChild(leftGroup);
+
+        var runFreeBtn = document.createElement("button");
+        runFreeBtn.type = "button";
+        runFreeBtn.className = "px-btn small teal";
+        runFreeBtn.textContent = "ЗАПУСТИТЬ СЛУЧАЙНУЮ ЭКСПЕДИЦИЮ →";
+        runFreeBtn.addEventListener("click", function () {
+          sfxClick();
+          document.getElementById("chapter-modal").classList.remove("visible");
+          enterExpedition("FREE", null, app.progress.freeDiff);
+        });
+        pBar.appendChild(runFreeBtn);
+        grid.appendChild(pBar);
+      }
+
+      document.getElementById("chapters-btn").addEventListener("click", function () {
+        sfxClick();
+        renderChapterGrid();
+        document.getElementById("chapter-modal").classList.toggle("visible");
+      });
+
+      document.getElementById("close-chapters-btn").addEventListener("click", function () {
+        sfxClick();
+        document.getElementById("chapter-modal").classList.remove("visible");
+      });
+
+      document.getElementById("sound-btn").addEventListener("click", function () {
+        soundOn = !soundOn;
+        this.textContent = soundOn ? "ЗВУК: ВКЛ" : "ЗВУК: ВЫКЛ";
+        if (soundOn) sfxClick();
+      });
+
+      // =========================================================
+      // 16. Pixel-Art Scene Renderers
+      // =========================================================
+      function drawDesertBackdrop() {
+        // Sky gradient bands
+        pRect(0, 0, CW, 42, C.skyTop);
+        pRect(0, 42, CW, 46, C.skyMid);
+        pRect(0, 88, CW, 60, C.skyLow);
+        // Tiny pixel stars in upper dust sky
+        pPixel(48, 12, C.cream); pPixel(132, 19, C.gold); pPixel(288, 10, C.cream); pPixel(374, 24, C.amber);
+        // Distant flat-top desert mesas
+        for (var x = 0; x < CW; x++) {
+          var mh = 112 + ((Math.sin(x * 0.03) * 8 + Math.cos(x * 0.07) * 5) | 0);
+          if (x > 90 && x < 165) mh -= 10;
+          if (x > 270 && x < 340) mh -= 12;
+          pLine(x, mh, x, PLOT_B, C.mesaFar, 0);
+          var nh = 132 + ((Math.sin(x * 0.05 + 1) * 7) | 0);
+          pLine(x, nh, x, PLOT_B, C.mesaNear, 0);
+        }
+      }
+
+      function drawDrone(cx, cy, drilling) {
+        var x = cx | 0, y = cy | 0;
+        var rw = (app.tick & 2) ? 5 : 3;
+        pRect(x - 7 - ((rw / 2) | 0), y - 5, rw, 1, C.cream);
+        pRect(x + 7 - ((rw / 2) | 0), y - 5, rw, 1, C.cream);
+        pRect(x - 5, y - 3, 11, 5, "#2b2522");
+        pRect(x - 4, y - 2, 9, 3, C.cream);
+        pRect(x - 1, y - 2, 3, 2, C.teal);
+        pRect(x - 2, y + 2, 5, 2, C.amber);
+        if (drilling) {
+          var ty = Math.max(PLOT_T + 8, Math.min(PLOT_B - 4, domainYToPy(app.g.fn(app.g.drillAnim.x))));
+          pLine(x, y + 4, x, ty, (app.tick & 1) ? C.amber : C.cream, 0);
+          pRect(x - 2, ty - 1, 5, 2, C.teal);
+        }
+      }
+
+      document.getElementById("pro-skip-btn").addEventListener("click", function () {
+        sfxClick();
+        enterChapter("ACT1_EP1");
+      });
+
+      document.getElementById("pro-prev-btn").addEventListener("click", function () {
+        sfxClick();
+        if (app.prologueStep > 0) {
+          app.prologueStep -= 1;
+          updatePrologueOverlay();
+          logMsg(PROLOGUE_SLIDES[app.prologueStep].log, "cream");
+        }
+      });
+
+      document.getElementById("pro-next-btn").addEventListener("click", function () {
+        sfxClick();
+        if (app.prologueStep < PROLOGUE_SLIDES.length - 1) {
+          app.prologueStep += 1;
+          updatePrologueOverlay();
+          logMsg(PROLOGUE_SLIDES[app.prologueStep].log, "teal");
+        } else {
+          enterChapter("ACT1_EP1");
+        }
+      });
+
+      function drawPrologueScene() {
+        var step = app.prologueStep | 0;
+        drawDesertBackdrop();
+        // Ground desert floor
+        pRect(0, 152, CW, 116, C.sandMid);
+        pRect(0, 166, CW, 102, C.clay);
+        pRect(0, 206, CW, 62, C.rock);
+        for (var x = 0; x < CW; x++) {
+          var dy = 148 + ((Math.sin(x * 0.04) * 5) | 0);
+          pLine(x, dy, x, 166, C.sandTop, 0);
+        }
+
+        if (step === 0) {
+          // Slide 1: Silence on Tethys-7 — dead terraces, working aqueduct pouring into sand, lander
+          pLine(32, 174, 98, 174, C.rock, 0);
+          pLine(48, 174, 42, 186, C.rock, 0);
+          pLine(78, 174, 86, 188, C.rock, 0);
+          pRect(34, 164, 16, 8, "#6e4e3a");
+
+          pRect(190, 74, 200, 16, "#5a544c");
+          pRect(190, 74, 200, 3, C.cream);
+          for (var px = 205; px <= 365; px += 40) {
+            pRect(px, 90, 14, 72, "#46413b");
+            pRect(px + 2, 90, 3, 72, "#6b635a");
+          }
+          var flowOffset = (app.tick >> 2) % 12;
+          pRect(192, 77, 196, 5, "#238a82");
+          for (var wx = 194 + flowOffset; wx < 384; wx += 12) pRect(wx, 78, 5, 2, C.teal);
+          pRect(184, 78, 8, 82, "#238a82");
+          pRect(186, 80 + (app.tick % 8), 3, 6, C.teal);
+          pRect(164, 156, 48, 8, "#1e6e68");
+          pRect(168, 157, 40, 3, C.teal);
+
+          // Expedition Lander
+          pRect(72, 118, 36, 24, C.cream);
+          pRect(76, 122, 28, 10, "#3b404a");
+          pRect(80, 124, 10, 6, (app.tick & 16) ? C.teal : C.amber);
+          pLine(74, 142, 62, 156, C.gold, 0);
+          pLine(106, 142, 118, 156, C.gold, 0);
+          pRect(58, 156, 9, 3, C.amber);
+          pRect(113, 156, 9, 3, C.amber);
+        } else if (step === 1) {
+          // Slide 2: World model died — calm green frozen model vs jagged desert reality
+          pRect(34, 34, 166, 110, "rgba(18,16,15,0.90)");
+          pRect(34, 34, 166, 2, C.teal); pRect(34, 142, 166, 2, C.teal);
+          pRect(34, 34, 2, 110, C.teal); pRect(198, 34, 2, 110, C.teal);
+          // Calm green status header inside old model
+          pRect(44, 42, 72, 4, C.ok);
+          drawMini("0.00", 164, 41, C.ok, false);
+          var prevY1 = null;
+          for (var sx = 46; sx <= 188; sx += 2) {
+            var u = (sx - 117) / 68;
+            var sy1 = (78 + 34 * u * u) | 0;
+            if (prevY1 !== null) pLine(sx - 2, prevY1, sx, sy1, C.ok, 0);
+            prevY1 = sy1;
+          }
+          pRect(114, 75, 6, 6, C.ok);
+
+          // Right panel: changed planet
+          pRect(232, 34, 166, 110, "rgba(18,16,15,0.90)");
+          pRect(232, 34, 166, 2, C.danger); pRect(232, 142, 166, 2, C.danger);
+          pRect(232, 34, 2, 110, C.danger); pRect(396, 34, 2, 110, C.danger);
+          var prevY2 = null;
+          for (var rx = 244; rx <= 386; rx += 2) {
+            var t = (rx - 244) / 142;
+            var ch = Math.exp(-Math.pow((t - 0.68) * 7, 2)) * 42;
+            var sy2 = (70 + Math.sin(t * 14) * 10 + ch) | 0;
+            if (prevY2 !== null) pLine(rx - 2, prevY2, rx, sy2, C.amber, 0);
+            prevY2 = sy2;
+          }
+          if (app.tick & 8) {
+            pRect(334, 108, 8, 8, C.danger);
+          }
+          pLine(202, 88, 228, 88, C.gold, 2);
+          pLine(211, 82, 219, 94, C.danger, 0);
+          pLine(219, 82, 211, 94, C.danger, 0);
+        } else if (step === 2) {
+          // Slide 3: Anatomy of a Terrace — Support Slab + Dome + Deep Borehole to Aquifer + Probe Check
+          pRect(48, 28, 336, 120, "rgba(18,16,15,0.88)");
+          pRect(48, 28, 336, 2, C.gold); pRect(48, 146, 336, 2, C.gold);
+          pRect(48, 28, 2, 120, C.gold); pRect(382, 28, 2, 120, C.gold);
+
+          // Ground layers inside blueprint
+          pRect(64, 92, 304, 10, C.sandTop);
+          pRect(64, 102, 304, 18, C.clay);
+          pRect(64, 120, 304, 20, C.rock);
+
+          // Colony Dome + Support Slab on left
+          pRect(96, 56, 68, 28, "#1b3a3a");
+          pRect(104, 48, 52, 8, "#235351");
+          pRect(114, 44, 32, 4, C.teal);
+          // Living plants/water inside dome
+          pRect(114, 72, 10, 10, C.ok);
+          pRect(132, 68, 14, 14, C.ok);
+          // Support Slab
+          pRect(86, 84, 88, 8, C.cream);
+          pRect(92, 86, 76, 4, C.gold);
+          pLine(94, 92, 88, 100, C.amber, 0);
+          pLine(166, 92, 172, 100, C.amber, 0);
+
+          // Borehole shaft + Aquifer in center-right
+          pRect(228, 72, 14, 14, C.amber);
+          pRect(232, 86, 6, 44, "#151211");
+          pLine(235, 86, 235, 130, C.teal, 0);
+          // Aquifer reservoir at bottom
+          pRect(204, 126, 72, 12, "#195a58");
+          pRect(208, 128, 64, 6, C.teal);
+          // Rising water pulse
+          var dropY = 124 - ((app.tick >> 1) % 36);
+          pRect(234, dropY, 3, 4, C.ok);
+          // Pipe connecting borehole to dome
+          pLine(164, 78, 228, 78, C.teal, 0);
+          pLine(164, 79, 228, 79, "#238a82", 0);
+
+          // Validation Probe Check on far right
+          pRect(306, 54, 40, 30, "#1c2621");
+          pRect(306, 54, 40, 2, C.ok); pRect(306, 82, 40, 2, C.ok);
+          pLine(326, 84, 326, 108, (app.tick & 8) ? C.ok : C.teal, 2);
+          pLine(317, 69, 324, 76, C.ok, 0);
+          pLine(324, 76, 336, 62, C.ok, 0);
+        } else if (step === 3) {
+          // Slide 4: Two operational software components of OPTIMA and their adjustable parameters
+          pRect(48, 30, 336, 118, "#23262d");
+          pRect(52, 34, 328, 110, "#121518");
+          var scanY2 = 36 + ((app.tick * 2) % 104);
+          pRect(54, scanY2, 324, 2, "rgba(79,216,200,0.14)");
+
+          // Left module: Geologist (1D curve + lower bound + parameter sliders)
+          pRect(66, 44, 142, 90, "#191716");
+          pRect(66, 44, 142, 2, C.amber); pRect(66, 132, 142, 2, C.amber);
+          pLine(78, 92, 114, 108, C.amber, 0);
+          pLine(114, 108, 146, 82, C.amber, 0);
+          pLine(146, 82, 194, 100, C.amber, 0);
+          pRect(112, 104, 6, 6, C.ok);
+          drawMini("L", 78, 116, C.teal, false);
+          pRect(88, 117, 104, 3, "#2b2522");
+          pRect(88 + (((app.tick >> 2) % 3) * 18), 115, 10, 7, C.amber);
+
+          // Right module: Cartographer (2D grid + kept zoom cells + parameter bar)
+          pRect(224, 44, 142, 90, "#191716");
+          pRect(224, 44, 142, 2, C.teal); pRect(224, 132, 142, 2, C.teal);
+          for (var gx = 0; gx < 5; gx++) {
+            for (var gy = 0; gy < 3; gy++) {
+              var picked = (gx === 2 && gy === 1) || (gx === 3 && gy === 1);
+              pRect(240 + gx * 22, 54 + gy * 18, 18, 14, picked ? "#236b64" : "#2b2421");
+              if (picked && (app.tick & 8)) pRect(241 + gx * 22, 55 + gy * 18, 4, 4, C.teal);
+            }
+          }
+          drawMini("R", 240, 116, C.amber, false);
+          pRect(250, 117, 104, 3, "#2b2522");
+          pRect(298, 115, 10, 7, C.teal);
+        } else if (step === 4) {
+          // Slide 5: Live field sensors on Drone / Probe -> Validation comparator (not old archive!)
+          pRect(48, 30, 336, 118, "rgba(18,16,15,0.88)");
+          pRect(48, 30, 336, 2, C.teal); pRect(48, 146, 336, 2, C.teal);
+
+          // Drone scanning live ground on left
+          drawDrone(118, 56, !!(app.tick & 8));
+          pLine(118, 64, 118, 112, (app.tick & 4) ? C.teal : C.amber, 2);
+          pRect(82, 112, 74, 18, C.clay);
+          pRect(82, 110, 74, 4, C.sandTop);
+          pRect(115, 110, 7, 7, C.ok);
+
+          // Packet pulse flying from drone telemetry to Validation unit
+          var pktX = 148 + ((app.tick * 2) % 92);
+          pLine(142, 74, 248, 74, C.teal, 3);
+          pRect(pktX, 71, 6, 6, C.amber);
+
+          // Validation Comparator Unit on right
+          pRect(252, 50, 110, 74, "#182420");
+          pRect(252, 50, 110, 2, C.ok); pRect(252, 122, 110, 2, C.ok);
+          pLine(268, 106, 294, 82, C.amber, 0);
+          pLine(294, 82, 344, 96, C.amber, 0);
+          pRect(292, 79, 6, 6, C.ok);
+          pLine(326, 66, 334, 74, C.ok, 0);
+          pLine(334, 74, 348, 58, C.ok, 0);
+
+          // Crossed-out old archive icon top-right
+          pRect(334, 102, 20, 14, "#2d2522");
+          pLine(334, 102, 354, 116, C.danger, 0);
+          pLine(354, 102, 334, 116, C.danger, 0);
+        } else {
+          // Slide 6: 3-Step Training Progression -> 5 Colony Terraces
+          pRect(42, 34, 348, 112, "rgba(18,16,15,0.88)");
+          pRect(42, 34, 348, 2, C.amber); pRect(42, 144, 348, 2, C.amber);
+
+          // Step 1: Modules 1 & 2
+          pRect(58, 52, 82, 76, "#1a1716");
+          pRect(58, 52, 82, 2, C.amber); pRect(58, 126, 82, 2, C.amber);
+          drawMini("1", 98, 60, C.amber, true);
+          pLine(68, 96, 98, 108, C.amber, 0);
+          pLine(98, 108, 128, 86, C.amber, 0);
+          pRect(96, 104, 5, 5, C.teal);
+
+          pLine(144, 90, 166, 90, C.teal, 2);
+
+          // Step 2: Trial Validation
+          pRect(170, 52, 82, 76, "#172220");
+          pRect(170, 52, 82, 2, C.teal); pRect(170, 126, 82, 2, C.teal);
+          drawMini("2", 210, 60, C.teal, true);
+          pLine(196, 92, 206, 102, C.ok, 0);
+          pLine(206, 102, 226, 80, C.ok, 0);
+
+          pLine(256, 90, 278, 90, C.ok, 2);
+
+          // Step 3: 5 Living Terraces
+          pRect(282, 52, 92, 76, "#16241a");
+          pRect(282, 52, 92, 2, C.ok); pRect(282, 126, 92, 2, C.ok);
+          drawMini("3", 328, 60, C.ok, true);
+          for (var ti = 0; ti < 5; ti++) {
+            var tx = 290 + ti * 16;
+            var lit = ((app.tick >> 3) % 5) === ti;
+            pRect(tx, 96, 12, 8, lit ? C.ok : C.teal);
+            pRect(tx + 2, 92, 8, 4, lit ? C.cream : "#4fd8c8");
+            pRect(tx - 1, 104, 14, 3, C.gold);
+          }
+        }
+      }
+
+      function draw1DDesertScene() {
+        var g = app.g;
+        drawDesertBackdrop();
+
+        // Plot border frame
+        pRect(PLOT_L - 1, PLOT_T - 1, PLOT_W + 2, PLOT_H + 2, "#1c1715");
+        drawDesertBackdropInPlot();
+
+        var isExp = app.chapterId === "EXPEDITION";
+        var showCones = !isExp && app.chapterId !== "ACT1_EP1" && app.chapterId !== "ACT1_EP6";
+        var showSaw = isExp ? !!g.done : (app.chapterId !== "ACT1_EP1" && app.chapterId !== "ACT1_EP2");
+        var showValleys = !isExp && (app.chapterId === "ACT1_EP3" || app.chapterId === "ACT1_EP4" || app.chapterId === "ACT1_EP5" || app.chapterId === "ACT1_EP6");
+
+        // 1. Draw Earth Terrain Profile & Geological Strata (revealed near boreholes or when revealed!)
+        for (var px = PLOT_L; px <= PLOT_R; px++) {
+          var dx = ((px - PLOT_L) / PLOT_W) * 10;
+          var nearHole = g.revealed;
+          if (!nearHole) {
+            for (var s = 0; s < g.samples.length; s++) {
+              if (Math.abs(g.samples[s].x - dx) < 0.35) { nearHole = true; break; }
+            }
+          }
+
+          if (nearHole) {
+            var fv = g.fn(dx);
+            var surfPy = Math.max(PLOT_T + 2, Math.min(PLOT_B - 2, domainYToPy(fv)));
+            // Desert earth layers beneath the hill profile!
+            pLine(px, surfPy, px, Math.min(PLOT_B, surfPy + 7), C.sandTop, 0);
+            if (surfPy + 7 < PLOT_B) pLine(px, surfPy + 7, px, Math.min(PLOT_B, surfPy + 24), C.sandMid, 0);
+            if (surfPy + 24 < PLOT_B) pLine(px, surfPy + 24, px, Math.min(PLOT_B, surfPy + 55), C.clay, 0);
+            if (surfPy + 55 < PLOT_B) pLine(px, surfPy + 55, px, PLOT_B, C.bedrock, 0);
+            pPixel(px, surfPy, C.cream);
+          } else {
+            // Obscured by desert sandstorm dust dithering
+            for (var py = PLOT_T + 14; py < PLOT_B; py += 2) {
+              var chk = ((px + py + ((app.tick >> 3) & 2)) & 2) === 0;
+              pRect(px, py, 1, 2, chk ? C.fogA : C.fogB);
+            }
+          }
+        }
+
+        // 2. Pruned regions hatch where sawtooth > best.f
+        if (showSaw && g.best) {
+          for (var col = PLOT_L; col <= PLOT_R; col += 2) {
+            var cx = ((col - PLOT_L) / PLOT_W) * 10;
+            if (evalSaw1D(cx) > g.best.f + 1e-6) {
+              for (var hy = PLOT_T + 2; hy < PLOT_B; hy += 4) {
+                pPixel(col, hy + (col % 3), "#4d2c28");
+              }
+            }
+          }
+        }
+
+        // 3. Cones of possibility (+- L)
+        if (showCones) {
+          for (var i = 0; i < g.samples.length; i++) {
+            var sp = g.samples[i];
+            var sx = domainXToPx(sp.x);
+            var sy = domainYToPy(sp.f);
+            var lx = 0, ly = sp.f - g.L * sp.x;
+            if (ly < Y_MIN) { lx = sp.x - (sp.f - Y_MIN) / g.L; ly = Y_MIN; }
+            pLine(sx, sy, domainXToPx(lx), domainYToPy(ly), "#6b5438", 2);
+
+            var rx = 10, ry = sp.f - g.L * (10 - sp.x);
+            if (ry < Y_MIN) { rx = sp.x + (sp.f - Y_MIN) / g.L; ry = Y_MIN; }
+            pLine(sx, sy, domainXToPx(rx), domainYToPy(ry), "#6b5438", 2);
+          }
+        }
+
+        // 4. Sawtooth phi(x) in Amber
+        if (showSaw) {
+          var prevY = null;
+          for (var sx2 = PLOT_L; sx2 <= PLOT_R; sx2++) {
+            var sdx = ((sx2 - PLOT_L) / PLOT_W) * 10;
+            var phi = Math.max(Y_MIN, Math.min(Y_MAX, evalSaw1D(sdx)));
+            var spy = domainYToPy(phi);
+            if (prevY !== null) pLine(sx2 - 1, prevY, sx2, spy, C.amber, 0);
+            prevY = spy;
+          }
+        }
+
+        // 5. Valleys
+        if (showValleys) {
+          for (var vi = 0; vi < g.valleys.length; vi++) {
+            var v = g.valleys[vi];
+            var vx = domainXToPx(v.xStar);
+            var isDeep = g.deepest === v;
+            var vCol = isDeep ? C.teal : C.muted;
+            pRect(vx - 1, PLOT_B - 3, 3, 6, vCol);
+            var clampedR = Math.max(Y_MIN + 3, v.R);
+            var vy = domainYToPy(clampedR);
+            if (isDeep || app.chapterId === "ACT1_EP4") {
+              pRect(vx - 2, vy - 2, 5, 5, vCol);
+              drawMini(v.R.toFixed(1), vx, Math.max(PLOT_T + 6, vy - 9), vCol, true);
+            }
+          }
+        }
+
+        // 6. Borehole shafts & Sample Markers
+        for (var m = 0; m < g.samples.length; m++) {
+          var sm = g.samples[m];
+          var mx = domainXToPx(sm.x);
+          var my = Math.max(PLOT_T + 2, Math.min(PLOT_B - 2, domainYToPy(sm.f)));
+          var isBest = g.best && Math.abs(g.best.x - sm.x) < 1e-6;
+          pLine(mx, my + 2, mx, PLOT_B, "#5e5047", 0);
+          pRect(mx - 2, my - 2, 5, 5, "#171413");
+          pRect(mx - 1, my - 1, 3, 3, isBest ? C.gold : C.cream);
+        }
+
+        // True minimum flag when revealed
+        if (g.revealed) {
+          var tx = domainXToPx(g.trueMin.x);
+          var ty = domainYToPy(g.trueMin.f);
+          pRect(tx - 2, ty - 2, 5, 5, C.ok);
+          pLine(tx, ty + 3, tx, PLOT_B, C.ok, 2);
+        }
+
+        // Hover reticle & drone travel path
+        if (app.hoverPx !== null && !g.done && !g.drillAnim && app.chapterId !== "ACT1_EP6") {
+          if (app.hoverPx >= PLOT_L && app.hoverPx <= PLOT_R) {
+            var hx = app.hoverPx | 0;
+            var hDomainX = pxToDomainX(hx);
+            var canAfford = true;
+            var routeCol = C.cream;
+            if (app.chapterId === "EXPEDITION" && app.expedition.phase === "GEO") {
+              var cCost = app.expedition.drillCost + Math.round(app.expedition.moveRate * Math.abs(hDomainX - g.droneX));
+              canAfford = cCost <= app.expedition.fuel;
+              routeCol = !canAfford ? C.danger : (cCost > app.expedition.fuel * 0.4 ? C.amber : C.teal);
+              var dronePx = domainXToPx(g.droneX);
+              pLine(dronePx, PLOT_T - 7, hx, PLOT_T - 7, routeCol, 2);
+              if (Math.abs(hx - dronePx) > 12) {
+                var midPx = Math.max(PLOT_L + 18, Math.min(PLOT_R - 18, ((dronePx + hx) / 2) | 0));
+                drawMini("-" + cCost, midPx, PLOT_T - 15, routeCol, true);
+              }
+            }
+            pLine(hx, PLOT_T, hx, PLOT_B, canAfford ? C.cream : C.danger, 3);
+            drawMini(hDomainX.toFixed(2), Math.max(PLOT_L + 18, Math.min(PLOT_R - 18, hx)), PLOT_T - 9, canAfford ? C.cream : C.danger, true);
+          }
+        }
+
+        // Drone
+        drawDrone(domainXToPx(g.droneX), PLOT_T - 7, !!g.drillAnim);
+
+        // Plot frame & axis
+        pLine(PLOT_L, PLOT_T, PLOT_L, PLOT_B, C.axis, 0);
+        pLine(PLOT_L, PLOT_B, PLOT_R, PLOT_B, C.axis, 0);
+        for (var tickX = 0; tickX <= 10; tickX += 2) {
+          var tpx = domainXToPx(tickX);
+          pRect(tpx, PLOT_B + 1, 1, 3, C.axis);
+          drawMini(String(tickX), tpx, PLOT_B + 7, C.muted, true);
+        }
+        for (var tickY = 0; tickY <= 50; tickY += 25) {
+          var tpy = domainYToPy(tickY);
+          pRect(PLOT_L - 3, tpy, 3, 1, C.axis);
+          drawMini(String(tickY), PLOT_L - 16, tpy - 2, C.muted, false);
+        }
+      }
+
+      function drawDesertBackdropInPlot() {
+        pRect(PLOT_L, PLOT_T, PLOT_W, PLOT_H, "#231a16");
+        for (var gx = 0; gx <= 10; gx++) pLine(domainXToPx(gx), PLOT_T, domainXToPx(gx), PLOT_B, C.grid, 0);
+        for (var gy = 0; gy <= 50; gy += 10) pLine(PLOT_L, domainYToPy(gy), PLOT_R, domainYToPy(gy), C.grid, 0);
+      }
+
+      function draw2DDesertMap() {
+        var c2 = app.c2;
+        pRect(0, 0, CW, CH, C.bg);
+
+        var b = c2.bounds;
+        var hovered = getHovered2DCell();
+
+        // Draw grid cells (Minesweeper-style: terrain & prices stay veiled until probed!)
+        for (var i = 0; i < c2.cells.length; i++) {
+          var cell = c2.cells[i];
+          var x0 = Math.round(PLOT_L + ((cell.x0 - b.x0) / (b.x1 - b.x0)) * PLOT_W);
+          var x1 = Math.round(PLOT_L + ((cell.x1 - b.x0) / (b.x1 - b.x0)) * PLOT_W);
+          var y0 = Math.round(PLOT_T + ((cell.y0 - b.y0) / (b.y1 - b.y0)) * PLOT_H);
+          var y1 = Math.round(PLOT_T + ((cell.y1 - b.y0) / (b.y1 - b.y0)) * PLOT_H);
+          var isHover = hovered === cell && c2.phase === "PLAY";
+
+          if (!cell.scanned) {
+            // Unopened cell: dark dithered desert dust veil
+            pRect(x0, y0, x1 - x0, y1 - y0, isHover ? "#29211d" : "#1c1614");
+            for (var fy = y0; fy < y1; fy += 2) {
+              for (var fx = x0; fx < x1; fx += 2) {
+                if (((fx + fy) & 2) === 0) pRect(fx, fy, 1, 1, isHover ? "#3b2e27" : "#28201c");
+              }
+            }
+            var ucx = ((x0 + x1) / 2) | 0;
+            var ucy = ((y0 + y1) / 2) | 0;
+            pRect(ucx - 1, ucy - 1, 2, 2, isHover ? C.amber : "#4a3f38");
+          } else {
+            // Opened cell: reveal desert terrain tint + measured cost badge
+            for (var py = y0; py < y1; py += 2) {
+              var wy = b.y0 + ((py - PLOT_T) / PLOT_H) * (b.y1 - b.y0);
+              for (var px = x0; px < x1; px += 2) {
+                var wx = b.x0 + ((px - PLOT_L) / PLOT_W) * (b.x1 - b.x0);
+                var h = Math.sin(wx * 0.9) * Math.cos(wy * 0.85) + 0.4 * Math.sin(wx * 2.1 + wy * 1.4);
+                var col = h > 0.5 ? C.sandTop : h > -0.1 ? C.sandMid : h > -0.6 ? C.clay : C.rock;
+                pRect(px, py, Math.min(2, x1 - px), Math.min(2, y1 - py), col);
+              }
+            }
+            var cx = ((x0 + x1) / 2) | 0;
+            var cy = ((y0 + y1) / 2) | 0;
+            var badgeCol = cell.cost < 6.0 ? C.ok : cell.cost < 12.0 ? C.amber : C.danger;
+            pRect(cx - 10, cy - 5, 21, 11, "#171413");
+            drawMini(cell.cost.toFixed(1), cx, cy - 2, badgeCol, true);
+          }
+
+          // Cell grid border
+          var borderCol = cell.selected ? C.teal : isHover ? C.amber : "#4a3f38";
+          pLine(x0, y0, x1, y0, borderCol, 0);
+          pLine(x0, y1, x1, y1, borderCol, 0);
+          pLine(x0, y0, x0, y1, borderCol, 0);
+          pLine(x1, y0, x1, y1, borderCol, 0);
+          if (cell.selected) {
+            pLine(x0 + 1, y0 + 1, x1 - 1, y0 + 1, C.teal, 0);
+            pLine(x0 + 1, y1 - 1, x1 - 1, y1 - 1, C.teal, 0);
+            pRect(x0 + 2, y0 + 2, 4, 4, C.teal);
+          }
+        }
+
+        // Survey drone hovering over last probed cell
+        if (c2.phase === "PLAY") {
+          var dx = PLOT_L + ((c2.droneX - b.x0) / (b.x1 - b.x0)) * PLOT_W;
+          var dy = PLOT_T + ((c2.droneY - b.y0) / (b.y1 - b.y0)) * PLOT_H;
+          if (dx >= PLOT_L && dx <= PLOT_R && dy >= PLOT_T && dy <= PLOT_B) {
+            drawDrone(dx, dy - 6, false);
+          }
+        }
+
+        // Landing animation & wreckage / success
+        if (c2.landedPoint) {
+          var lx = Math.round(PLOT_L + ((c2.landedPoint.x - b.x0) / (b.x1 - b.x0)) * PLOT_W);
+          var ly = Math.round(PLOT_T + ((c2.landedPoint.y - b.y0) / (b.y1 - b.y0)) * PLOT_H);
+          var offsetDrop = c2.landerAnim ? Math.max(0, 24 - c2.landerAnim.frame) : 0;
+          var expCartoFailed = app.chapterId === "EXPEDITION" && app.expedition.result && !app.expedition.result.cartoOk;
+          var broken = (c2.scenario === "trap" || expCartoFailed) && (!c2.landerAnim || c2.landerAnim.frame >= c2.landerAnim.total);
+          pRect(lx - 6, ly - 8 - offsetDrop, 12, 8, C.cream);
+          pRect(lx - 3, ly - 6 - offsetDrop, 6, 3, broken ? C.danger : C.teal);
+          if (broken) {
+            pLine(lx - 5, ly - offsetDrop, lx - 10, ly + 5, C.danger, 0);
+            pLine(lx + 5, ly - offsetDrop, lx + 8, ly + 4, C.amber, 0);
+          } else {
+            pLine(lx - 5, ly - offsetDrop, lx - 8, ly + 4, C.gold, 0);
+            pLine(lx + 5, ly - offsetDrop, lx + 8, ly + 4, C.gold, 0);
+          }
+        }
+
+        // Frame labels
+        drawMini(b.x0.toFixed(1), PLOT_L, PLOT_B + 6, C.muted, false);
+        drawMini(b.x1.toFixed(1), PLOT_R - 16, PLOT_B + 6, C.muted, false);
+      }
+
+      // =========================================================
+      // 17. Main Loop
+      // =========================================================
+      function update() {
+        app.tick++;
+
+        // 1D Drone & Drill animation
+        if ((app.chapterId === "EXPEDITION" && app.expedition.phase === "GEO") || app.chapterId.indexOf("ACT1_EP") === 0) {
+          var g = app.g;
+          var dx = g.droneTargetX - g.droneX;
+          g.droneX += Math.abs(dx) < 0.05 ? dx : dx * 0.25;
+          if (g.drillAnim) {
+            g.drillAnim.frame++;
+            if (g.drillAnim.frame >= g.drillAnim.total) {
+              var tx = g.drillAnim.x;
+              g.drillAnim = null;
+              finish1DDrill(tx);
+              updateCanvasHud();
+            }
+          }
+        }
+
+        // 2D Drone smoothing & Lander animation
+        if ((app.chapterId === "EXPEDITION" && app.expedition.phase === "CARTO") || app.chapterId.indexOf("ACT2_EP") === 0) {
+          var c2 = app.c2;
+          var ddx = c2.droneTargetX - c2.droneX;
+          var ddy = c2.droneTargetY - c2.droneY;
+          c2.droneX += Math.abs(ddx) < 0.05 ? ddx : ddx * 0.28;
+          c2.droneY += Math.abs(ddy) < 0.05 ? ddy : ddy * 0.28;
+
+          if (c2.phase === "LANDING" && c2.landerAnim) {
+            c2.landerAnim.frame++;
+            if (c2.landerAnim.frame >= c2.landerAnim.total) {
+              var lp = c2.landedPoint;
+              c2.landerAnim = null;
+              c2.phase = "DONE";
+
+              if (app.chapterId === "EXPEDITION") {
+                finalizeExpeditionValidation();
+              } else if (c2.scenario === "trap") {
+                sfxCrash();
+                app.shakeFrames = 10;
+                spawnSandBurst(
+                  PLOT_L + ((lp.x - c2.bounds.x0) / (c2.bounds.x1 - c2.bounds.x0)) * PLOT_W,
+                  PLOT_T + ((lp.y - c2.bounds.y0) / (c2.bounds.y1 - c2.bounds.y0)) * PLOT_H,
+                  C.danger
+                );
+                logMsg("АВАРИЯ: опора сломана на трещине! Грубая сетка пропустила узкое хорошее место.", "danger");
+                showModal(
+                  "АВАРИЯ: ОПОРА СЛОМАНА",
+                  "<b>Что случилось:</b> Сетка была грубая (4×4) и сохраняла только 1 лучшее место. Она перешагнула через узкую безопасную полку и повела нас в место, которое казалось хорошим, но рядом была глубокая трещина.<br><br><b>Вывод:</b> Сохранять только 1 место опасно. Нужно сохранять несколько и делать сетку мельче.",
+                  [
+                    ["Место посадки", "(" + lp.x.toFixed(1) + ", " + lp.y.toFixed(1) + ")", "val-danger"],
+                    ["Цена здесь", lp.cost.toFixed(2), "val-amber"],
+                    ["Упущенное место", "≈ (7.95, 6.85), цена ≈ 1.8", "val-teal"],
+                  ],
+                  [{
+                    label: "ПЕРЕЙТИ К НАСТРОЙКЕ →",
+                    cls: "primary",
+                    onClick: function () { enterChapter("ACT2_EP3"); },
+                  }]
+                );
+              } else if (c2.scenario === "calibrate") {
+                var hitSafe = lp.cost < 4.5 && c2.calGridN >= 5 && c2.calKeep >= 2 && c2.zoomDepth >= 1;
+                if (hitSafe) {
+                  sfxWin();
+                  logMsg("Модуль «Картограф» перенастроен! Переходим к учебной валидации.", "ok");
+                  showModal(
+                    "МОДУЛЬ «КАРТОГРАФ» ПЕРЕНАСТРОЕН",
+                    "Новые допущения — мелкая сетка (" + c2.calGridN + "×" + c2.calGridN + ") и сохранение " + c2.calKeep + " лучших зон — помогли поймать узкую опорную полку.<br><br>Остался последний шаг обучения: <b>Учебная валидация</b> — полный цикл (Геолог → Картограф → Сверка зондом) без подсказок, но с мягким запасом ресурсов.",
+                    [["Риск плиты", lp.cost.toFixed(2) + " ед.", "val-ok"]],
+                    [{
+                      label: "ПЕРЕЙТИ К УЧЕБНОЙ ВАЛИДАЦИИ →",
+                      cls: "teal",
+                      onClick: function () { enterChapter("TUTORIAL_VAL"); },
+                    }]
+                  );
+                } else if (c2.calGridN < 5 || c2.calKeep < 2) {
+                  sfxCrash();
+                  logMsg("Посадка не удалась: узкая полка осталась незамеченной.", "danger");
+                  showModal(
+                    "ПОСАДКА НЕУДАЧНА",
+                    "С такими настройками (сетка " + c2.calGridN + "×" + c2.calGridN + ", сохранять " + c2.calKeep + ") узкая полка (цена ≈ 1.5) потерялась. Поставьте сетку не меньше 5×5 и сохраняйте не меньше 2 лучших мест!",
+                    [["Найденная цена", lp.cost.toFixed(2), "val-amber"]],
+                    [{ label: "НАСТРОИТЬ ЗАНОВО", cls: "primary", onClick: function () { enterChapter("ACT2_EP3"); } }]
+                  );
+                } else {
+                  sfxCrash();
+                  logMsg("Место ещё дорогое: на карте есть участок дешевле (" + c2.globalRange.min.toFixed(1) + ").", "amber");
+                  showModal(
+                    "ПОСАДКА НЕОПТИМАЛЬНА",
+                    "Вы сели на цену " + lp.cost.toFixed(2) + ", но на карте есть узкая полка с ценой ≈ " + c2.globalRange.min.toFixed(1) + ". Открывайте клетки экономнее, чтобы хватило попыток проверить другой район после зума!",
+                    [["Найденная цена", lp.cost.toFixed(2), "val-amber"], ["Минимум на карте", c2.globalRange.min.toFixed(1), "val-teal"]],
+                    [{ label: "НАЧАТЬ СНАЧАЛА", cls: "primary", onClick: function () { enterChapter("ACT2_EP3"); } }]
+                  );
+                }
+              } else {
+                if (lp.cost < 5.5) {
+                  sfxWin();
+                  logMsg("Посадка успешна: цена " + lp.cost.toFixed(2), "ok");
+                  showModal(
+                    "МЕСТО ДЛЯ ПОСАДКИ НАЙДЕНО",
+                    "Выборочный поиск и зум нашли ровное дно впадины. Но впереди — сложный каньон с узким безопасным местом.",
+                    [["Цена посадки", lp.cost.toFixed(2), "val-ok"]],
+                    [{
+                      label: "ДАЛЕЕ: ЭПИЗОД-ЛОВУШКА →",
+                      cls: "primary",
+                      onClick: function () { enterChapter("ACT2_EP2"); },
+                    }]
+                  );
+                } else {
+                  sfxCrash();
+                  logMsg("Место ещё дорогое (" + lp.cost.toFixed(2) + "). Нужно найти дешевле 5.5!", "amber");
+                  showModal(
+                    "МЕСТО СЛИШКОМ НЕРОВНОЕ",
+                    "Найдена цена " + lp.cost.toFixed(2) + ", а на карте есть места ближе к " + c2.globalRange.min.toFixed(1) + ". Открывайте клетки ближе к самым дешёвым и сделайте зум туда!",
+                    [["Найденная цена", lp.cost.toFixed(2), "val-amber"]],
+                    [{ label: "НАЧАТЬ СНАЧАЛА", cls: "primary", onClick: function () { enterChapter("ACT2_EP1"); } }]
+                  );
+                }
+              }
+            }
+          }
+        }
+
+        // Particles & shake
+        for (var i = app.particles.length - 1; i >= 0; i--) {
+          var p = app.particles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.14; p.life--;
+          if (p.life <= 0) app.particles.splice(i, 1);
+        }
+        if (app.shakeFrames > 0) app.shakeFrames--;
+
+        // Ambient dust
+        for (var d = 0; d < dust.length; d++) {
+          dust[d].x += dust[d].spd;
+          if (dust[d].x > CW) dust[d].x = -2;
+        }
+      }
+
+      function render() {
+        ctx.save();
+        if (app.shakeFrames > 0) {
+          ctx.translate((app.shakeFrames % 2 === 0 ? 1 : -1), (app.shakeFrames % 3 === 0 ? 1 : 0));
+        }
+
+        if (app.chapterId === "PROLOGUE") {
+          drawPrologueScene();
+        } else if (app.chapterId === "EXPEDITION") {
+          if (app.expedition.phase === "GEO") draw1DDesertScene();
+          else if (app.expedition.phase === "CARTO") draw2DDesertMap();
+          else if (app.expedition.viewMode === "2D") draw2DDesertMap();
+          else draw1DDesertScene();
+        } else if (app.chapterId.indexOf("ACT1_EP") === 0) {
+          draw1DDesertScene();
+        } else if (app.chapterId.indexOf("ACT2_EP") === 0) {
+          draw2DDesertMap();
+        }
+
+        for (var i = 0; i < app.particles.length; i++) {
+          var p = app.particles[i];
+          pRect(p.x, p.y, 2, 2, p.color);
+        }
+
+        for (var d = 0; d < dust.length; d++) {
+          pRect(dust[d].x, dust[d].y, dust[d].len, 1, "rgba(216,154,86,0.35)");
+        }
+
+        ctx.restore();
+      }
+
+      function loop() {
+        update();
+        render();
+        window.requestAnimationFrame(loop);
+      }
+
+      // Start at Prologue!
+      enterChapter("PROLOGUE");
+      window.requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

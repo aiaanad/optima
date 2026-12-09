@@ -1,11 +1,30 @@
-<div align="center">
+# Игровая витрина: ОПТИМА // ТЕТИС-7 и Моти-Тетрис
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Статический веб-репозиторий с двумя автономными браузерными играми и геймдизайн-документацией.
 
-  <h1>Built with AI Studio</h2>
+## Структура репозитория
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+```text
+/
+├── index.html                 # Главная страница-витрина: выбор игры и ссылки на ГДД
+├── README.md                  # Описание репозитория
+│
+├── optima/
+│   └── index.html             # Основная игра «ОПТИМА // ТЕТИС-7» (/optima/)
+│
+├── mochi-tetris/
+│   └── index.html             # «Моти-Тетрис» в одном автономном HTML-файле (/mochi-tetris/)
+│
+├── gdd/
+│   ├── README.md              # Оглавление документации
+│   └── optima-gdd.md          # ГДД «ОПТИМЫ»
+│
+└── .github/workflows/
+    └── deploy-pages.yml       # Автопубликация на GitHub Pages
+```
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Ссылки
 
-</div>
+- **ОПТИМА // ТЕТИС-7:** [`optima/index.html`](./optima/index.html)
+- **Моти-Тетрис:** [`mochi-tetris/index.html`](./mochi-tetris/index.html)
+- **Документация (ГДД):** [`gdd/README.md`](./gdd/README.md) · [`gdd/optima-gdd.md`](./gdd/optima-gdd.md)
