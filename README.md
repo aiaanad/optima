@@ -27,4 +27,4 @@
 
 - **ОПТИМА // ТЕТИС-7:** [`optima/index.html`](./optima/index.html)
 - **Моти-Тетрис:** [`mochi-tetris/index.html`](./mochi-tetris/index.html)
-- **Документация (ГДД):** [`gdd/README.md`](./gdd/README.md) · [`gdd/optima-gdd.md`](./gdd/optima-gdd.md)
+- **Документация (ГДД):** [`gdd/README.md`](./gdd/README.md) · [`gdd/optima-gdd.pdf`](./gdd/optima-gdd.pdf)
