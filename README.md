@@ -17,7 +17,7 @@
 │
 ├── gdd/
 │   ├── README.md              # Оглавление документации
-│   └── optima-gdd.md          # ГДД «ОПТИМЫ»
+│   └── optima-gdd.pdf         # ГДД «ОПТИМЫ»
 │
 └── .github/workflows/
     └── deploy-pages.yml       # Автопубликация на GitHub Pages
