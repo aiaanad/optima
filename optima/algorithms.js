@@ -163,9 +163,9 @@ export function generate(seed, difficulty = 'normal') {
   if (!Number.isInteger(seed) || seed < 0 || seed > 4294967295)
     throw new Error('Seed: целое число от 0 до 4294967295');
   const config = {
-    normal: { knots: 6, epsilon: 1.2, n: 3, k: 2, resolution: 0.4 },
-    hard: { knots: 9, epsilon: 0.7, n: 4, k: 2, resolution: 0.2 },
-    expert: { knots: 12, epsilon: 0.4, n: 4, k: 3, resolution: 0.12 },
+    normal: { knots: 6, epsilon: 1.2, n: 3, k: 2, resolution: 0.4, pipeRate: 1.4 },
+    hard: { knots: 9, epsilon: 0.7, n: 4, k: 2, resolution: 0.2, pipeRate: 1.8 },
+    expert: { knots: 12, epsilon: 0.4, n: 4, k: 3, resolution: 0.12, pipeRate: 2 },
   }[difficulty];
   if (!config) throw new Error('Неизвестная сложность');
   const rng = random(seed),

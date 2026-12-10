@@ -12,6 +12,7 @@ import {
   cellWidth,
 } from '../optima/algorithms.js';
 import { stories } from '../optima/campaign.js';
+import { connectWaterSupply } from '../optima/water-supply.js';
 
 const html = await readFile(new URL('../optima/index.html', import.meta.url), 'utf8');
 const key = 'optima_trainer_v3';
@@ -80,6 +81,12 @@ function mount(t, { saved, blockedStorage = false, canvas = true } = {}) {
     menu() {
       window.document.querySelector('#menu-button').click();
     },
+    chooseWell(x) {
+      const choice = root.querySelector('#well-choice');
+      choice.value = String(x);
+      choice.dispatchEvent(new window.Event('change', { bubbles: true }));
+      assert.deepEqual(errors, []);
+    },
     submit(seed, difficulty) {
       const form = root.querySelector('#free-form');
       form.elements.seed.value = seed;
@@ -106,11 +113,12 @@ function playGeo(ui, task, training = false) {
   if (training) assert.ok(ui.root.querySelector('tr.hint'));
   else assert.equal(ui.root.querySelector('tr.hint'), null);
   ui.click('geo-stop');
+  ui.supplyMap = connectWaterSupply(task.map, state.best, task.pipeRate);
   assert.match(ui.text, /Сохраните .* лучшие клетки/);
 }
 function playGrid(ui, task) {
   let regions = [{ x0: 0, x1: 10, y0: 0, y1: 10 }];
-  let cells = subdivide(regions, task.n, task.map.evaluate);
+  let cells = subdivide(regions, task.n, ui.supplyMap.evaluate);
   ui.click('grid-stop');
   assert.match(ui.feedback, /Сетка ещё слишком крупная/);
   ui.click('refine');
@@ -123,7 +131,7 @@ function playGrid(ui, task) {
     for (const id of ids) ui.click('select', id);
     ui.click('refine');
     regions = retain(cells, ids, task.k);
-    cells = subdivide(regions, task.n, task.map.evaluate);
+    cells = subdivide(regions, task.n, ui.supplyMap.evaluate);
   }
   assert.equal(ui.root.querySelector('[data-action="refine"]').disabled, true);
   ui.click('grid-stop');
@@ -231,4 +239,32 @@ test('Справочник сохраняет отдельные строки ф
   assert.equal(formula.split('\n').length, 5);
   ui.click('geo-stop');
   assert.equal(ui.root.querySelector('#feedback').hidden, false);
+});
+
+test('Игрок меняет скважину через интерфейс: карта затрат пересчитывается на том же грунте', (t) => {
+  const ui = mount(t);
+  ui.submit('0', 'normal');
+  const task = generate(0);
+  let state = piyavskii([task.terrain.knots[0], task.terrain.knots.at(-1)], task.terrain.L);
+  for (let i = 0; i < 13; i++) {
+    ui.click('probe', state.next.index);
+    state = sampleInterval(state, state.next.index, task.terrain.evaluate, task.terrain.L);
+  }
+  const candidates = state.samples.filter((p) => p.f - state.lower <= task.epsilon + 1e-7);
+  ui.chooseWell(candidates[0].x);
+  ui.click('geo-stop');
+  const original = ui.root.querySelector('tbody').textContent;
+  ui.click('select', 0);
+  assert.ok(ui.root.querySelector('#connection-map'));
+  ui.click('revisit-geo');
+  assert.equal(ui.root.querySelector('#well-choice').value, String(candidates[0].x));
+  ui.chooseWell(candidates.at(-1).x);
+  ui.click('geo-stop');
+  assert.notEqual(ui.root.querySelector('tbody').textContent, original);
+  assert.equal(ui.root.querySelectorAll('button[aria-pressed="true"]').length, 0);
+  assert.equal(ui.root.querySelectorAll('tr.hint').length, 0);
+  ui.supplyMap = connectWaterSupply(task.map, candidates.at(-1), task.pipeRate);
+  playGrid(ui, task);
+  assert.match(ui.text, /Сравнение проектов/);
+  assert.match(ui.text, /черновик/);
 });

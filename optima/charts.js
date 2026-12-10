@@ -77,6 +77,9 @@ export function drawGeo(canvas, session, reveal) {
     ctx.arc(toCanvasX(p.x), toCanvasY(p.f), 4, 0, Math.PI * 2);
     ctx.fill();
   }
+  const chosenWell = session.phase === 'geo' ? session.proposedWell : session.well;
+  ctx.strokeStyle = '#9ed6ba';
+  ctx.strokeRect(toCanvasX(chosenWell.x) - 7, toCanvasY(chosenWell.f) - 7, 14, 14);
   if (reveal) {
     const p = task.terrain.minimum;
     ctx.strokeStyle = '#f2bb69';
@@ -136,7 +139,7 @@ export function drawGrid(canvas, session, reveal) {
     return;
   }
   const { ctx, width, height } = view,
-    { cells, task } = session;
+    { cells, supplyMap } = session;
   const left = 35,
     top = 18,
     right = width - 20,
@@ -148,8 +151,10 @@ export function drawGrid(canvas, session, reveal) {
   if (reveal)
     for (let y = 0; y < 50; y++)
       for (let x = 0; x < 50; x++) {
-        const f = task.map.evaluate((x + 0.5) / 5, (y + 0.5) / 5);
-        ctx.fillStyle = `hsl(${Math.max(20, 120 - f * 4)} 22% ${Math.max(15, 42 - f)}%)`;
+        const f = supplyMap.evaluate((x + 0.5) / 5, (y + 0.5) / 5);
+        const level =
+          (f - supplyMap.minimum.f) / Math.max(1, supplyMap.maximum - supplyMap.minimum);
+        ctx.fillStyle = `hsl(${120 - level * 100} 22% ${42 - level * 25}%)`;
         ctx.fillRect(
           toCanvasX(x / 5),
           toCanvasY(y / 5),
@@ -173,7 +178,7 @@ export function drawGrid(canvas, session, reveal) {
     ctx.fillText(String(i), 8, toCanvasY(i) + 4);
   }
   if (reveal) {
-    const p = task.map.minimum;
+    const p = supplyMap.minimum;
     ctx.strokeStyle = '#f2bb69';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -182,6 +187,7 @@ export function drawGrid(canvas, session, reveal) {
     ctx.moveTo(toCanvasX(p.x), toCanvasY(p.y) - 7);
     ctx.lineTo(toCanvasX(p.x), toCanvasY(p.y) + 7);
     ctx.stroke();
+    drawPipe(ctx, session.well, session.gridBest, toCanvasX, toCanvasY);
     const b = session.gridBest;
     ctx.strokeStyle = '#fff3d4';
     ctx.beginPath();
@@ -225,4 +231,51 @@ export function drawHero(canvas) {
   ctx.fillStyle = '#efe8d4';
   ctx.fillText('ТЕТИС-7 / 4109', 18, 25);
   ctx.fillText('МОДЕЛЬ ТРЕБУЕТ НОВЫХ ДАННЫХ', 18, height - 18);
+}
+
+function drawPipe(ctx, well, site, toX, toY) {
+  ctx.fillStyle = '#9ed6ba';
+  ctx.fillRect(toX(well.x) - 5, toY(0) - 5, 10, 10);
+  if (!site) return;
+  ctx.strokeStyle = '#f2bb69';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(toX(well.x), toY(0));
+  ctx.lineTo(toX(site.x), toY(0));
+  ctx.lineTo(toX(site.x), toY(site.y));
+  ctx.stroke();
+  ctx.fillStyle = '#efe8d4';
+  ctx.beginPath();
+  ctx.arc(toX(site.x), toY(site.y), 4, 0, 2 * Math.PI);
+  ctx.fill();
+}
+
+export function drawConnection(canvas, session) {
+  const view = context(canvas);
+  if (!view) return;
+  const { ctx, width, height } = view;
+  const toX = (x) => 18 + (x / 10) * (width - 36);
+  const toY = (y) => 24 + (y / 10) * (height - 44);
+  ctx.fillStyle = '#101811';
+  ctx.fillRect(0, 0, width, height);
+  ctx.strokeStyle = '#364337';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 10; i += 2) {
+    ctx.beginPath();
+    ctx.moveTo(toX(i), toY(0));
+    ctx.lineTo(toX(i), toY(10));
+    ctx.moveTo(toX(0), toY(i));
+    ctx.lineTo(toX(10), toY(i));
+    ctx.stroke();
+  }
+  const preview = session.cells.find((cell) => session.selected.includes(cell.id));
+  drawPipe(ctx, session.well, preview, toX, toY);
+  ctx.fillStyle = '#a9b5a2';
+  ctx.fillText(`Скважина x = ${formatNumber(session.well.x, 3)} км`, 10, 13);
+  if (preview)
+    ctx.fillText(
+      `Клетка ${preview.id + 1} · труба ${formatNumber(preview.pipeLength, 3)} км`,
+      10,
+      height - 5,
+    );
 }

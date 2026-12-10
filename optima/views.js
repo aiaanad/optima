@@ -38,8 +38,8 @@ export function menuView(progress, seed) {
     </section>
     <div class="notice">
       <b>Как устроена экспедиция.</b> Сначала выберите скважину методом Пиявского, затем уточните
-      площадку сужением равномерной сетки. Это два самостоятельных упражнения в одном маршруте.
-      Таймера и ограничения на число ходов нет.
+      площадку сужением равномерной сетки. Место скважины определяет длину труб и меняет стоимость
+      каждой площадки. Таймера и ограничения на число ходов нет.
     </div>
     <div class="section-heading">
       <h2>Пять маршрутов по Тетис-7</h2>
@@ -177,7 +177,7 @@ export function sessionView(session, { pendingMenu, message, messageKind }) {
 function plotPanel(session, phase) {
   const caption =
     phase === 'geo'
-      ? 'Точки — реальные замеры. Неизмеренный рельеф скрыт.' +
+      ? 'Точки — реальные замеры. Неизмеренный рельеф скрыт. Бирюзовая рамка — скважина проекта.' +
         (isTraining(session) && geoHintLevel(session) >= 2
           ? ' Бирюзовая ломаная — нижняя оценка.'
           : '')
@@ -249,7 +249,8 @@ x = (a+b)/2 − (f(b)−f(a))/(2L)
           >
           <p>
             Выберите интервал с наименьшим R. Дрон делает замер в вычисленной точке x. При равных R
-            допустим любой из таких интервалов.
+            допустим любой из таких интервалов. Если после разведки выбираете не лучший замер,
+            проверьте отдельно: f выбранной скважины − min R ≤ ε.
           </p>`
       : /* HTML */ ` <p>
             Каждую оставленную область делим на N × N клеток и измеряем функцию в центре каждой
@@ -263,7 +264,8 @@ x = (a+b)/2 − (f(b)−f(a))/(2L)
           </p>
           <p>
             Отсечённая область может содержать глобальный минимум. Ни мелкая сетка, ни K > 1 не
-            гарантируют его сохранение. Итоговая площадка — лучший из всех измеренных центров.
+            гарантируют его сохранение. Итоговая площадка — лучший из всех измеренных центров по
+            полной стоимости водоснабжения.
           </p>`}
   </details>`;
 }
@@ -281,7 +283,9 @@ function geoSidebar(session) {
         steps,
       )}${hints && level >= 2
         ? metric('Нижняя граница', formatNumber(geo.lower) + ' МДж')
-        : ''}${hints && level >= 3 ? metric('Разрыв', formatNumber(geo.gap) + ' МДж') : ''}
+        : ''}${hints && level >= 3
+        ? metric('Разрыв выбранной скважины', formatNumber(session.wellGap) + ' МДж')
+        : ''}
     </section>
     <section class="panel instructions">
       <h3>${hints ? 'Задача урока' : 'Ваше решение'}</h3>
@@ -297,12 +301,14 @@ function geoSidebar(session) {
             </p>`
           : /* HTML */ `<p>
               Выберите интервал с наименьшей нижней оценкой R. Передайте результат Картографу, когда
-              разница между лучшим замером и минимальным R станет не больше ε.
+              разница между значением выбранной скважины и минимальным R станет не больше ε.
             </p>`}
       ${hints && level >= 3
         ? /* HTML */ `<pre class="formula">
-            ${formatNumber(geo.best.f)} − (${formatNumber(geo.lower)}) = ${formatNumber(geo.gap)}
-            ${geo.gap <= task.epsilon + TOL
+            ${formatNumber(session.proposedWell.f)} − (${formatNumber(geo.lower)}) = ${formatNumber(
+              session.wellGap,
+            )}
+            ${session.wellGap <= task.epsilon + TOL
               ? 'Условие остановки выполнено.'
               : 'Пока больше ε. Продолжайте поиск.'}
           </pre
@@ -312,10 +318,38 @@ function geoSidebar(session) {
         Точку внутри выбранного интервала вычисляет дрон. Вы отвечаете за выбор интервала и момент
         остановки. Каждый ход — шаг алгоритма.
       </p>
+      ${!hints || level >= 3 ? wellChoice(session) : ''}
       <button class="primary full" data-action="geo-stop">Завершить поиск скважины →</button>
     </section>
     ${reference(true)}`;
 }
+function wellChoice(session) {
+  const { geo, proposedWell } = session;
+  return /* HTML */ `<div class="well-choice">
+    <label
+      >Скважина для водоснабжения
+      <select id="well-choice">
+        ${geo.samples
+          .map(
+            (point) =>
+              /* HTML */ ` <option
+                value="${point.x}"
+                ${point.x === proposedWell.x ? 'selected' : ''}
+              >
+                x = ${formatNumber(point.x)} км · ${formatNumber(point.f)} МДж
+              </option>`,
+          )
+          .join('')}
+      </select>
+    </label>
+    <p>
+      По умолчанию выбран лучший замер. Можно выбрать другую пробу, если её значение отличается от
+      нижней границы не больше чем на ε. От этой точки на краю карты будет идти труба к площадке.
+      Более дешёвое бурение и короткая труба могут требовать разных мест.
+    </p>
+  </div>`;
+}
+
 function gridTable(session) {
   const { cells, selected, task } = session;
   const hints = isTraining(session);
@@ -328,7 +362,9 @@ function gridTable(session) {
           <tr>
             <th>Клетка</th>
             <th>Центр (x; y), км</th>
-            <th>Риск</th>
+            <th>Фундамент, МДж</th>
+            <th>Труба, МДж</th>
+            <th>Всего, МДж</th>
             <th>Выбор</th>
           </tr>
         </thead>
@@ -343,6 +379,8 @@ function gridTable(session) {
                 >
                   <td>№ ${c.id + 1}</td>
                   <td>${formatNumber(c.x)}; ${formatNumber(c.y)}</td>
+                  <td>${formatNumber(c.foundation)}</td>
+                  <td>${formatNumber(c.pipe)}</td>
                   <td>${formatNumber(c.f)}</td>
                   <td>
                     <button
@@ -366,7 +404,24 @@ function gridSidebar(session) {
   const { task, cells, selected, rounds, gridMeasurements } = session;
   const width = cellWidth(cells);
   return /* HTML */ `<section class="panel">
-      <h3>Паспорт карты</h3>
+      <h3>Проект водоснабжения</h3>
+      <canvas
+        id="connection-map"
+        class="connection-map"
+        aria-label="Скважина и трубопровод к выбранной клетке"
+      ></canvas>
+      <p class="muted">Выберите клетку, чтобы увидеть маршрут трубы до неё.</p>
+      ${metric('Скважина Геолога', '(' + formatNumber(session.well.x) + '; 0) км')}
+      ${metric('Бурение', formatNumber(session.well.f) + ' МДж')}
+      ${metric('Стоимость трубы', task.pipeRate + ' МДж/км')}
+      <pre class="formula">
+C(x, y) = бурение + фундамент(x, y)
+  + цена трубы · (|x − x скважины| + y)</pre
+      >
+      <p class="muted">
+        Трубы проходят по магистралям вдоль осей карты. Другая скважина меняет не только сумму
+        затрат, но и порядок лучших клеток.
+      </p>
       ${metric('Деление каждой области N × N', task.n + ' × ' + task.n)}${metric(
         'Сохранять клеток K',
         task.k,
@@ -381,13 +436,13 @@ function gridSidebar(session) {
     <section class="panel instructions">
       <h3>${isTraining(session) ? 'Задача урока' : 'Ваше решение'}</h3>
       <p>
-        Сравните замеры в таблице. Выберите ровно ${task.k} клеток с наименьшим риском и уточните их
-        отдельными сетками.
+        Сравните замеры в таблице. Выберите ровно ${task.k} клеток с наименьшей полной стоимостью и
+        уточните их отдельными сетками.
         ${isTraining(session) ? 'Подходящие клетки отмечены янтарной полосой.' : ''}
       </p>
       <p>
         Когда размер клетки станет не больше ${task.resolution} км, завершите поиск. Станция выберет
-        лучший из всех измеренных центров.
+        лучший из всех измеренных центров по полной стоимости.
       </p>
       <button class="full" data-action="refine" ${width <= task.resolution + TOL ? 'disabled' : ''}>
         Уточнить выбранные области
@@ -400,20 +455,39 @@ function gridSidebar(session) {
         а не угадываете скрытые клетки.
       </p>
     </section>
+    <section class="panel instructions">
+      <h3>Пересмотреть проект</h3>
+      <p>
+        Длинная труба делает площадку дорогой? Вернитесь к разведке скважины. Замеры Геолога
+        сохранятся, а после нового выбора стоимость площадок будет пересчитана. Текущий вариант
+        останется в сравнении проектов.
+      </p>
+      <button class="full" data-action="revisit-geo">Вернуться к Геологу</button>
+      ${session.alternatives.length
+        ? metric('Предыдущих вариантов', session.alternatives.length)
+        : ''}
+    </section>
     ${reference(false)}`;
 }
 function resultView(session) {
-  const { task, geo, gridBest, history } = session;
-  const geoError = geo.best.f - task.terrain.minimum.f;
-  const mapError = gridBest.f - task.map.minimum.f;
+  const { task, geo, well, supplyMap, gridBest, history } = session;
+  const geoError = well.f - task.terrain.minimum.f;
+  const mapError = gridBest.f - supplyMap.minimum.f;
   return /* HTML */ `<section class="result-banner">
       <p class="eyebrow">ПРОТОКОЛ ЗАВЕРШЁН</p>
       <h1>Оба метода отработаны.</h1>
       <p>
-        Скважина найдена с гарантией ε при заданном L. Картограф достиг заданного пространственного
-        разрешения. Это разные виды результата: мелкая сетка сама по себе не доказывает глобальную
-        оптимальность площадки.
+        Геолог определил скважину, Картограф подобрал площадку с учётом трубы от неё. Допуск ε
+        подтверждён для бурения; разрешение h достигнуто для карты полной стоимости. Это не гарантия
+        глобально лучшей пары «скважина — площадка».
       </p>
+      ${metric('Бурение', formatNumber(well.f) + ' МДж')}
+      ${metric('Фундамент', formatNumber(gridBest.foundation) + ' МДж')}
+      ${metric(
+        'Трубопровод',
+        formatNumber(gridBest.pipeLength) + ' км · ' + formatNumber(gridBest.pipe) + ' МДж',
+      )}
+      ${metric('Полная стоимость проекта', formatNumber(gridBest.f) + ' МДж')}
       ${metric('Исправлений решений в этой попытке', session.mistakes)}${!session.persisted
         ? /* HTML */ `<p class="error">
             Браузер не разрешил сохранить результат. Он доступен до выхода со страницы.
@@ -438,9 +512,12 @@ function resultView(session) {
           ${metric('L / допуск ε', formatNumber(task.terrain.L) + ' / ' + task.epsilon)}${metric(
             'Нижняя граница',
             formatNumber(geo.lower),
-          )}${metric('Лучшая проба', formatNumber(geo.best.f) + ' МДж')}${metric(
+          )}${metric(
+            'Выбранная скважина',
+            formatNumber(well.x) + ' км · ' + formatNumber(well.f) + ' МДж',
+          )}${metric(
             'Гарантированный разрыв',
-            formatNumber(geo.gap) + ' ≤ ' + task.epsilon,
+            formatNumber(well.f - geo.lower) + ' ≤ ' + task.epsilon,
           )}${metric(
             'Точный минимум рельефа',
             formatNumber(task.terrain.minimum.f) + ' МДж',
@@ -465,23 +542,24 @@ function resultView(session) {
           ${metric(
             'Лучший центр за все сетки',
             '(' + formatNumber(gridBest.x) + '; ' + formatNumber(gridBest.y) + ')',
-          )}${metric('Найденный риск', formatNumber(gridBest.f))}${metric(
-            'Точный минимум карты',
-            formatNumber(task.map.minimum.f),
+          )}${metric('Найденная полная стоимость', formatNumber(gridBest.f))}${metric(
+            'Минимум стоимости при этой скважине',
+            formatNumber(supplyMap.minimum.f),
           )}${metric('Разница с минимумом', formatNumber(mapError))}${metric(
             'Разрешение финальной сетки',
             formatNumber(cellWidth(session.cells)) + ' ≤ ' + task.resolution + ' км',
           )}${metric('Гарантия глобального минимума', 'Нет')}
           <p class="muted">
             <small
-              >Карта — билинейная интерполяция узлов. Её минимум достигается в узле. Крест —
-              глобальный минимум, круг — лучший измеренный центр. Отброшенную область нельзя вернуть
-              обычным уточнением.</small
+              >Карта показывает фундамент и трубопровод для выбранной скважины. Крест — точный
+              минимум этой стоимости; круг — найденная площадка. Линия соединяет её со скважиной.
+              Отброшенную область нельзя вернуть обычным уточнением.</small
             >
           </p>
         </div>
       </section>
     </div>
+    ${comparePlans(session)}
     <details class="panel notebook">
       <summary>Журнал шагов и разбор ошибок</summary>
       <p>
@@ -497,15 +575,67 @@ function resultView(session) {
                   ${formatNumber(h.gap)}.
                 </li>`
               : /* HTML */ `<li>
-                  Картограф, сетка ${h.round}: размер клетки ${formatNumber(h.width)} км, сохранено
-                  ${h.regions.length} отдельных областей.
+                  Картограф от скважины ${formatNumber(h.wellX)} км, сетка ${h.round}: размер клетки
+                  ${formatNumber(h.width)} км, сохранено ${h.regions.length} отдельных областей.
                 </li>`,
           )
           .join('')}
       </ol>
       <p>
-        Результаты Геолога не меняют карту Картографа. Связь между алгоритмами не заявляется: это
-        два последовательных упражнения.
+        При смене источника воды грунт остаётся прежним, но меняется длина труб до площадок. Поэтому
+        другой источник может сделать выгодными другие области для строительства.
       </p>
     </details>`;
+}
+
+function comparePlans(session) {
+  const plans = [
+    ...session.alternatives,
+    {
+      well: session.well,
+      site: session.gridBest,
+      width: cellWidth(session.cells),
+      rounds: session.rounds,
+    },
+  ];
+  return /* HTML */ `<section class="panel data-panel">
+    <h3>Сравнение проектов</h3>
+    <p>
+      Один и тот же грунт, разные скважины и маршруты труб. Черновики с крупной сеткой сравнивайте с
+      учётом их разрешения.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Вариант</th>
+            <th>Скважина x</th>
+            <th>Площадка (x; y)</th>
+            <th>Труба, км</th>
+            <th>Всего, МДж</th>
+            <th>Разрешение, км</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${plans
+            .map(
+              (plan, index) =>
+                /* HTML */ `<tr>
+                  <td>${index + 1}${index === plans.length - 1 ? ' · итог' : ' · черновик'}</td>
+                  <td>${formatNumber(plan.well.x)}</td>
+                  <td>${formatNumber(plan.site.x)}; ${formatNumber(plan.site.y)}</td>
+                  <td>${formatNumber(plan.site.pipeLength)}</td>
+                  <td>${formatNumber(plan.site.f)}</td>
+                  <td>${formatNumber(plan.width)}</td>
+                </tr>`,
+            )
+            .join('')}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">
+      Минимум бурения и минимум всего проекта — разные задачи. Здесь проверяется последовательная
+      настройка двух методов, а не совместная глобальная оптимизация.
+    </p>
+  </section>`;
 }

@@ -8,6 +8,7 @@ import {
   retain,
   cellWidth,
 } from './algorithms.js';
+import { connectWaterSupply } from './water-supply.js';
 
 // Состояние одной попытки. DOM, сохранение и оформление остаются за её пределами.
 export class Session {
@@ -19,6 +20,10 @@ export class Session {
     const { terrain } = this.task;
     this.geo = piyavskii([terrain.knots[0], terrain.knots.at(-1)], terrain.L);
     this.phase = 'geo';
+    this.wellCandidate = null;
+    this.well = null;
+    this.supplyMap = null;
+    this.alternatives = [];
     this.steps = 0;
     this.mistakes = 0;
     this.history = [];
@@ -47,17 +52,43 @@ export class Session {
     return sample;
   }
 
+  get proposedWell() {
+    return this.wellCandidate ?? this.geo.best;
+  }
+
+  get wellGap() {
+    return Math.max(0, this.proposedWell.f - this.geo.lower);
+  }
+
+  chooseWell(x) {
+    this.#requirePhase('geo');
+    const sample = this.geo.samples.find((point) => point.x === x);
+    if (!sample) throw new RangeError('Выберите измеренную скважину');
+    this.wellCandidate = { ...sample };
+  }
+
   finishGeologist() {
     this.#requirePhase('geo');
-    if (this.geo.gap > this.task.epsilon + TOL) {
-      throw new DecisionError('Условие остановки не выполнено: разрыв больше допустимой ошибки ε.');
+    if (this.wellGap > this.task.epsilon + TOL) {
+      throw new DecisionError(
+        'Условие остановки не выполнено: разрыв выбранной скважины больше допустимой ошибки ε.',
+      );
     }
+    this.well = { ...this.proposedWell };
+    this.supplyMap = connectWaterSupply(this.task.map, this.well, this.task.pipeRate);
+    this.regions = [{ x0: 0, x1: 10, y0: 0, y1: 10 }];
+    this.gridBest = null;
+    this.gridMeasurements = 0;
+    this.rounds = 0;
     this.#scanGrid();
     this.phase = 'grid';
   }
 
   #scanGrid() {
-    const cells = subdivide(this.regions, this.task.n, this.task.map.evaluate);
+    const cells = subdivide(this.regions, this.task.n, this.supplyMap.evaluate).map((cell) => ({
+      ...cell,
+      ...this.supplyMap.breakdown(cell.x, cell.y),
+    }));
     this.cells = cells;
     this.gridMeasurements += cells.length;
     for (const cell of cells) {
@@ -65,6 +96,22 @@ export class Session {
     }
     this.selected = [];
     this.rounds++;
+  }
+
+  revisitGeologist() {
+    this.#requirePhase('grid');
+    this.alternatives.push({
+      well: { ...this.well },
+      site: { ...this.gridBest },
+      width: cellWidth(this.cells),
+      rounds: this.rounds,
+    });
+    this.wellCandidate = { ...this.well };
+    this.supplyMap = null;
+    this.cells = [];
+    this.selected = [];
+    this.gridBest = null;
+    this.phase = 'geo';
   }
 
   toggleCell(id) {
@@ -87,7 +134,13 @@ export class Session {
       throw new DecisionError('Требуемое разрешение достигнуто. Завершите поиск площадки.');
     }
     const regions = retain(this.cells, this.selected, this.task.k);
-    this.history.push({ kind: 'grid', round: this.rounds, width: cellWidth(this.cells), regions });
+    this.history.push({
+      kind: 'grid',
+      round: this.rounds,
+      width: cellWidth(this.cells),
+      regions,
+      wellX: this.well.x,
+    });
     this.regions = regions;
     this.#scanGrid();
   }

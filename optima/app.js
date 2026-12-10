@@ -3,7 +3,7 @@ import { Session } from './session.js';
 import { stories } from './campaign.js';
 import { loadProgress, saveProgress, recordCompletion } from './progress.js';
 import { menuView, sessionView } from './views.js';
-import { drawHero, drawGeo, drawGrid } from './charts.js';
+import { drawHero, drawGeo, drawGrid, drawConnection } from './charts.js';
 import { formatNumber } from './format.js';
 
 export function mountApp(document, window) {
@@ -37,6 +37,7 @@ export function mountApp(document, window) {
       drawGeo(document.getElementById('plot'), session, false);
     } else if (session.phase === 'grid') {
       drawGrid(document.getElementById('plot'), session, false);
+      drawConnection(document.getElementById('connection-map'), session);
     } else {
       drawGeo(document.getElementById('geo-result'), session, true);
       drawGrid(document.getElementById('grid-result'), session, true);
@@ -116,9 +117,18 @@ export function mountApp(document, window) {
             : 'Замер выполнен. Обновите расчёты по новым данным.';
         break;
       }
+      case 'well-select':
+        session.chooseWell(id);
+        message = 'Скважина выбрана для проекта. Проверьте её разрыв относительно нижней границы.';
+        break;
+      case 'revisit-geo':
+        session.revisitGeologist();
+        message =
+          'Замеры грунта сохранены. Выберите другую скважину или продолжите поиск. Карта затрат будет пересчитана.';
+        break;
       case 'geo-stop':
         session.finishGeologist();
-        message = 'Скважина выбрана. Все центры первой сетки уже измерены.';
+        message = `Скважина (${formatNumber(session.well.x)}; 0) передана Картографу. Стоимость каждой площадки теперь включает трубу от этой точки.`;
         break;
       case 'select':
         session.toggleCell(id);
@@ -188,6 +198,12 @@ export function mountApp(document, window) {
     if (focus) root.querySelector(`[data-focus="${focus}"]`)?.focus({ preventScroll: true });
   }
 
+  function handleChange(event) {
+    if (event.target.id !== 'well-choice') return;
+    dispatch('well-select', Number(event.target.value));
+    document.getElementById('well-choice').focus({ preventScroll: true });
+  }
+
   function handleSubmit(event) {
     if (event.target.id !== 'free-form') return;
     event.preventDefault();
@@ -210,6 +226,7 @@ export function mountApp(document, window) {
 
   root.addEventListener('click', handleClick);
   root.addEventListener('submit', handleSubmit);
+  root.addEventListener('change', handleChange);
   menuButton.addEventListener('click', requestMenu);
   window.addEventListener('beforeunload', handleUnload);
   window.addEventListener('resize', handleResize);
@@ -218,6 +235,7 @@ export function mountApp(document, window) {
   return function unmount() {
     root.removeEventListener('click', handleClick);
     root.removeEventListener('submit', handleSubmit);
+    root.removeEventListener('change', handleChange);
     menuButton.removeEventListener('click', requestMenu);
     window.removeEventListener('beforeunload', handleUnload);
     window.removeEventListener('resize', handleResize);

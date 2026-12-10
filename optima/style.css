@@ -591,3 +591,14 @@ details p {
 .metric strong {
   overflow-wrap: anywhere;
 }
+
+.connection-map {
+  display: block;
+  width: 100%;
+  height: 190px;
+  border: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+.well-choice {
+  margin: 18px 0;
+}
