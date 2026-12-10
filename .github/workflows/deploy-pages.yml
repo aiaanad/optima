@@ -27,19 +27,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Prepare static site
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install development tools
+        run: npm ci --ignore-scripts
+
+      - name: Verify optimization trainer
         run: |
-          mkdir -p _site
-          cp index.html _site/
-          cp -r optima _site/optima
-          cp -r mochi-tetris _site/mochi-tetris
-          cp -r gdd _site/gdd
-          touch _site/.nojekyll
+          npm run lint
+          npm test
+          npm run build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./_site
+          path: ./dist
 
       - name: Deploy to GitHub Pages
         id: deployment

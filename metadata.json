@@ -1,6 +1,6 @@
 {
-  "name": "Моти-Тетрис",
-  "description": "Кавайный японский браузерный тетрис со сладостями моти, сакурой и мягким чиптюн-звуком.",
+  "name": "ОПТИМА // ТЕТИС-7 и Моти-Тетрис",
+  "description": "Статическая витрина: математический тренажёр двух методов оптимизации и самостоятельный браузерный тетрис.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }
