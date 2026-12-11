@@ -68,3 +68,10 @@ gdd/                       Документация и исходный PDF
 ```
 
 [Актуальные механики и математические ограничения](./gdd/algorithm-notes.md). [Исходный ГДД](./gdd/optima-gdd.pdf) сохранён как историческая версия и не полностью соответствует текущей реализации.
+
+## Адреса
+
+- `/optima/` — лендинг
+- `/optima/optima/` — TETIS-7
+- `/optima/mochi-tetris/` — Mochi Tetris
+- `/optima/gdd/` — GDD PDF

@@ -1,0 +1,50 @@
+:root {
+  --color-deep-indigo: #234386;
+  --color-cream-paper: #fbf9f6;
+  --color-pure-white: #ffffff;
+  --color-ink-black: #000000;
+  --color-burnt-orange: #ed7328;
+  --color-honey-gold: #ffc400;
+  --color-sky-blue: #6aa8dc;
+  --color-warm-sand: #d2b68c;
+  --color-mint-sage: #a2d3a6;
+  --color-soft-shadow: #d6d6d6;
+
+  --font-display: "Oswald", "Roboto Condensed", sans-serif;
+  --font-mega: "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", "Manrope", system-ui, sans-serif;
+  --font-geo: "Jost", "Montserrat", sans-serif;
+  --font-script: "Caveat", cursive;
+
+  --text-caption: 12px;
+  --text-body-sm: 14px;
+  --text-body: 16px;
+  --text-subheading: 24px;
+  --text-heading-sm: 32px;
+  --text-heading: 46px;
+  --text-heading-lg: 56px;
+  --text-display: 84px;
+
+  --sp-4: 4px;
+  --sp-8: 8px;
+  --sp-12: 12px;
+  --sp-16: 16px;
+  --sp-24: 24px;
+  --sp-32: 32px;
+  --sp-40: 40px;
+  --sp-48: 48px;
+  --sp-64: 64px;
+  --sp-80: 80px;
+
+  --radius-card: 8px;
+  --radius-input: 8px;
+  --radius-tag: 16px;
+  --radius-button: 32px;
+
+  --shadow-card: -14px 10px 49px 0px rgba(0, 0, 0, 0.12);
+  --shadow-hover: 0px 20px 27px 0px rgba(0, 0, 0, 0.05);
+
+  --bg: var(--color-cream-paper);
+  --font-mono: var(--font-sans);
+  --text: var(--color-ink-black);
+}

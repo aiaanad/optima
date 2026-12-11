@@ -2,10 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches:
-      - main
-      - mochi-tetris
-      - gh-pages-src
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -24,28 +21,28 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Node
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
-      - name: Install development tools
-        run: npm ci --ignore-scripts
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
 
-      - name: Verify optimization trainer
-        run: |
-          npm run lint
-          npm test
-          npm run build
+      - run: |
+          cp .github/landing.html dist/index.html
+          mkdir -p dist/mochi-tetris
+          cp mochi-tetris/index.html dist/mochi-tetris/index.html
+          cp -r gdd dist/gdd
+          touch dist/.nojekyll
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
 
-      - name: Deploy to GitHub Pages
-        id: deployment
+      - id: deployment
         uses: actions/deploy-pages@v4
