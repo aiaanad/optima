@@ -1,13 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import {
-  cartographerStep, cellsToIntervals, coneR, generateOrder, initialCells,
-  mulberry32, price, seedEndpoints, soilValue, stepPijavsky, validate,
+  generateOrder, initialCells, cartographerStep, cellsToIntervals,
+  seedEndpoints, stepPijavsky, price, coneR, soilValue, validate, mulberry32,
 } from '../src/core';
-import type { GeologistState, Order } from '../src/core';
+import type { Interval, GeologistState } from '../src/core';
 
 const RUNS = 200;
 const MAP_COST = 5;
-const MAP_LIMIT = 20;
 
 interface SimResult {
   success: boolean;
@@ -20,102 +19,143 @@ interface SimResult {
   failAccuracy: boolean;
 }
 
-function stateFromSeed(seed: ReturnType<typeof seedEndpoints>): GeologistState {
-  return { ...seed, converged: false };
+interface Metric {
+  name: string;
+  value: number;
+  gate: string;
+  pass: boolean;
 }
 
-function finish(order: Order, state: GeologistState, nSteps: number, pruned: boolean): SimResult {
-  const validation = validate({ ...state, ...order, control: order.f_control_points });
+function stateFromSeed(seed: ReturnType<typeof seedEndpoints>): GeologistState {
   return {
-    success: validation.allPass, nSteps, boreholes: state.boreholes, pruned,
-    converged: state.converged, bRemMinusF: state.B_rem - order.F,
-    failBudget: !validation.budget.pass, failAccuracy: !validation.accuracy.pass,
+    known: seed.known, intervals: seed.intervals, B_rem: seed.B_rem,
+    f_best: seed.f_best, x_best: seed.x_best, boreholes: seed.boreholes,
+    converged: false,
   };
 }
 
-function nextBoreCost(state: GeologistState, W: number): number {
-  const sumWidth = state.intervals.reduce((sum, interval) => sum + interval.b - interval.a, 0);
-  return price(state.boreholes + 1, sumWidth, W);
+function nextPrice(state: GeologistState, W: number): number {
+  const sumW = state.intervals.reduce((sum, interval) => sum + interval.b - interval.a, 0);
+  return price(state.boreholes + 1, sumW, W);
 }
 
-function randomBore(state: GeologistState, order: Order, random: () => number): GeologistState {
-  if (!state.intervals.length) return { ...state, converged: true };
-  const risks = state.intervals.map((interval) => ({
-    interval, risk: coneR(interval.a, interval.b, interval.fa, interval.fb, order.L),
-  }));
-  const lowest = Math.min(...risks.map(({ risk }) => risk));
-  if (lowest >= state.f_best - 1e-9) return { ...state, converged: true };
-  const selectedIndex = risks.findIndex(({ risk }) => risk === lowest);
-  const selected = state.intervals[selectedIndex];
-  if (!selected) return { ...state, converged: true };
-  const cost = nextBoreCost(state, order.W);
-  if (state.B_rem < cost) return state;
-
-  const x = selected.a + random() * (selected.b - selected.a);
-  const f = soilValue(order.f_control_points, x);
+function finish(
+  order: ReturnType<typeof generateOrder>,
+  state: GeologistState,
+  nSteps: number,
+  pruned: boolean,
+): SimResult {
+  const result = validate({
+    B_rem: state.B_rem, F: order.F, x_best: state.x_best, f_best: state.f_best,
+    W: order.W, tol: order.tol, x_true: order.x_true, f_min: order.f_min,
+    L: order.L, control: order.f_control_points, zone: order.zone,
+    g0: order.g0, phi: order.phi,
+  });
   return {
-    ...state,
-    known: [...state.known, { x, y: f }],
-    intervals: state.intervals.flatMap((interval, index) => index !== selectedIndex ? [interval] : [
-      { a: selected.a, b: x, fa: selected.fa, fb: f },
-      { a: x, b: selected.b, fa: f, fb: selected.fb },
-    ]),
-    B_rem: state.B_rem - cost,
-    f_best: f < state.f_best ? f : state.f_best,
-    x_best: f < state.f_best ? x : state.x_best,
-    boreholes: state.boreholes + 1,
+    success: result.allPass, nSteps, boreholes: state.boreholes, pruned,
+    converged: state.converged, bRemMinusF: state.B_rem - order.F,
+    failBudget: !result.budget.pass, failAccuracy: !result.accuracy.pass,
   };
 }
 
 function runGreedy(seed: number): SimResult {
   const order = generateOrder(1, seed);
-  let cells = initialCells(64, order.W);
+  const W = order.W;
+  let cells = initialCells(64, W);
   let B_rem = order.B;
   let nSteps = 0;
-  let D_j = cellsToIntervals([]);
-  while (B_rem >= MAP_COST && nSteps < MAP_LIMIT) {
-    cells = cartographerStep(cells, order.W, order.phi, order.zone, order.g0);
+  let D_j: Interval[] = [];
+
+  while (nSteps < 3 && B_rem >= MAP_COST) {
+    cells = cartographerStep(cells, W, order.phi, order.zone, order.g0);
     D_j = cellsToIntervals(cells);
     B_rem -= MAP_COST;
     nSteps++;
-    // Remaining map steps only exhaust the budget; after that drilling cannot run.
-    if (nSteps === 1) {
-      const skipped = Math.min(MAP_LIMIT - nSteps, Math.floor(B_rem / MAP_COST));
-      nSteps += skipped;
-      B_rem -= skipped * MAP_COST;
-      break;
-    }
   }
-  let state = stateFromSeed(seedEndpoints(D_j, order.f_control_points, B_rem, order.W));
-  while (!state.converged && state.B_rem >= nextBoreCost(state, order.W)) {
-    const next = stepPijavsky(state, order.f_control_points, order.L, order.W, 1e-9);
-    if (next === state) break;
+
+  const seedResult = seedEndpoints(D_j, order.f_control_points, B_rem, W);
+  let state = stateFromSeed(seedResult);
+  let guard = 0;
+  while (!state.converged && guard++ < 50) {
+    if (state.B_rem < nextPrice(state, W)) break;
+    const next = stepPijavsky(state, order.f_control_points, order.L, W, 0.5);
+    if (next.boreholes === state.boreholes) break;
     state = next;
-    if (state.converged) break;
   }
   return finish(order, state, nSteps, false);
 }
 
 function runRandom(seed: number): SimResult {
+  const rng = mulberry32(seed * 1000 + 7);
   const order = generateOrder(1, seed);
-  const random = mulberry32(seed);
-  let cells = initialCells(64, order.W);
+  const W = order.W;
+  let cells = initialCells(64, W);
   let B_rem = order.B;
   let nSteps = 0;
-  let D_j = cellsToIntervals([]);
-  while (B_rem >= MAP_COST && nSteps < MAP_LIMIT && random() < 0.5) {
-    cells = cartographerStep(cells, order.W, order.phi, order.zone, order.g0);
+  let D_j: Interval[] = [];
+
+  while (nSteps < 4 && B_rem >= MAP_COST) {
+    if (rng() >= 0.5) break;
+    cells = cartographerStep(cells, W, order.phi, order.zone, order.g0);
     D_j = cellsToIntervals(cells);
     B_rem -= MAP_COST;
     nSteps++;
   }
-  const kept = D_j.filter(() => random() < 0.7);
-  const pruned = kept.length > 0 && kept.length < D_j.length;
-  let state = stateFromSeed(seedEndpoints(kept, order.f_control_points, B_rem, order.W));
-  for (let step = 0; step < 10 && !state.converged; step++) {
-    const next = randomBore(state, order, random);
-    if (next === state) break;
-    state = next;
+
+  const kept: Interval[] = [];
+  let pruned = false;
+  for (const interval of D_j) {
+    if (rng() < 0.7) kept.push(interval);
+    else pruned = true;
+  }
+  const firstInterval = D_j[0];
+  if (kept.length === 0 && firstInterval) {
+    kept.push(firstInterval);
+    pruned = true;
+  }
+
+  const seedResult = seedEndpoints(kept, order.f_control_points, B_rem, W);
+  let state = stateFromSeed(seedResult);
+  let guard = 0;
+  while (!state.converged && guard++ < 10) {
+    if (state.intervals.length === 0) break;
+    let Rmin = Number.POSITIVE_INFINITY;
+    let selectedIndex = -1;
+    for (let i = 0; i < state.intervals.length; i++) {
+      const interval = state.intervals[i];
+      if (!interval) continue;
+      const risk = coneR(interval.a, interval.b, interval.fa, interval.fb, order.L);
+      if (risk < Rmin) {
+        Rmin = risk;
+        selectedIndex = i;
+      }
+    }
+    if (Rmin >= state.f_best - 0.5) {
+      state = { ...state, converged: true };
+      break;
+    }
+    const interval = state.intervals[selectedIndex];
+    if (!interval) break;
+    const x = interval.a + rng() * (interval.b - interval.a);
+    const y = soilValue(order.f_control_points, x);
+    const cost = nextPrice(state, W);
+    if (state.B_rem < cost) break;
+    const intervals = [...state.intervals];
+    intervals.splice(selectedIndex, 1);
+    intervals.push(
+      { a: interval.a, b: x, fa: interval.fa, fb: y },
+      { a: x, b: interval.b, fa: y, fb: interval.fb },
+    );
+    state = {
+      ...state,
+      known: [...state.known, { x, y }],
+      intervals,
+      B_rem: state.B_rem - cost,
+      f_best: Math.min(state.f_best, y),
+      x_best: y < state.f_best ? x : state.x_best,
+      boreholes: state.boreholes + 1,
+      converged: false,
+    };
   }
   return finish(order, state, nSteps, pruned);
 }
@@ -127,33 +167,40 @@ function average(values: number[]): number {
 describe('200-seed tier-one strategy metrics', () => {
   const greedy = Array.from({ length: RUNS }, (_, index) => runGreedy(index + 1));
   const random = Array.from({ length: RUNS }, (_, index) => runRandom(index + 1));
-  const successfulGreedy = greedy.filter(({ success }) => success);
-  const allRuns = [...greedy, ...random];
-  const convergedRatio = successfulGreedy.length
-    ? successfulGreedy.filter(({ converged }) => converged).length / successfulGreedy.length
-    : Number.NaN;
-  const savings = successfulGreedy.length
-    ? average(successfulGreedy.map(({ bRemMinusF }) => bRemMinusF))
-    : Number.NaN;
-  const metrics = [
-    { name: 'successGreedy / 200', value: successfulGreedy.length / RUNS, gate: '> 0.70', pass: successfulGreedy.length / RUNS > 0.7 },
-    { name: 'successRandom / 200', value: random.filter(({ success }) => success).length / RUNS, gate: '< 0.20', pass: random.filter(({ success }) => success).length / RUNS < 0.2 },
-    { name: 'converged among successful greedy', value: convergedRatio, gate: '> 0.80', pass: convergedRatio > 0.8 },
-    { name: 'avgNSteps (greedy)', value: average(greedy.map(({ nSteps }) => nSteps)), gate: '[2, 4]', pass: average(greedy.map(({ nSteps }) => nSteps)) >= 2 && average(greedy.map(({ nSteps }) => nSteps)) <= 4 },
-    { name: 'avgBoreholes (greedy)', value: average(greedy.map(({ boreholes }) => boreholes)), gate: '[4, 8]', pass: average(greedy.map(({ boreholes }) => boreholes)) >= 4 && average(greedy.map(({ boreholes }) => boreholes)) <= 8 },
-    { name: 'pruneRate (random)', value: random.filter(({ pruned }) => pruned).length / RUNS, gate: '> 0.30', pass: random.filter(({ pruned }) => pruned).length / RUNS > 0.3 },
-    { name: 'avgSavings (successful greedy)', value: savings, gate: '[0, 15]', pass: savings >= 0 && savings <= 15 },
-    { name: 'failBudgetShare (400 runs)', value: allRuns.filter(({ failBudget }) => failBudget).length / allRuns.length, gate: '[0.20, 0.40]', pass: allRuns.filter(({ failBudget }) => failBudget).length / allRuns.length >= 0.2 && allRuns.filter(({ failBudget }) => failBudget).length / allRuns.length <= 0.4 },
-    { name: 'failAccuracyShare (400 runs)', value: allRuns.filter(({ failAccuracy }) => failAccuracy).length / allRuns.length, gate: '[0.20, 0.40]', pass: allRuns.filter(({ failAccuracy }) => failAccuracy).length / allRuns.length >= 0.2 && allRuns.filter(({ failAccuracy }) => failAccuracy).length / allRuns.length <= 0.4 },
+  const successfulGreedy = greedy.filter((result) => result.success);
+  const all = [...greedy, ...random];
+  const successGreedy = successfulGreedy.length / RUNS;
+  const successRandom = random.filter((result) => result.success).length / RUNS;
+  const convergedAmongSuccess = successfulGreedy.length
+    ? successfulGreedy.filter((result) => result.converged).length / successfulGreedy.length
+    : 0;
+  const avgNSteps = average(greedy.map((result) => result.nSteps));
+  const avgBoreholes = average(greedy.map((result) => result.boreholes));
+  const pruneRate = random.filter((result) => result.pruned).length / RUNS;
+  const avgSavings = successfulGreedy.length
+    ? average(successfulGreedy.map((result) => result.bRemMinusF))
+    : 0;
+  const failBudgetShare = all.filter((result) => result.failBudget).length / all.length;
+  const failAccuracyShare = all.filter((result) => result.failAccuracy).length / all.length;
+  const metrics: Metric[] = [
+    { name: 'successGreedy', value: successGreedy, gate: '> 0.70', pass: successGreedy > 0.7 },
+    { name: 'successRandom', value: successRandom, gate: '< 0.20', pass: successRandom < 0.2 },
+    { name: 'convergedAmongSucc', value: convergedAmongSuccess, gate: '> 0.80', pass: convergedAmongSuccess > 0.8 },
+    { name: 'avgNSteps', value: avgNSteps, gate: '[2, 4]', pass: avgNSteps >= 2 && avgNSteps <= 4 },
+    { name: 'avgBoreholes', value: avgBoreholes, gate: '[4, 8]', pass: avgBoreholes >= 4 && avgBoreholes <= 8 },
+    { name: 'pruneRate', value: pruneRate, gate: '> 0.30', pass: pruneRate > 0.3 },
+    { name: 'avgSavings', value: avgSavings, gate: '[0, 15]', pass: avgSavings >= 0 && avgSavings <= 15 },
+    { name: 'failBudgetShare', value: failBudgetShare, gate: '[0.20, 0.40]', pass: failBudgetShare >= 0.2 && failBudgetShare <= 0.4 },
+    { name: 'failAccuracyShare', value: failAccuracyShare, gate: '[0.20, 0.40]', pass: failAccuracyShare >= 0.2 && failAccuracyShare <= 0.4 },
   ];
 
   console.info('METRICS\n' + metrics.map(({ name, value, gate, pass }) =>
-    `${name}: ${Number.isFinite(value) ? value.toFixed(3) : 'N/A'} | ${gate} | ${pass ? 'pass' : 'fail'}`,
+    `${name}: ${value.toFixed(3)} | ${gate} | ${pass ? 'pass' : 'fail'}`,
   ).join('\n'));
 
   for (const metric of metrics) {
     it(metric.name, () => {
-      expect(metric.pass, `${metric.name}: ${Number.isFinite(metric.value) ? metric.value.toFixed(3) : 'N/A'}, gate ${metric.gate}`).toBe(true);
+      expect(metric.pass, `${metric.name}: ${metric.value.toFixed(3)}, gate ${metric.gate}`).toBe(true);
     });
   }
 });

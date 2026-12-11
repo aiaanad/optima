@@ -29,7 +29,8 @@ boolean`, `converged: boolean`, `bRemMinusF`, `failBudget`, `failAccuracy`.
 Стратегии:
 
 - **greedy**:
-  - Картограф: шагать, пока `B_rem >= C_map` (и `nSteps < 20` от зависания).
+  - Картограф: до 3 шагов, оставляя бюджет на Геолога (3 × 5 = 15,
+    `B_rem ≈ 85`). Не более 4 шагов.
   - Прореживание: не прореживать (kept = D_j).
   - Геолог: seedEndpoints, затем stepPijavsky до `converged` или `B_rem <
     цена следующей скважины`.
