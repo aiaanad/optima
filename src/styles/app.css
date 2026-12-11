@@ -29,11 +29,126 @@ h1 {
   line-height: 1.1;
 }
 
+h2,
+h3 {
+  margin: 0 0 var(--sp-16);
+  color: var(--color-deep-indigo);
+  font-family: var(--font-display);
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: var(--text-subheading);
+}
+
+h3 {
+  font-size: var(--text-body);
+}
+
+p {
+  margin: 0 0 var(--sp-12);
+}
+
 .panel {
   padding: var(--sp-24);
   border-radius: var(--radius-card);
   background: var(--color-pure-white);
   box-shadow: var(--shadow-card);
+}
+
+.screen {
+  display: grid;
+  gap: var(--sp-24);
+}
+
+.screen-header {
+  display: grid;
+  gap: var(--sp-8);
+}
+
+.screen-header p {
+  margin: 0;
+  color: var(--color-deep-indigo);
+  font-family: var(--font-geo);
+  font-size: var(--text-body-sm);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.panel > :last-child,
+.slot-card > :last-child {
+  margin-bottom: 0;
+}
+
+.slot-card {
+  display: flex;
+  min-height: 160px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-8);
+}
+
+.slot-card .btn {
+  margin-top: auto;
+}
+
+.upgrade-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-8);
+}
+
+.upgrade-card .btn {
+  margin-top: auto;
+}
+
+.stat-value,
+.result-value {
+  color: var(--color-deep-indigo);
+  font-family: var(--font-mega);
+  font-size: var(--text-subheading);
+}
+
+.profile-strip {
+  overflow: hidden;
+  border: 1px solid var(--color-warm-sand);
+  border-radius: var(--radius-input);
+  background: var(--color-pure-white);
+}
+
+.profile-svg {
+  display: block;
+  width: 100%;
+}
+
+.interval-list {
+  display: grid;
+  gap: var(--sp-8);
+}
+
+.interval-choice {
+  padding: var(--sp-12);
+  border: 1px solid var(--color-warm-sand);
+  border-radius: var(--radius-input);
+}
+
+.interval-choice input {
+  accent-color: var(--color-deep-indigo);
+}
+
+.validation-row {
+  padding: var(--sp-8) var(--sp-12);
+  border-left: 4px solid var(--color-warm-sand);
+}
+
+.validation-row.pass {
+  border-left-color: var(--color-mint-sage);
+}
+
+.validation-row.fail {
+  border-left-color: var(--color-burnt-orange);
 }
 
 .btn {
@@ -48,6 +163,11 @@ h1 {
   color: var(--color-burnt-orange);
   font: inherit;
   cursor: pointer;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .btn-primary {
@@ -67,6 +187,7 @@ h1 {
 .row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--sp-16);
 }
 
@@ -96,5 +217,9 @@ h1 {
 
   h1 {
     font-size: var(--text-heading-sm);
+  }
+
+  .panel {
+    padding: var(--sp-16);
   }
 }
