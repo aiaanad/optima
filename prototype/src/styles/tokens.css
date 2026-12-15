@@ -1,0 +1,19 @@
+:root {
+  --bg: #171413;
+  --bg-deep: #0d0b0a;
+  --panel: #201c1a;
+  --panel-alt: #282320;
+  --border: #4a3f38;
+  --border-bright: #6e5d52;
+  --amber: #ffb347;
+  --teal: #4fd8c8;
+  --cream: #e8ddc4;
+  --gold: #d4b45c;
+  --muted: #9c8f80;
+  --danger: #e26d5c;
+  --ok: #78e89a;
+
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-mono: 'JetBrains Mono', monospace;
+  --transition-fast: 120ms ease;
+}

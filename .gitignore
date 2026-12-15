@@ -48,4 +48,5 @@ desktop.ini
 # локальные агентские кэши (если появятся)
 .codex/
 .claude/
+.aistudio/
 .cursor/

@@ -3,11 +3,139 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#fbf9f6" />
-    <title>ОПТИМА // ТЕТИС-7</title>
+    <meta name="theme-color" content="#171413" />
+    <title>ОПТИМА // ТЕТИС-7 и Моти-Тетрис</title>
+    <meta name="description" content="Статическая витрина: математический тренажёр четырёх методов оптимизации и самостоятельный браузерный тетрис." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #171413;
+        --panel: #201c1a;
+        --border: #4a3f38;
+        --amber: #ffb347;
+        --teal: #4fd8c8;
+        --cream: #e8ddc4;
+        --muted: #9c8f80;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #0d0b0a;
+        color: var(--cream);
+        font-family: "JetBrains Mono", monospace;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      main {
+        width: 100%;
+        max-width: 640px;
+        background: var(--bg);
+        border: 3px solid var(--border);
+        padding: 28px 28px 24px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      }
+      .kicker {
+        font-family: "Press Start 2P", monospace;
+        font-size: 10px;
+        color: var(--teal);
+        margin-bottom: 12px;
+      }
+      h1 {
+        font-family: "Press Start 2P", monospace;
+        font-size: 18px;
+        line-height: 1.5;
+        color: var(--amber);
+        margin: 0 0 12px;
+      }
+      p.lead {
+        margin: 0 0 24px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      .links {
+        display: grid;
+        gap: 12px;
+      }
+      a.card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 16px;
+        background: var(--panel);
+        border: 2px solid var(--border);
+        color: var(--cream);
+        text-decoration: none;
+        transition: border-color 120ms ease, transform 120ms ease;
+      }
+      a.card:hover {
+        border-color: var(--amber);
+        transform: translateX(3px);
+      }
+      .title {
+        font-family: "Press Start 2P", monospace;
+        font-size: 12px;
+        color: var(--teal);
+        margin-bottom: 6px;
+      }
+      .desc {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .arrow {
+        font-family: "Press Start 2P", monospace;
+        font-size: 12px;
+        color: var(--amber);
+      }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
+    <main>
+      <div class="kicker">OPTIMA // HUB</div>
+      <h1>ОПТИМА // ТЕТИС-7</h1>
+      <p class="lead">
+        Витрина проекта: переработанный прототип (4 метода оптимизации и мастерская), будущий релиз,
+        самостоятельная игра Моти-Тетрис и геймдизайн-документ.
+      </p>
+      <nav class="links">
+        <a class="card" href="./prototype/">
+          <div>
+            <div class="title">Прототип // Тетис-7</div>
+            <div class="desc">Картограф + ACO, Геолог (Пиявский), Отжиг, мастерская ОПТИМЫ</div>
+          </div>
+          <span class="arrow">→</span>
+        </a>
+        <a class="card" href="./release/">
+          <div>
+            <div class="title">Релиз // Полная версия</div>
+            <div class="desc">Сборка откроется после валидации прототипа и метрик</div>
+          </div>
+          <span class="arrow">→</span>
+        </a>
+        <a class="card" href="./mochi-tetris/">
+          <div>
+            <div class="title">Моти-Тетрис</div>
+            <div class="desc">Самостоятельный кавайный браузерный тетрис</div>
+          </div>
+          <span class="arrow">→</span>
+        </a>
+        <a class="card" href="./gdd/optima-gdd.pdf">
+          <div>
+            <div class="title">Геймдизайн-документ (GDD)</div>
+            <div class="desc">Исходный PDF с лором Предтеч, механикой террас и экономикой</div>
+          </div>
+          <span class="arrow">PDF</span>
+        </a>
+      </nav>
+    </main>
   </body>
 </html>
