@@ -34,15 +34,14 @@ jobs:
       - run: npm run build
 
       - run: |
-          cp .github/landing.html dist/index.html
-          mkdir -p dist/mochi-tetris
-          cp mochi-tetris/index.html dist/mochi-tetris/index.html
-          cp -r gdd dist/gdd
           touch dist/.nojekyll
 
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: ./dist
 
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
