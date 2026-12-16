@@ -9,14 +9,18 @@ function buildEngineeringReadout(snap: UiSnapshot): string {
   }
   if (snap.aco) {
     const maxTau = snap.aco.edges.reduce((m, e) => Math.max(m, e.pheromone), 0);
-    parts.push(`ACO: it=${snap.aco.iterations}, maxτ=${maxTau.toFixed(2)}, cost=${Number.isFinite(snap.aco.bestCost) ? snap.aco.bestCost.toFixed(1) : '∞'}`);
+    parts.push(
+      `ACO(${snap.aco.mode}): it=${snap.aco.iterations}, maxτ=${maxTau.toFixed(2)}, cost=${Number.isFinite(snap.aco.bestCost) ? snap.aco.bestCost.toFixed(1) : '∞'}, surcharge=${snap.aco.pipeSurcharge}`,
+    );
   }
   if (snap.intervals.length > 0) {
     const minR = Math.min(...snap.intervals.map((iv) => iv.R));
     parts.push(`Пиявский: R_min=${minR.toFixed(2)}, f_best=${snap.f_best.toFixed(2)}`);
   }
   if (snap.annealing) {
-    parts.push(`Отжиг: T=${snap.annealing.temperature}, E=${snap.annealing.currentEnergy}, E_best=${snap.annealing.bestEnergy} (цель≤${snap.annealing.targetEnergy})`);
+    parts.push(
+      `SA: T=${snap.annealing.temperature}°, E=${snap.annealing.currentEnergy} (цель≤${snap.annealing.targetEnergy})`,
+    );
   }
   return parts.join(' | ');
 }

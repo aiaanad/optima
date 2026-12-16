@@ -3,7 +3,7 @@
 Все типы объявляются в `prototype/src/core/types.ts` и реэкспортируются через `prototype/src/core/index.ts`.
 
 ## Изоляция скрытых данных (Anti-Spoiler Contract)
-`OrderPublicState` передаётся в UI-экраны до Валидации. `OrderGroundTruth` **никогда** не передаётся в компоненты `Cartographer`, `Prune`, `Geologist`, `Annealing` — оно используется только модулями `core/terrain.ts` и `core/aco.ts` при ответе на конкретный запрос скважины `f(s)` и на экране `VALIDATION`/`RESULT`.
+`OrderPublicState` и очищенный `UiSnapshot` передаются в UI-экраны до Валидации (`truth: null`). `OrderGroundTruth` **никогда** не передаётся в экраны `Cartographer`, `Prune`, `Geologist`, `Annealing`.
 
 ```ts
 export type Tier = 1 | 2 | 3;
@@ -23,9 +23,12 @@ export interface GridCell {
   y1: number;
   level: 0 | 1 | 2;
   rock: boolean;
+  subRock: boolean; // скрытая микро-скала внутри крупной клетки (до сужения)
   probed: boolean;
-  suitability: number | null; // G(center), null пока не прозондировано (кроме стартовых)
-  hazardCount: number | null; // число опасных соседей 3x3 (подсказка «Сапёра»)
+  suitability: number | null; // minG в области (для 32x32 свёртки)
+  maxSuitability: number | null; // maxG в области
+  drag: number | null; // среднее сопротивление грунта для трубы
+  hazardCount: number | null;
 }
 
 export interface Interval {
@@ -56,11 +59,12 @@ export interface AcoEdge {
 
 export interface AcoState {
   mode: 'explore' | 'exploit';
-  beacons: string[]; // id клеток с маяками
+  beacons: string[];
   edges: AcoEdge[];
   bestPathIds: string[];
   bestPathPoints: Point2D[];
   bestCost: number;
+  pipeSurcharge: number; // переплата за прокладку трубы через вязкий ил (0..28)
   iterations: number;
 }
 
@@ -79,6 +83,22 @@ export interface PlacedModule {
   locked: boolean;
 }
 
+export interface AnnealContext {
+  padSuitability: number;
+  g0: number;
+  acoPathCost: number;
+  budgetSavings: number;
+  bestSoilCost: number;
+  preheatBonus: boolean;
+}
+
+export interface AnnealTransition {
+  desc: string;
+  deltaE: number;
+  acceptProb: number;
+  accepted: boolean;
+}
+
 export interface AnnealingState {
   gridSize: 5;
   inlet: { row: number; col: number };
@@ -90,6 +110,11 @@ export interface AnnealingState {
   bestEnergy: number;
   targetEnergy: number;
   stepCount: number;
+  maxSteps: number;
+  reheatsLeft: number;
+  manualSwapsLeft: number;
+  lastTransition: AnnealTransition | null;
+  recentLog: AnnealTransition[]; // журнал последних 5 попыток отжига
 }
 
 export interface OrderPublicState {
@@ -115,96 +140,15 @@ export interface OrderPublicState {
 }
 
 export interface OrderGroundTruth {
-  suitabilityGrid: number[][]; // скрытое точное G до зондирования
-  rockGrid: boolean[][];
-  costField: number[][];       // скрытое F(x, y) для бурения и Валидации
+  suitabilityGrid: number[][]; // 32x32 поле пригодности
+  rockGrid: boolean[][];       // 32x32 поле скал (включая микро-пики)
+  dragGrid: number[][];        // 8x8 вязкость грунта для трассы трубы
+  costField: number[][];       // 17x17 скрытое поле стоимости опоры
   guaranteedPad: Point2D;
   corridorCellIds: string[];
-  // Заполняется при развёртке 2D->1D трассы ACO:
   pathCurve: Point2D[];
   s_true: number;
   f_min: number;
   L_path: number;
-}
-
-export interface UpgradeFlags {
-  sonar_probes: boolean;
-  cartographer_free_step: boolean;
-  pheromone_memory: boolean;
-  lipschitz_gauge: boolean;
-  thermal_preheat: boolean;
-  validation_retry: boolean;
-}
-
-export interface CompletedTerrace {
-  orderId: string;
-  title: string;
-  settlement: SettlementId;
-  tier: Tier;
-  reward: number;
-  energy: number;
-}
-
-export interface ValidationResult {
-  budget:      { pass: boolean; reason?: string };
-  accuracy:    { pass: boolean; reason?: string };
-  environment: { pass: boolean; reason?: string };
-  layout:      { pass: boolean; reason?: string };
-  allPass: boolean;
-}
-
-export type Screen =
-  | 'WORKSHOP'
-  | 'ORDER_CARD'
-  | 'CARTOGRAPHER'
-  | 'PRUNE'
-  | 'GEOLOGIST'
-  | 'ANNEALING'
-  | 'VALIDATION'
-  | 'RESULT';
-
-export interface GameState {
-  screen: Screen;
-  engineeringMode: boolean; // тумблер формул и сравнения с эталоном
-  credits: number;
-  xp: number;
-  level: 1 | 2 | 3 | 4;
-  optimaVersion: OptimaVersion;
-  upgrades: UpgradeFlags;
-  availableOrders: OrderPublicState[];
-  completedTerraces: CompletedTerrace[];
-  orderIndex: number;
-
-  activeOrder: OrderPublicState | null;
-  truth: OrderGroundTruth | null; // НЕ передаётся в экраны этапов 1..3
-
-  // Этап 1: Картограф + ACO
-  cells: GridCell[];
-  selectedCellIds: string[];
-  padCellId: string | null;
-  nSteps: number;
-  B_rem: number;
-  freeProbesLeft: number;
-  aco: AcoState | null;
-  D_j: Interval[];
-
-  // Фильтр и Этап 2: Геолог
-  keptD_j: Interval[];
-  intervals: IntervalState[];
-  known: KnownPoint[];
-  f_best: number;
-  s_best: number;
-  boreholes: number;
-  converged: boolean;
-
-  // Этап 3: Имитация отжига
-  annealing: AnnealingState | null;
-
-  // Итог
-  retryUsed: boolean;
-  validation: ValidationResult | null;
-  lastReward: number;
-  lastXpGain: number;
-  lastMessage: string;
 }
 ```

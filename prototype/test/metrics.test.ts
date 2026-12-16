@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   C_ROCK_HIT,
+  addAcoBeacon,
+  boreholePrice,
   buildInitialCells,
   createRng,
   defaultUpgrades,
@@ -8,10 +10,14 @@ import {
   generateOrderPair,
   initAco,
   initAnnealing,
+  isCellInZone,
   mapStepCost,
+  parseBaseCoords,
+  playerDrill,
   playerNarrow,
   probeCost,
   seedEndpoints,
+  setAcoMode,
   solverAnneal,
   solverNarrow,
   solverPickPad,
@@ -21,8 +27,6 @@ import {
   totalIntervalsWidth,
   unrollPathTo1D,
   validateOrder,
-  boreholePrice,
-  playerDrill,
 } from '../src/core';
 
 interface SimMetrics {
@@ -75,11 +79,27 @@ function runSimulation(
           B_rem = Math.max(0, B_rem - C_ROCK_HIT);
         }
       }
-      const cost = mapStepCost(nSteps, upgrades, 1);
-      if (B_rem - cost >= order.F + 35) {
-        B_rem -= cost;
+      const cost1 = mapStepCost(nSteps, upgrades, 1);
+      if (B_rem - cost1 >= order.F + 35) {
+        B_rem -= cost1;
         cells = solverNarrow(cells, order.zone, order.g0, order.keepLimit, order.sourceCellId, truth);
         nSteps += 1;
+      }
+      const hasCleanReady = cells.some(
+        (c) =>
+          c.probed &&
+          !c.rock &&
+          !c.subRock &&
+          (c.suitability ?? 0) >= order.g0 &&
+          isCellInZone(c, order.zone),
+      );
+      if (!hasCleanReady) {
+        const cost2 = mapStepCost(nSteps, upgrades, 1);
+        if (B_rem - cost2 >= order.F + 30) {
+          B_rem -= cost2;
+          cells = solverNarrow(cells, order.zone, order.g0, order.keepLimit, order.sourceCellId, truth);
+          nSteps += 1;
+        }
       }
     }
 
@@ -91,7 +111,15 @@ function runSimulation(
     if (!padId) continue;
 
     let aco = initAco(cells, truth, order.sourceCellId, padId);
-    aco = stepAco(aco, cells, truth, order.sourceCellId, padId, rng, 10);
+    aco = stepAco(aco, cells, truth, order.sourceCellId, padId, rng, 2);
+    if (mode !== 'random') {
+      const { row: padRow } = parseBaseCoords(padId);
+      aco = addAcoBeacon(aco, `r_${padRow}_c_1`, 2);
+      aco = setAcoMode(aco, 'explore');
+      aco = stepAco(aco, cells, truth, order.sourceCellId, padId, rng, 6);
+      aco = setAcoMode(aco, 'exploit');
+      aco = stepAco(aco, cells, truth, order.sourceCellId, padId, rng, 6);
+    }
     if (aco.bestPathPoints.length >= 2) acoValid += 1;
 
     const unrolled = unrollPathTo1D(aco.bestPathPoints, cells, truth, order.zone, order.W);
@@ -143,7 +171,7 @@ function runSimulation(
       padSuitability: padCell?.suitability ?? 40,
       g0: order.g0,
       acoPathCost: aco.bestCost,
-      budgetSavings: Math.max(0, geo.B_rem - order.F),
+      budgetSavings: Math.max(0, geo.B_rem - aco.pipeSurcharge - order.F),
       bestSoilCost: geo.f_best,
       preheatBonus: false,
     };
@@ -158,7 +186,7 @@ function runSimulation(
     const annFinal = mode === 'random' ? annInit : solverAnneal(annInit, ctx, rng);
     const impr =
       Math.abs(annInit.currentEnergy) > 1e-6
-        ? (annInit.currentEnergy - annFinal.bestEnergy) / Math.abs(annInit.currentEnergy)
+        ? (annInit.currentEnergy - annFinal.currentEnergy) / Math.abs(annInit.currentEnergy)
         : 0;
     totalAnnealImpr += impr;
 
@@ -177,7 +205,7 @@ function runSimulation(
 
     if (val.allPass) {
       successes += 1;
-      totalSavingsOnSuccess += Math.max(0, geo.B_rem - order.F);
+      totalSavingsOnSuccess += Math.max(0, geo.B_rem - aco.pipeSurcharge - order.F);
       if (geo.converged) convergedSuccesses += 1;
     }
   }

@@ -15,8 +15,11 @@ export interface GridCell {
   y1: number;
   level: 0 | 1 | 2;
   rock: boolean;
+  subRock: boolean;
   probed: boolean;
   suitability: number | null;
+  maxSuitability: number | null;
+  drag: number | null;
   hazardCount: number | null;
 }
 
@@ -53,6 +56,7 @@ export interface AcoState {
   bestPathIds: string[];
   bestPathPoints: Point2D[];
   bestCost: number;
+  pipeSurcharge: number;
   iterations: number;
 }
 
@@ -80,6 +84,13 @@ export interface AnnealContext {
   preheatBonus: boolean;
 }
 
+export interface AnnealTransition {
+  desc: string;
+  deltaE: number;
+  acceptProb: number;
+  accepted: boolean;
+}
+
 export interface AnnealingState {
   gridSize: 5;
   inlet: { row: number; col: number };
@@ -91,6 +102,11 @@ export interface AnnealingState {
   bestEnergy: number;
   targetEnergy: number;
   stepCount: number;
+  maxSteps: number;
+  reheatsLeft: number;
+  manualSwapsLeft: number;
+  lastTransition: AnnealTransition | null;
+  recentLog: AnnealTransition[];
 }
 
 export interface OrderPublicState {
@@ -118,6 +134,7 @@ export interface OrderPublicState {
 export interface OrderGroundTruth {
   suitabilityGrid: number[][];
   rockGrid: boolean[][];
+  dragGrid: number[][];
   costField: number[][];
   guaranteedPad: Point2D;
   corridorCellIds: string[];
@@ -193,6 +210,7 @@ export interface GameState {
   nSteps: number;
   B_rem: number;
   freeProbesLeft: number;
+  acoWavesLeft: number;
   aco: AcoState | null;
   D_j: Interval[];
 

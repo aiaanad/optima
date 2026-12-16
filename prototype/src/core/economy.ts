@@ -29,35 +29,35 @@ export const UPGRADE_DEFS: UpgradeDef[] = [
     title: 'Калибровка сетки',
     price: 120,
     minLevel: 2,
-    description: 'Первый шаг сужения Картографа бесплатен (C_map = 0)',
+    description: 'Первый шаг уточнения карты 2×2 бесплатен',
   },
   {
     key: 'pheromone_memory',
-    title: 'Память феромонов ACO',
+    title: 'Память следа муравьёв',
     price: 130,
     minLevel: 2,
-    description: '+1 феромонный маяк (итого 3) и +5 волн разведки колонии',
+    description: '+1 маяк маршрута (итого 3) и +5 волн поиска обхода',
   },
   {
     key: 'lipschitz_gauge',
-    title: 'Тензодатчик L',
+    title: 'Тензодатчик склона',
     price: 140,
     minLevel: 2,
-    description: 'Скидка 15% на базовую цену скважины Геолога',
+    description: 'Скидка 15% на базовую цену скважины при поиске опоры',
   },
   {
     key: 'thermal_preheat',
-    title: 'Предукладка отжига',
+    title: 'Предукладка террасы',
     price: 160,
     minLevel: 3,
-    description: 'Стартовый предпрогрев отжига и 2-я заморозка модуля',
+    description: 'Мягкий старт сборки и 2-й закреплённый блок (LOCK)',
   },
   {
     key: 'validation_retry',
     title: 'Аварийная перепроверка',
     price: 180,
     minLevel: 3,
-    description: '1 раз за заказ можно вернуться с Валидации к Геологу/Отжигу',
+    description: '1 раз за заказ можно вернуться с проверки к опоре или сборке',
   },
 ];
 
@@ -94,11 +94,12 @@ export function computeReward(
   B_rem: number,
   allPass: boolean,
   level: 1 | 2 | 3 | 4,
+  pipeSurcharge = 0,
 ): number {
   if (!allPass) {
     return -Math.round(FAIL_RATIO * order.R_fixed);
   }
-  const savings = Math.max(0, B_rem - order.F);
+  const savings = Math.max(0, B_rem - pipeSurcharge - order.F);
   const raw = order.R_fixed + Math.round(SAVINGS_RATIO * savings);
   return level === 4 ? Math.round(raw * 1.15) : raw;
 }

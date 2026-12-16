@@ -4,11 +4,11 @@ import type { GameStore } from '../../state/store';
 const SCREEN_TITLES: Record<UiSnapshot['screen'], string> = {
   WORKSHOP: 'МАСТЕРСКАЯ',
   ORDER_CARD: 'КОНТРАКТ',
-  CARTOGRAPHER: '1. КАРТОГРАФ + ACO',
-  PRUNE: 'ФИЛЬТР ТРАССЫ',
-  GEOLOGIST: '2. ГЕОЛОГ (ПИЯВСКИЙ)',
-  ANNEALING: '3. АРХИТЕКТОР (ОТЖИГ)',
-  VALIDATION: 'ВАЛИДАЦИЯ',
+  CARTOGRAPHER: '1. РАЗВЕДКА И ТРУБА',
+  PRUNE: 'УЧАСТКИ ТРУБЫ',
+  GEOLOGIST: '2. ПОИСК ОПОРЫ',
+  ANNEALING: '3. СБОРКА ТЕРРАСЫ',
+  VALIDATION: 'ПРОВЕРКА ПРОЕКТА',
   RESULT: 'ИТОГ ВЫЛАЗКИ',
 };
 

@@ -1,8 +1,7 @@
 import {
   analyzeTerraceLayout,
-  cellCenter,
   evaluateProfileAlongCurve,
-  sampleSuitability,
+  summarizeRegion,
 } from '../../core';
 import type { UiSnapshot } from '../../core';
 import type { GameStore } from '../../state/store';
@@ -22,13 +21,13 @@ export function renderValidationResult(
   const isResult = snap.screen === 'RESULT';
   const checklist = document.createElement('section');
   checklist.className = 'panel-box';
-  checklist.style.marginBottom = '14px';
+  checklist.style.flexShrink = '0';
 
   const items: Array<{ label: string; res: { pass: boolean; reason?: string } }> = [
-    { label: '1. Бюджет монтажа (B_rem ≥ F)', res: val.budget },
-    { label: '2. Точность Пиявского (s_best vs s_true)', res: val.accuracy },
-    { label: '3. Среда Картографа и трасса ACO', res: val.environment },
-    { label: '4. Эффективность террасы (Отжиг)', res: val.layout },
+    { label: '1. Бюджет и доплата за грунт', res: val.budget },
+    { label: '2. Точность поиска опоры', res: val.accuracy },
+    { label: '3. Площадка и русло воды', res: val.environment },
+    { label: '4. Остуженная схема террасы', res: val.layout },
   ];
 
   checklist.innerHTML =
@@ -46,8 +45,19 @@ export function renderValidationResult(
       .join('');
   viewport.appendChild(checklist);
 
+  const grid = document.createElement('div');
+  grid.className = 'val-grid';
+
   // Truth Reveal SVG: real curve f(s), keptD_j band, and boreholes
   if (truth && truth.pathCurve.length >= 2) {
+    const leftCol = document.createElement('div');
+    leftCol.className = 'val-col';
+    const curveTitle = document.createElement('div');
+    curveTitle.className = 'pixel-h3';
+    curveTitle.style.margin = '0';
+    curveTitle.textContent = 'ИСТИННАЯ СТОИМОСТЬ ВДОЛЬ ТРУБЫ';
+    leftCol.appendChild(curveTitle);
+
     const svgNS = 'http://www.w3.org/2000/svg';
     const w = 680;
     const h = 235;
@@ -63,7 +73,6 @@ export function renderValidationResult(
     const svg = document.createElementNS(svgNS, 'svg');
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     svg.setAttribute('class', 'svg-stage');
-    svg.style.marginBottom = '14px';
 
     for (const iv of snap.keptD_j) {
       const rx = toX(iv.x0);
@@ -127,47 +136,55 @@ export function renderValidationResult(
       svg.appendChild(d);
     }
 
-    viewport.appendChild(svg);
+    const svgFrame = document.createElement('div');
+    svgFrame.className = 'svg-frame';
+    svgFrame.appendChild(svg);
+    leftCol.appendChild(svgFrame);
+    grid.appendChild(leftCol);
   }
 
   // Living Terrace SVG schematic
   if (snap.annealing) {
     const padCell = snap.cells.find((c) => c.id === snap.padCellId);
-    const padPos = padCell ? cellCenter(padCell) : { x: 50, y: 50 };
-    const padSuit = truth
-      ? sampleSuitability(truth.suitabilityGrid, padPos.x, padPos.y)
-      : (padCell?.suitability ?? order.g0);
-    const breakdown = analyzeTerraceLayout(snap.annealing.bestModules, snap.annealing.inlet, {
+    const padSuit =
+      truth && padCell
+        ? summarizeRegion(truth, padCell.x0, padCell.x1, padCell.y0, padCell.y1).minG
+        : (padCell?.suitability ?? order.g0);
+    const surcharge = snap.aco?.pipeSurcharge ?? 0;
+    const breakdown = analyzeTerraceLayout(snap.annealing.modules, snap.annealing.inlet, {
       padSuitability: padSuit,
       g0: order.g0,
       acoPathCost: snap.aco?.bestCost ?? 100,
-      budgetSavings: Math.max(0, snap.B_rem - order.F),
+      budgetSavings: Math.max(0, snap.B_rem - surcharge - order.F),
       bestSoilCost: snap.f_best,
       preheatBonus: snap.upgrades.thermal_preheat,
     });
 
-    const terraceBox = document.createElement('div');
-    terraceBox.className = 'panel-box';
-    terraceBox.innerHTML = `
-      <h3 class="pixel-h3">${val.allPass ? 'ОЖИВШАЯ ТЕРРАСА ПРЕДТЕЧ' : 'ПРОЕКТ ТЕРРАСЫ (ЧЕРТЕЖ)'}</h3>
-      <p style="font-size:11px;color:${val.allPass ? 'var(--ok)' : 'var(--muted)'};margin:0 0 10px;">
-        ${
-          val.allPass
-            ? `Водопровод подключён, оранжереи запитаны: итоговая энергия E_best=${snap.annealing.bestEnergy} ≤ ${snap.annealing.targetEnergy}.`
-            : `Схема лучшей раскладки (E_best=${snap.annealing.bestEnergy}, цель ≤ ${snap.annealing.targetEnergy}).`
-        }
-      </p>
-    `;
+    const rightCol = document.createElement('div');
+    rightCol.className = 'val-col';
+    const terTitle = document.createElement('div');
+    terTitle.className = 'pixel-h3';
+    terTitle.style.margin = '0';
+    terTitle.style.color = val.allPass ? 'var(--ok)' : 'var(--muted)';
+    terTitle.textContent = val.allPass
+      ? `ОЖИВШАЯ ТЕРРАСА (${snap.annealing.currentEnergy}/${snap.annealing.targetEnergy})`
+      : `ПРОЕКТ ТЕРРАСЫ (${snap.annealing.currentEnergy}/${snap.annealing.targetEnergy}, T=${snap.annealing.temperature}°)`;
+    rightCol.appendChild(terTitle);
+
     const terraceSvg = buildTerraceSvg(
-      snap.annealing.bestModules,
+      snap.annealing.modules,
       snap.annealing.inlet,
       breakdown.links,
       { alive: val.allPass },
     );
-    terraceSvg.style.maxWidth = '460px';
-    terraceBox.appendChild(terraceSvg);
-    viewport.appendChild(terraceBox);
+    const terraceFrame = document.createElement('div');
+    terraceFrame.className = 'svg-frame';
+    terraceFrame.appendChild(terraceSvg);
+    rightCol.appendChild(terraceFrame);
+    grid.appendChild(rightCol);
   }
+
+  viewport.appendChild(grid);
 
   // Controls pane
   if (!isResult) {

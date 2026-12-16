@@ -6,7 +6,6 @@ import {
   applyCreditsDelta,
   buildInitialCells,
   buyUpgrade,
-  cellCenter,
   computeLevel,
   computeOptimaVersion,
   computeReward,
@@ -24,13 +23,10 @@ import {
   playerNarrow,
   probeCell,
   probeCost,
-  sampleSuitability,
   seedEndpoints,
-  selectSolverKeepIds,
   setAcoMode,
-  solverAnneal,
-  solverStep,
   stepAco,
+  summarizeRegion,
   toggleModuleLock,
   unrollPathTo1D,
   validateOrder,
@@ -113,7 +109,7 @@ export class GameStore {
         this.state.level,
         res.upgrades,
       ),
-      lastMessage: 'Модуль калибровки установлен в мастерской.',
+      lastMessage: 'Улучшение установлено в мастерской.',
     };
     this.persistMeta();
     this.emit();
@@ -180,6 +176,7 @@ export class GameStore {
       nSteps: 0,
       B_rem: order.B,
       freeProbesLeft: order.freeProbesLeft,
+      acoWavesLeft: this.state.upgrades.pheromone_memory ? 5 : 4,
       aco: null,
       D_j: [],
       keptD_j: [],
@@ -193,7 +190,7 @@ export class GameStore {
       retryUsed: false,
       validation: null,
       lastMessage:
-        'Этап 1: Зондируйте клетки, выберите до K областей для сужения, укажите площадку P и проложите трассу ACO.',
+        'Этап 1: Разведайте клетки зондом, уточните лучшие участки «2×2», выберите чистую площадку и проведите воду в обход ила.',
     };
     this.emit();
   }
@@ -224,17 +221,27 @@ export class GameStore {
     const hitRock = Boolean(probedCell?.rock);
     const rockPenalty = hitRock ? C_ROCK_HIT : 0;
     const nextB = Math.max(0, Number((this.state.B_rem - cost - rockPenalty).toFixed(2)));
+    const minG = probedCell?.suitability ?? 0;
+    const maxG = probedCell?.maxSuitability ?? minG;
+    const dragNote = (probedCell?.drag ?? 1) > 1.5 ? ' Вязкий ил — труба здесь подорожает!' : '';
+
+    let msg: string;
+    if (hitRock) {
+      msg = `АВАРИЯ ЗОНДА: сплошная скала! Ремонт -${C_ROCK_HIT} кр.`;
+    } else if (probedCell?.subRock) {
+      msg = `Зонд: внутри есть скальные вкрапления и разброс прочности ${minG}..${maxG}. Уточните клетку 2×2!${dragNote}`;
+    } else if (minG < order.g0) {
+      msg = `Зонд: худшая точка ${minG} (макс. ${maxG}), пока ниже нормы ${order.g0}. Сузьте 2×2 или ищите дальше.${dragNote}`;
+    } else {
+      msg = `Зонд: чистый грунт! Мин. прочность ${minG} (выше ${order.g0}).${dragNote}`;
+    }
 
     this.state = {
       ...this.state,
       cells: nextCells,
       freeProbesLeft: nextProbes,
       B_rem: nextB,
-      lastMessage: hitRock
-        ? `АВАРИЯ ЗОНДА: скрытая скала! Ремонт бура -${C_ROCK_HIT} кр. Муравьи обойдут этот участок.`
-        : (probedCell?.suitability ?? 0) < order.g0
-          ? `Слабый грунт G=${probedCell?.suitability ?? '?'} (< g0=${order.g0}). Опасных соседей: ${probedCell?.hazardCount ?? 0}.`
-          : `Зонд: пригодный грунт G=${probedCell?.suitability ?? '?'}! Опасных соседей: ${probedCell?.hazardCount ?? 0}.`,
+      lastMessage: msg,
     };
     this.emit();
   }
@@ -255,10 +262,12 @@ export class GameStore {
       return;
     }
 
-    if (this.state.selectedCellIds.length >= order.keepLimit) {
+    const hasSubdivided = this.state.cells.some((c) => c.level >= 1);
+    const limit = hasSubdivided ? order.keepLimit * 2 : order.keepLimit;
+    if (this.state.selectedCellIds.length >= limit) {
       this.state = {
         ...this.state,
-        lastMessage: `Можно оставить не более ${order.keepLimit} подобластей для шага сужения.`,
+        lastMessage: `На этом шаге можно выделить не более ${limit} участков.`,
       };
       this.emit();
       return;
@@ -278,7 +287,7 @@ export class GameStore {
     if (this.state.selectedCellIds.length === 0) {
       this.state = {
         ...this.state,
-        lastMessage: 'Отметьте хотя бы 1 клетку для сохранения при сужении.',
+        lastMessage: 'Отметьте хотя бы 1 клетку для уточнения 2×2.',
       };
       this.emit();
       return;
@@ -286,7 +295,7 @@ export class GameStore {
 
     const cost = mapStepCost(this.state.nSteps, this.state.upgrades, this.state.level);
     if (this.state.B_rem + 1e-9 < cost) {
-      this.state = { ...this.state, lastMessage: 'Недостаточно бюджета на шаг сужения.' };
+      this.state = { ...this.state, lastMessage: 'Недостаточно бюджета на шаг уточнения.' };
       this.emit();
       return;
     }
@@ -299,30 +308,39 @@ export class GameStore {
       order.g0,
     );
 
-    // Preserve pad if old pad cell or one of its children survived
     let nextPadId = this.state.padCellId;
     if (nextPadId && !nextCells.some((c) => c.id === nextPadId)) {
       const childPrefix = `${nextPadId}_`;
-      const children = nextCells.filter((c) => c.id.startsWith(childPrefix));
-      children.sort((a, b) => (b.suitability ?? 0) - (a.suitability ?? 0));
+      const children = nextCells.filter((c) => c.id.startsWith(childPrefix) && !c.rock);
+      children.sort((a, b) => {
+        const cleanA = !a.subRock ? 1 : 0;
+        const cleanB = !b.subRock ? 1 : 0;
+        if (cleanB !== cleanA) return cleanB - cleanA;
+        return (b.suitability ?? 0) - (a.suitability ?? 0);
+      });
       nextPadId = children[0]?.id ?? null;
     }
 
-    let nextAco = this.state.aco;
+    const nextAco = this.state.aco;
     let nextDj = this.state.D_j;
-    if (nextPadId && nextAco) {
-      const rng = createRng(order.seed + this.state.nSteps * 13 + nextAco.iterations);
-      nextAco = stepAco(nextAco, nextCells, truth, order.sourceCellId, nextPadId, rng, 6);
-      if (nextAco.bestPathPoints.length >= 2) {
-        nextDj = unrollPathTo1D(
-          nextAco.bestPathPoints,
-          nextCells,
-          truth,
-          order.zone,
-          order.W,
-        ).D_j;
-      }
+    if (nextPadId && nextAco && nextAco.bestPathPoints.length >= 2) {
+      nextDj = unrollPathTo1D(
+        nextAco.bestPathPoints,
+        nextCells,
+        truth,
+        order.zone,
+        order.W,
+      ).D_j;
     }
+
+    const cleanReadyCount = nextCells.filter(
+      (c) =>
+        c.probed &&
+        !c.rock &&
+        !c.subRock &&
+        (c.suitability ?? 0) >= order.g0 &&
+        isCellInZone(c, order.zone),
+    ).length;
 
     this.state = {
       ...this.state,
@@ -333,23 +351,12 @@ export class GameStore {
       B_rem: Number((this.state.B_rem - cost).toFixed(2)),
       aco: nextAco,
       D_j: nextDj,
-      lastMessage: `Сетка сужена (${nextCells.length} подклеток).`,
+      lastMessage:
+        cleanReadyCount > 0
+          ? `Карта уточнена (${nextCells.length} участков). Открыт чистый грунт без скал — можно ставить площадку!`
+          : `Карта уточнена (${nextCells.length} участков). Отброшены слабые и скальные четверти.`,
     };
     this.emit();
-  }
-
-  solverSelectAndNarrow(): void {
-    const order = this.state.activeOrder;
-    if (!order) return;
-    const ids = selectSolverKeepIds(
-      this.state.cells,
-      order.zone,
-      order.g0,
-      order.keepLimit,
-      order.sourceCellId,
-    );
-    this.state = { ...this.state, selectedCellIds: ids };
-    this.narrowSelectedCells();
   }
 
   pickTerracePad(cellId: string): void {
@@ -363,7 +370,7 @@ export class GameStore {
     let cell = workingCells.find((c) => c.id === cellId);
     if (!cell) return;
     if (cell.probed && cell.rock) {
-      this.state = { ...this.state, lastMessage: 'Нельзя ставить террасу на скалу.' };
+      this.state = { ...this.state, lastMessage: 'Нельзя ставить террасу на сплошную скалу.' };
       this.emit();
       return;
     }
@@ -376,7 +383,6 @@ export class GameStore {
       return;
     }
 
-    // Auto-probe unprobed pad cell so hidden rocks cannot be bypassed for free
     if (!cell.probed) {
       const pCost = probeCost(workingFreeProbes, this.state.level);
       if (workingB + 1e-9 < pCost) {
@@ -401,25 +407,31 @@ export class GameStore {
           cells: workingCells,
           B_rem: workingB,
           freeProbesLeft: workingFreeProbes,
-          lastMessage: `Под выбранной площадкой скрытая скала! Ремонт бура -${C_ROCK_HIT} кр. Выберите другую клетку.`,
+          lastMessage: `Под выбранной клеткой скала! Ремонт -${C_ROCK_HIT} кр. Выберите другую клетку.`,
         };
         this.emit();
         return;
       }
     }
 
+    if (cell?.subRock || (cell?.suitability ?? 0) < order.g0) {
+      const reason = cell?.subRock
+        ? `В клетке скрытые скальные пики (мин. ${cell.suitability ?? 0}). Выделите её и нажмите «Уточнить 2×2»!`
+        : `Слабый грунт (мин. ${cell?.suitability ?? 0} < ${order.g0}). Сузьте перспективные клетки «2×2», чтобы отделить чистую площадку.`;
+      this.state = {
+        ...this.state,
+        cells: workingCells,
+        B_rem: workingB,
+        freeProbesLeft: workingFreeProbes,
+        lastMessage: reason,
+      };
+      this.emit();
+      return;
+    }
+
     const baseAco = initAco(workingCells, truth, order.sourceCellId, cellId);
-    const waves = this.state.upgrades.pheromone_memory ? 11 : 6;
     const rng = createRng(order.seed * 19 + cellId.length);
-    const aco = stepAco(
-      baseAco,
-      workingCells,
-      truth,
-      order.sourceCellId,
-      cellId,
-      rng,
-      waves,
-    );
+    const aco = stepAco(baseAco, workingCells, truth, order.sourceCellId, cellId, rng, 2);
     const nextDj =
       aco.bestPathPoints.length >= 2
         ? unrollPathTo1D(aco.bestPathPoints, workingCells, truth, order.zone, order.W).D_j
@@ -435,7 +447,9 @@ export class GameStore {
       D_j: nextDj,
       lastMessage:
         aco.bestPathPoints.length >= 2
-          ? `Площадка P★ установлена (G=${cell?.suitability ?? '?'}). Муравьи проложили водопровод (${nextDj.length} интерв.).`
+          ? aco.pipeSurcharge > 0
+            ? `Площадка готова (мин. ${cell?.suitability ?? '?'}). Муравьи пошли по вязкому илу (+${aco.pipeSurcharge} кр. переплаты) — ставьте Маяк и включайте Разведку!`
+            : `Площадка готова (мин. ${cell?.suitability ?? '?'}). Муравьи сразу нашли чистый обход без переплат!`
           : 'Не удалось проложить водопровод к этой клетке (скалы перекрывают путь).',
     };
     this.emit();
@@ -448,8 +462,8 @@ export class GameStore {
       aco: setAcoMode(this.state.aco, mode),
       lastMessage:
         mode === 'explore'
-          ? 'Рой переключён в режим Разведки (высокое испарение, поиск обходов).'
-          : 'Рой переключён в режим Фиксации (усиление главного русла).',
+          ? 'Режим «Разведка»: старый след быстро выветривается, муравьи ищут обход к маякам.'
+          : 'Режим «Фиксация»: муравьи плотно закрепляют и выпрямляют лучший найденный путь.',
     };
     this.emit();
   }
@@ -461,7 +475,7 @@ export class GameStore {
     this.state = {
       ...this.state,
       aco,
-      lastMessage: `Феромонный маяк обновлён (активно маяков: ${aco.beacons.length}/${maxBeacons}).`,
+      lastMessage: `Маяк маршрута обновлён (${aco.beacons.length}/${maxBeacons}). Запустите волну в режиме «Разведка», чтобы увести поток в обход ила.`,
     };
     this.emit();
   }
@@ -470,6 +484,14 @@ export class GameStore {
     const order = this.state.activeOrder;
     const truth = this.state.truth;
     if (!order || !truth || !this.state.aco || !this.state.padCellId) return;
+    if (this.state.acoWavesLeft <= 0) {
+      this.state = {
+        ...this.state,
+        lastMessage: 'Лимит волн исчерпан — переходите к выбору участков трассы.',
+      };
+      this.emit();
+      return;
+    }
     const rng = createRng(order.seed + this.state.aco.iterations * 29 + 7);
     const waves = this.state.upgrades.pheromone_memory ? 10 : 6;
     const aco = stepAco(
@@ -485,11 +507,16 @@ export class GameStore {
       aco.bestPathPoints.length >= 2
         ? unrollPathTo1D(aco.bestPathPoints, this.state.cells, truth, order.zone, order.W).D_j
         : [];
+    const nextWavesLeft = this.state.acoWavesLeft - 1;
     this.state = {
       ...this.state,
+      acoWavesLeft: nextWavesLeft,
       aco,
       D_j: nextDj,
-      lastMessage: `Волна ACO #${aco.iterations}: стоимость трассы ${aco.bestCost.toFixed(1)}, интервалов ${nextDj.length}.`,
+      lastMessage:
+        aco.pipeSurcharge === 0
+          ? `Чистый обход найден! Переплата за вязкий ил снижена до 0 кр. Можно переходить дальше.`
+          : `Волна проведена: маршрут всё ещё задевает вязкий ил (переплата +${aco.pipeSurcharge} кр.). Поставьте маяк на чистую клетку и запустите «Разведку»!`,
     };
     this.emit();
   }
@@ -500,7 +527,7 @@ export class GameStore {
     if (!order || !truth || !this.state.padCellId || !this.state.aco) {
       this.state = {
         ...this.state,
-        lastMessage: 'Выберите площадку террасы и дождитесь трассы ACO.',
+        lastMessage: 'Выберите площадку террасы и проложите к ней водопровод.',
       };
       this.emit();
       return;
@@ -524,7 +551,7 @@ export class GameStore {
     if (unrolled.D_j.length === 0) {
       this.state = {
         ...this.state,
-        lastMessage: 'Трасса не пересекает ни одной оставленной подобласти. Сдвиньте площадку или расширьте выбор.',
+        lastMessage: 'Трасса не пересекает ни одной оставленной области. Сдвиньте площадку или оставьте путь.',
       };
       this.emit();
       return;
@@ -544,7 +571,7 @@ export class GameStore {
       D_j: unrolled.D_j,
       keptD_j: [...unrolled.D_j],
       lastMessage:
-        'Прореживание: отключите лишние краевые участки трассы, чтобы снизить цену каждой скважины.',
+        'Отключите лишние участки трубы — чем короче зона поиска, тем дешевле каждая скважина.',
     };
     this.emit();
   }
@@ -560,7 +587,7 @@ export class GameStore {
       if (this.state.keptD_j.length <= 1) {
         this.state = {
           ...this.state,
-          lastMessage: 'Должен остаться хотя бы один интервал для бурения.',
+          lastMessage: 'Должен остаться хотя бы один участок для бурения.',
         };
         this.emit();
         return;
@@ -598,7 +625,7 @@ export class GameStore {
       ...seeded.state,
       lastMessage:
         seeded.error ??
-        'Этап 2: Бурите внутри зелёных интервалов. Ищите самый низкий угол «пилы Пиявского» (R_min).',
+        'Этап 2: Ищите самый глубокий острый угол на пунктирном прогнозе и бурите туда — за точный выбор скидка 20%.',
     };
     this.emit();
   }
@@ -635,45 +662,10 @@ export class GameStore {
       lastMessage:
         res.error ??
         (res.state.converged
-          ? 'Пиявский сошёлся (R_min ≥ f_best − ε)! Можно переходить к сборке террасы.'
-          : `Скважина пробурена: s=${s.toFixed(1)}, лучший минимум f_best=${res.state.f_best.toFixed(1)}.`),
-    };
-    this.emit();
-  }
-
-  drillSolverHint(): void {
-    const order = this.state.activeOrder;
-    const truth = this.state.truth;
-    if (!order || !truth) return;
-
-    const evalFn = (x: number) =>
-      evaluateProfileAlongCurve(truth.pathCurve, truth.costField, x, order.W);
-    const res = solverStep(
-      {
-        keptD_j: this.state.keptD_j,
-        intervals: this.state.intervals,
-        known: this.state.known,
-        f_best: this.state.f_best,
-        s_best: this.state.s_best,
-        boreholes: this.state.boreholes,
-        converged: this.state.converged,
-        B_rem: this.state.B_rem,
-      },
-      order.W,
-      order.L,
-      this.state.upgrades,
-      this.state.level,
-      evalFn,
-    );
-
-    this.state = {
-      ...this.state,
-      ...res.state,
-      lastMessage: res.error
-        ? res.error
-        : res.stopped
-          ? 'Алгоритм Пиявского достиг сходимости.'
-          : `Рекомендация ОПТИМЫ выполнена: f_best=${res.state.f_best.toFixed(1)}.`,
+          ? `Минимум найден уверенно!${res.precisionHit ? ' Точный выбор (−20% скидка)!' : ''} Можно переходить к террасе.`
+          : res.precisionHit
+            ? `Точное попадание в самую низкую точку прогноза (−20% к цене)! Лучшая глубина: ${res.state.f_best.toFixed(1)}.`
+            : `Скважина пробурена (без скидки): отметка ${s.toFixed(1)} м, лучшая стоимость ${res.state.f_best.toFixed(1)}.`),
     };
     this.emit();
   }
@@ -682,13 +674,16 @@ export class GameStore {
     const order = this.state.activeOrder!;
     const truth = this.state.truth!;
     const padCell = this.state.cells.find((c) => c.id === this.state.padCellId);
-    const center = padCell ? cellCenter(padCell) : { x: 50, y: 50 };
-    const padSuitability = sampleSuitability(truth.suitabilityGrid, center.x, center.y);
+    const sum = padCell
+      ? summarizeRegion(truth, padCell.x0, padCell.x1, padCell.y0, padCell.y1)
+      : null;
+    const padSuitability = sum ? sum.minG : 40;
+    const surcharge = this.state.aco?.pipeSurcharge ?? 0;
     return {
       padSuitability,
       g0: order.g0,
       acoPathCost: this.state.aco?.bestCost ?? 100,
-      budgetSavings: Math.max(0, this.state.B_rem - order.F),
+      budgetSavings: Math.max(0, this.state.B_rem - surcharge - order.F),
       bestSoilCost: this.state.f_best,
       preheatBonus: this.state.upgrades.thermal_preheat,
     };
@@ -715,7 +710,7 @@ export class GameStore {
       screen: 'ANNEALING',
       annealing,
       lastMessage:
-        'Этап 3: Управляйте температурой отжига и заморозкой модулей, чтобы снизить энергию ниже цели.',
+        'Этап 3: Пока печь горячая, перестановки легко ломают слабую сборку. Закрепите удачный блок (клик) и плавно остудите схему до ≤ 8°.',
     };
     this.emit();
   }
@@ -727,18 +722,26 @@ export class GameStore {
     this.state = {
       ...this.state,
       annealing: next,
-      lastMessage: `Зафиксировано модулей: ${next.modules.filter((m) => m.locked).length}/${maxLocks}.`,
+      lastMessage: `Закреплено блоков: ${next.modules.filter((m) => m.locked).length}/${maxLocks}.`,
     };
     this.emit();
   }
 
   heatOrCool(multiplier: number): void {
     if (!this.state.annealing) return;
+    if (multiplier > 1 && this.state.annealing.reheatsLeft <= 0) {
+      this.state = { ...this.state, lastMessage: 'Лимит подогрева печи исчерпан!' };
+      this.emit();
+      return;
+    }
     const next = adjustTemperature(this.state.annealing, multiplier);
     this.state = {
       ...this.state,
       annealing: next,
-      lastMessage: `Температура отжига изменена до T=${next.temperature}.`,
+      lastMessage:
+        multiplier > 1
+          ? `Подогрев до ${next.temperature}°: схема снова готова делать рискованные шаги ради новой связки.`
+          : `Охлаждение до ${next.temperature}°: алгоритм стал осторожнее и закрепляет результат.`,
     };
     this.emit();
   }
@@ -746,27 +749,21 @@ export class GameStore {
   runAnnealStep(): void {
     const order = this.state.activeOrder;
     if (!order || !this.state.annealing) return;
+    if (this.state.annealing.stepCount >= this.state.annealing.maxSteps) {
+      this.state = {
+        ...this.state,
+        lastMessage: `Лимит циклов (${this.state.annealing.maxSteps}/${this.state.annealing.maxSteps}) исчерпан. Отправьте схему на проверку.`,
+      };
+      this.emit();
+      return;
+    }
     const context = this.buildAnnealContext();
     const rng = createRng(order.seed + this.state.annealing.stepCount * 53 + 9);
-    const next = annealStep(this.state.annealing, context, rng, 18);
+    const next = annealStep(this.state.annealing, context, rng, 5);
     this.state = {
       ...this.state,
       annealing: next,
-      lastMessage: `Шаг отжига #${next.stepCount}: лучшая энергия E=${next.bestEnergy} (цель ≤ ${next.targetEnergy}).`,
-    };
-    this.emit();
-  }
-
-  runSolverAnneal(): void {
-    const order = this.state.activeOrder;
-    if (!order || !this.state.annealing) return;
-    const context = this.buildAnnealContext();
-    const rng = createRng(order.seed + this.state.annealing.stepCount * 53 + 17);
-    const next = solverAnneal(this.state.annealing, context, rng);
-    this.state = {
-      ...this.state,
-      annealing: next,
-      lastMessage: `Охлаждение завершено: лучшая энергия E=${next.bestEnergy} (цель ≤ ${next.targetEnergy}).`,
+      lastMessage: `Цикл ${next.stepCount}/${next.maxSteps} (5 попыток): нагрузка ${next.currentEnergy} (цель ≤ ${next.targetEnergy}), температура ${next.temperature}°.`,
     };
     this.emit();
   }
@@ -795,7 +792,7 @@ export class GameStore {
       validation,
       lastMessage: validation.allPass
         ? 'Все 4 проверки пройдены! ОПТИМА готова зафиксировать результат.'
-        : 'Обнаружены отклонения от требований заказа. Проверьте отчёт валидации.',
+        : 'Обнаружены замечания по проекту. Изучите отчёт проверки.',
     };
     this.emit();
   }
@@ -803,12 +800,21 @@ export class GameStore {
   retryFromValidation(target: 'GEOLOGIST' | 'ANNEALING'): void {
     if (!this.state.upgrades.validation_retry || this.state.retryUsed) return;
     if (this.state.validation?.allPass) return;
+    const nextAnnealing =
+      target === 'ANNEALING' && this.state.annealing
+        ? {
+            ...this.state.annealing,
+            maxSteps: Math.max(this.state.annealing.maxSteps, this.state.annealing.stepCount + 4),
+            reheatsLeft: Math.max(1, this.state.annealing.reheatsLeft),
+          }
+        : this.state.annealing;
     this.state = {
       ...this.state,
       screen: target,
+      annealing: nextAnnealing,
       retryUsed: true,
       validation: null,
-      lastMessage: 'Аварийная перепроверка активирована: исправьте решение с текущим бюджетом.',
+      lastMessage: 'Повторная попытка активирована: поправьте проект с текущим бюджетом.',
     };
     this.emit();
   }
@@ -818,12 +824,20 @@ export class GameStore {
     const validation = this.state.validation;
     if (!order || !validation) return;
 
-    const deltaCredits = computeReward(order, this.state.B_rem, validation.allPass, this.state.level);
+    const surcharge = this.state.aco?.pipeSurcharge ?? 0;
+    const deltaCredits = computeReward(
+      order,
+      this.state.B_rem,
+      validation.allPass,
+      this.state.level,
+      surcharge,
+    );
     const nextCredits = applyCreditsDelta(this.state.credits, deltaCredits, validation.allPass);
+    const finalEnergy = this.state.annealing?.currentEnergy ?? 0;
     const xpGain = computeXpGain(
       order.tier,
       validation.allPass,
-      this.state.annealing?.bestEnergy ?? 0,
+      finalEnergy,
       order.targetEnergy,
     );
     const nextXp = this.state.xp + xpGain;
@@ -838,7 +852,7 @@ export class GameStore {
             settlement: order.settlement,
             tier: order.tier,
             reward: deltaCredits,
-            energy: this.state.annealing?.bestEnergy ?? 0,
+            energy: finalEnergy,
           },
         ]
       : this.state.completedTerraces;
@@ -855,7 +869,7 @@ export class GameStore {
       lastXpGain: xpGain,
       lastMessage: validation.allPass
         ? `Терраса ожила! Начислено +${deltaCredits} кр. и +${xpGain} XP.`
-        : `Заказ не принят (${deltaCredits} кр., +${xpGain} XP телеметрии).`,
+        : `Заказ не принят (${deltaCredits} кр., +${xpGain} XP опыта).`,
     };
     this.persistMeta();
     this.emit();

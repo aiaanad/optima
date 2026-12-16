@@ -50,3 +50,4 @@ desktop.ini
 .claude/
 .aistudio/
 .cursor/
+*.lock

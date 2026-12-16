@@ -16,15 +16,15 @@ export function renderOrderCard(
   const modNames = order.requiredModules.map((m) => MODULE_CATALOG[m].title).join(', ');
   box.innerHTML = `
     <h2 class="pixel-h2">${order.title}</h2>
-    <p style="font-size:13px;line-height:1.6;margin:0 0 14px;">${order.brief}</p>
-    <div class="stat-row"><span class="stat-label">Операционный бюджет (B)</span><span class="stat-val">${order.B}</span></div>
-    <div class="stat-row"><span class="stat-label">Резерв на монтаж (F)</span><span class="stat-val">${order.F}</span></div>
-    <div class="stat-row"><span class="stat-label">Награда за успех (R)</span><span class="stat-val" style="color:var(--gold);">${order.R_fixed} + 50% экономии</span></div>
-    <div class="stat-row"><span class="stat-label">Зона заказчика по X</span><span class="stat-val">[${order.zone.left}, ${order.zone.right}]</span></div>
-    <div class="stat-row"><span class="stat-label">Мин. пригодность грунта (g0)</span><span class="stat-val">${order.g0}</span></div>
-    <div class="stat-row"><span class="stat-label">Допуск точности (tol)</span><span class="stat-val">${Math.round(order.tol * 100)}%</span></div>
-    <div class="stat-row"><span class="stat-label">Цель энергии террасы</span><span class="stat-val">E ≤ ${order.targetEnergy}</span></div>
-    <div class="stat-row"><span class="stat-label">Модули террасы (${order.requiredModules.length})</span><span class="stat-val">${modNames}</span></div>
+    <p style="font-size:13px;line-height:1.5;margin:0 0 12px;">${order.brief}</p>
+    <div class="stat-row"><span class="stat-label">Бюджет на разведку</span><span class="stat-val">${order.B} кр.</span></div>
+    <div class="stat-row"><span class="stat-label">Резерв на монтаж террасы</span><span class="stat-val">${order.F} кр.</span></div>
+    <div class="stat-row"><span class="stat-label">Награда за успех</span><span class="stat-val" style="color:var(--gold);">${order.R_fixed} кр. + 50% экономии</span></div>
+    <div class="stat-row"><span class="stat-label">Разрешённая полоса по X</span><span class="stat-val">[${order.zone.left}, ${order.zone.right}]</span></div>
+    <div class="stat-row"><span class="stat-label">Мин. прочность грунта</span><span class="stat-val">${order.g0}</span></div>
+    <div class="stat-row"><span class="stat-label">Допустимая погрешность опоры</span><span class="stat-val">${Math.round(order.tol * 100)}%</span></div>
+    <div class="stat-row"><span class="stat-label">Целевая нагрузка террасы</span><span class="stat-val">≤ ${order.targetEnergy}</span></div>
+    <div class="stat-row"><span class="stat-label">Блоки террасы (${order.requiredModules.length})</span><span class="stat-val">${modNames}</span></div>
   `;
   viewport.appendChild(box);
 
@@ -32,10 +32,10 @@ export function renderOrderCard(
   note.className = 'panel-box';
   note.innerHTML = `
     <h3 class="pixel-h3">ПЛАН ВЫЛАЗКИ (3 ЭТАПА)</h3>
-    <p style="font-size:12px;color:var(--muted);line-height:1.5;margin:0;">
-      1. Картограф + ACO: изучите карту, сузьте до ${order.keepLimit} зон и проложите трубу.<br/>
-      2. Геолог (Пиявский): найдите минимум стоимости опоры вдоль трубы.<br/>
-      3. Архитектор (Отжиг): соберите эффективную террасу 5×5.
+    <p style="font-size:12px;color:var(--muted);line-height:1.45;margin:0;">
+      1. Карта и водопровод: уточните лучшие клетки 2×2, выберите чистую площадку и проведите воду в обход топи.<br/>
+      2. Поиск опоры: найдите самое дешёвое место под опору трубы.<br/>
+      3. Сборка террасы: закрепите удачные блоки и плавно остудите схему.
     </p>
   `;
   controls.appendChild(note);

@@ -39,6 +39,7 @@ export function createInitialGameState(): GameState {
     nSteps: 0,
     B_rem: 0,
     freeProbesLeft: 0,
+    acoWavesLeft: 0,
     aco: null,
     D_j: [],
 

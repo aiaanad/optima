@@ -16,10 +16,11 @@ import type {
 } from './types';
 
 const EPS = 1e-9;
-const TAU_INIT = 1.0;
+const TAU_INIT = 0.15;
+const TAU_STALE = 8.0;
 const TAU_MIN = 0.15;
 const TAU_MAX = 8.0;
-const BEACON_BOOST = 2.5;
+const BEACON_BOOST = 4.0;
 const ANT_COUNT = 16;
 
 interface BaseNodeInfo {
@@ -29,12 +30,13 @@ interface BaseNodeInfo {
   rock: boolean;
   kept: boolean;
   suitability: number;
+  drag: number;
   center: Point2D;
 }
 
 function buildBaseNodeMap(
   cells: GridCell[],
-  truth: Pick<OrderGroundTruth, 'rockGrid' | 'suitabilityGrid'>,
+  truth: Pick<OrderGroundTruth, 'rockGrid' | 'suitabilityGrid' | 'dragGrid'>,
 ): Map<string, BaseNodeInfo> {
   const keptSuitByRoot = new Map<string, number[]>();
   for (const cell of cells) {
@@ -48,19 +50,30 @@ function buildBaseNodeMap(
   for (let row = 0; row < GRID_DIM; row += 1) {
     for (let col = 0; col < GRID_DIM; col += 1) {
       const id = baseCellId(row, col);
-      const isRock = truth.rockGrid[row]?.[col] ?? false;
+      let allRock = true;
+      for (let lr = 0; lr < 4; lr += 1) {
+        for (let lc = 0; lc < 4; lc += 1) {
+          if (!(truth.rockGrid[row * 4 + lr]?.[col * 4 + lc] ?? false)) {
+            allRock = false;
+            break;
+          }
+        }
+        if (!allRock) break;
+      }
       const probedVals = keptSuitByRoot.get(id);
       const avgProbed =
         probedVals && probedVals.length > 0
           ? probedVals.reduce((a, b) => a + b, 0) / probedVals.length
-          : 50; // Unknown cells use neutral proxy until probed!
+          : 50;
+      const drag = truth.dragGrid[row]?.[col] ?? 1.0;
       map.set(id, {
         id,
         row,
         col,
-        rock: isRock,
+        rock: allRock,
         kept: keptSuitByRoot.has(id),
-        suitability: isRock ? 0 : avgProbed,
+        suitability: allRock ? 0 : avgProbed,
+        drag,
         center: {
           x: (col + 0.5) * BASE_CELL_SIZE,
           y: (row + 0.5) * BASE_CELL_SIZE,
@@ -75,15 +88,30 @@ function edgeKey(a: string, b: string): string {
   return a < b ? `${a}|${b}` : `${b}|${a}`;
 }
 
+export function computePipeSurcharge(
+  pathIds: string[],
+  dragGrid: number[][],
+): number {
+  let bogCells = 0;
+  for (const id of pathIds) {
+    const { row, col } = parseBaseCoords(id);
+    if ((dragGrid[row]?.[col] ?? 1) > 1.5) {
+      bogCells += 1;
+    }
+  }
+  return Math.min(28, bogCells * 4);
+}
+
 export function initAco(
   cells: GridCell[],
-  truth: Pick<OrderGroundTruth, 'rockGrid' | 'suitabilityGrid'>,
+  truth: Pick<OrderGroundTruth, 'rockGrid' | 'suitabilityGrid' | 'dragGrid'>,
   sourceCellId: string,
   padCellId: string,
 ): AcoState {
   const nodes = buildBaseNodeMap(cells, truth);
   const edges: AcoEdge[] = [];
   const seen = new Set<string>();
+  const srcRoot = rootCellId(sourceCellId);
 
   for (const node of nodes.values()) {
     if (node.rock) continue;
@@ -105,26 +133,29 @@ export function initAco(
 
       const dist = BASE_CELL_SIZE;
       const avgG = (node.suitability + neighbor.suitability) / 2;
-      const cost = dist * (1 + 0.6 * ((100 - avgG) / 100));
+      const dragFactor = (node.drag + neighbor.drag) / 2;
+      const cost = dist * dragFactor * (1 + 0.6 * ((100 - avgG) / 100));
+      const onGreedyTrail =
+        (node.drag > 1.5 && neighbor.drag > 1.5) ||
+        ((node.id === srcRoot || neighbor.id === srcRoot) && (node.drag > 1.5 || neighbor.drag > 1.5));
+      const pheromone = onGreedyTrail ? TAU_STALE : TAU_INIT;
       edges.push({
         from: node.id < nId ? node.id : nId,
         to: node.id < nId ? nId : node.id,
-        pheromone: TAU_INIT,
+        pheromone,
         cost,
       });
     }
   }
 
-  void sourceCellId;
-  void padCellId;
-
   return {
-    mode: 'explore',
+    mode: 'exploit',
     beacons: [],
     edges,
     bestPathIds: [],
     bestPathPoints: [],
     bestCost: Infinity,
+    pipeSurcharge: 0,
     iterations: 0,
   };
 }
@@ -201,7 +232,7 @@ function bfsFallbackPath(
 export function stepAco(
   aco: AcoState,
   cells: GridCell[],
-  truth: Pick<OrderGroundTruth, 'rockGrid' | 'suitabilityGrid'>,
+  truth: Pick<OrderGroundTruth, 'rockGrid' | 'suitabilityGrid' | 'dragGrid'>,
   sourceCellId: string,
   padCellId: string,
   rng: () => number,
@@ -213,40 +244,56 @@ export function stepAco(
   const goalNode = nodes.get(goal);
   if (!goalNode || goalNode.rock) return aco;
 
-  const alpha = aco.mode === 'explore' ? 0.8 : 1.8;
-  const beta = aco.mode === 'explore' ? 1.6 : 1.2;
-  const rho = aco.mode === 'explore' ? 0.25 : 0.15;
+  const alpha = aco.mode === 'explore' ? 0.65 : 2.25;
+  const beta = aco.mode === 'explore' ? 1.75 : 1.05;
+  const rho = aco.mode === 'explore' ? 0.34 : 0.14;
   const Q = 120;
 
-  // Refresh edge costs using latest probed suitability and kept status
   const edges = aco.edges.map((e) => {
     const nA = nodes.get(e.from);
     const nB = nodes.get(e.to);
     const avgG = ((nA?.suitability ?? 50) + (nB?.suitability ?? 50)) / 2;
-    const keptFactor = nA?.kept && nB?.kept ? 0.65 : nA?.kept || nB?.kept ? 0.9 : 1.45;
+    const keptFactor = nA?.kept && nB?.kept ? 0.88 : nA?.kept || nB?.kept ? 0.96 : 1.12;
+    const dragFactor = ((nA?.drag ?? 1) + (nB?.drag ?? 1)) / 2;
     return {
       ...e,
-      cost: BASE_CELL_SIZE * keptFactor * (1 + 0.6 * ((100 - avgG) / 100)),
+      cost: BASE_CELL_SIZE * keptFactor * dragFactor * (1 + 0.6 * ((100 - avgG) / 100)),
     };
   });
 
   const edgeByKey = new Map<string, AcoEdge>();
-  const adj = new Map<string, Array<{ to: string; cost: number; key: string }>>();
+  const adj = new Map<string, Array<{ to: string; cost: number; localEtaCost: number; key: string }>>();
   for (const e of edges) {
     const k = edgeKey(e.from, e.to);
     edgeByKey.set(k, { ...e });
+    const nA = nodes.get(e.from);
+    const nB = nodes.get(e.to);
+    const dragFactor = ((nA?.drag ?? 1) + (nB?.drag ?? 1)) / 2;
+    // In exploit mode ants blindly follow old trails; in explore mode scouts actually feel viscous silt resistance
+    const localEtaCost =
+      aco.mode === 'exploit'
+        ? e.cost / (1 + 0.65 * Math.max(0, dragFactor - 1))
+        : e.cost;
+
     const listA = adj.get(e.from) ?? [];
-    listA.push({ to: e.to, cost: e.cost, key: k });
+    listA.push({ to: e.to, cost: e.cost, localEtaCost, key: k });
     adj.set(e.from, listA);
 
     const listB = adj.get(e.to) ?? [];
-    listB.push({ to: e.from, cost: e.cost, key: k });
+    listB.push({ to: e.from, cost: e.cost, localEtaCost, key: k });
     adj.set(e.to, listB);
   }
 
-  let bestPathIds = aco.bestPathIds;
-  let bestCost = aco.bestCost;
+  let bestPathIds: string[] = [];
+  let bestCost = Infinity;
+  let lastWavePathIds: string[] = [];
+  let lastWaveCost = Infinity;
   const beaconSet = new Set(aco.beacons);
+  const beaconNodes: BaseNodeInfo[] = [];
+  for (const b of aco.beacons) {
+    const bn = nodes.get(b);
+    if (bn) beaconNodes.push(bn);
+  }
 
   for (let w = 0; w < waves; w += 1) {
     const deposits = new Map<string, number>();
@@ -259,37 +306,75 @@ export function stepAco(
 
       for (let hop = 0; hop < 36; hop += 1) {
         if (cur === goal) break;
-        const candidates = (adj.get(cur) ?? []).filter((n) => !visited.has(n.to));
+        const candidates = adj.get(cur) ?? [];
         if (candidates.length === 0) break;
 
         const curNode = nodes.get(cur);
-        const curDist = curNode
-          ? Math.hypot(goalNode.center.x - curNode.center.x, goalNode.center.y - curNode.center.y)
-          : 100;
+        const curDist2 = curNode
+          ? (goalNode.center.x - curNode.center.x) ** 2 +
+            (goalNode.center.y - curNode.center.y) ** 2
+          : 10000;
 
-        const weights = candidates.map((cand) => {
+        let activeCands = 0;
+        let totalWeight = 0;
+        const candList: typeof candidates = [];
+        const candWeights: number[] = [];
+
+        for (let ci = 0; ci < candidates.length; ci += 1) {
+          const cand = candidates[ci]!;
+          if (visited.has(cand.to)) continue;
           const edge = edgeByKey.get(cand.key);
           const tau = edge ? edge.pheromone : TAU_INIT;
           const nextNode = nodes.get(cand.to);
-          const nextDist = nextNode
-            ? Math.hypot(
-                goalNode.center.x - nextNode.center.x,
-                goalNode.center.y - nextNode.center.y,
-              )
-            : 100;
-          const progress = nextDist < curDist ? 2.4 : 0.45;
-          const beaconBonus = beaconSet.has(cand.to) ? 1.5 : 1.0;
-          const eta = (1 / cand.cost) * progress * beaconBonus;
-          return Math.pow(tau, alpha) * Math.pow(eta, beta);
-        });
+          const nextDist2 = nextNode
+            ? (goalNode.center.x - nextNode.center.x) ** 2 +
+              (goalNode.center.y - nextNode.center.y) ** 2
+            : 10000;
+          const progress = nextDist2 < curDist2 ? 2.4 : 0.55;
 
-        const total = weights.reduce((a, b) => a + b, 0);
-        let r = rng() * (total > EPS ? total : 1);
-        let chosen = candidates[0]!;
-        for (let i = 0; i < candidates.length; i += 1) {
-          r -= weights[i] ?? 0;
+          let beaconGuide = 1.0;
+          if (beaconSet.has(cand.to)) {
+            beaconGuide = aco.mode === 'explore' ? 4.8 : 2.1;
+          } else if (
+            aco.mode === 'explore' &&
+            beaconNodes.length > 0 &&
+            curNode &&
+            nextNode &&
+            nextNode.drag <= 1.5
+          ) {
+            let bestCur2 = Infinity;
+            let bestNext2 = Infinity;
+            for (let bi = 0; bi < beaconNodes.length; bi += 1) {
+              const bn = beaconNodes[bi]!;
+              if (visited.has(bn.id)) continue;
+              const dc2 =
+                (bn.center.x - curNode.center.x) ** 2 + (bn.center.y - curNode.center.y) ** 2;
+              const dn2 =
+                (bn.center.x - nextNode.center.x) ** 2 + (bn.center.y - nextNode.center.y) ** 2;
+              if (dc2 < bestCur2) bestCur2 = dc2;
+              if (dn2 < bestNext2) bestNext2 = dn2;
+            }
+            if (bestCur2 < Infinity) {
+              beaconGuide = bestNext2 < bestCur2 ? 2.1 : 0.7;
+            }
+          }
+
+          const eta = (1 / cand.localEtaCost) * progress * beaconGuide;
+          const wVal = Math.pow(tau, alpha) * Math.pow(eta, beta);
+          candList.push(cand);
+          candWeights.push(wVal);
+          totalWeight += wVal;
+          activeCands += 1;
+        }
+
+        if (activeCands === 0) break;
+
+        let r = rng() * (totalWeight > EPS ? totalWeight : 1);
+        let chosen = candList[0]!;
+        for (let i = 0; i < activeCands; i += 1) {
+          r -= candWeights[i] ?? 0;
           if (r <= 0) {
-            chosen = candidates[i]!;
+            chosen = candList[i]!;
             break;
           }
         }
@@ -305,6 +390,10 @@ export function stepAco(
           bestCost = pathCost;
           bestPathIds = path;
         }
+        if (w === waves - 1 && pathCost < lastWaveCost) {
+          lastWaveCost = pathCost;
+          lastWavePathIds = path;
+        }
         const delta = Q / Math.max(1, pathCost);
         for (let i = 0; i < path.length - 1; i += 1) {
           const k = edgeKey(path[i]!, path[i + 1]!);
@@ -313,19 +402,25 @@ export function stepAco(
       }
     }
 
-    // Evaporate and deposit
     for (const [k, edge] of edgeByKey.entries()) {
       const nextTau = (1 - rho) * edge.pheromone + (deposits.get(k) ?? 0);
       edge.pheromone = Math.max(TAU_MIN, Math.min(TAU_MAX, nextTau));
     }
   }
 
-  // Fallback BFS if stochastic ants did not connect on sparse attempt
-  if (bestPathIds.length === 0) {
-    const fb = bfsFallbackPath(adj, start, goal);
-    if (fb) {
-      bestPathIds = fb.ids;
-      bestCost = fb.cost;
+  if (lastWavePathIds.length >= 2) {
+    bestPathIds = lastWavePathIds;
+    bestCost = lastWaveCost;
+  } else if (bestPathIds.length === 0) {
+    if (aco.bestPathIds.length >= 2) {
+      bestPathIds = aco.bestPathIds;
+      bestCost = aco.bestCost;
+    } else {
+      const fb = bfsFallbackPath(adj, start, goal);
+      if (fb) {
+        bestPathIds = fb.ids;
+        bestCost = fb.cost;
+      }
     }
   }
 
@@ -339,12 +434,15 @@ export function stepAco(
     };
   });
 
+  const pipeSurcharge = computePipeSurcharge(bestPathIds, truth.dragGrid);
+
   return {
     ...aco,
     edges: Array.from(edgeByKey.values()),
     bestPathIds,
     bestPathPoints,
     bestCost,
+    pipeSurcharge,
     iterations: aco.iterations + waves,
   };
 }
@@ -424,7 +522,6 @@ export function unrollPathTo1D(
     }
   }
 
-  // Extract disconnected 1D intervals where curve passes through kept activeCells AND zone
   const intervalSamples = 400;
   const ds = W / intervalSamples;
   const rawIntervals: Interval[] = [];
@@ -462,7 +559,6 @@ export function unrollPathTo1D(
     });
   }
 
-  // Filter ultra-tiny sliver intervals (< 1.0 unit) if larger intervals exist
   const cleanIntervals = rawIntervals.filter((iv) => iv.x1 - iv.x0 >= 1.0);
   const D_j = cleanIntervals.length > 0 ? cleanIntervals : rawIntervals;
 

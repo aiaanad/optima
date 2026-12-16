@@ -1,6 +1,6 @@
 import { evaluateProfileAlongCurve } from './aco';
 import { isInsideIntervals } from './geologist';
-import { cellCenter, sampleSuitability } from './terrain';
+import { cellCenter, summarizeRegion } from './terrain';
 import type {
   AcoState,
   AnnealingState,
@@ -28,11 +28,19 @@ export function validateOrder(input: ValidateOrderInput): ValidationResult {
   const { order, truth, B_rem, padCell, aco, keptD_j, s_best, f_best, boreholes, annealing } =
     input;
 
-  // 1. Budget
-  const budgetPass = B_rem + 1e-9 >= order.F;
+  // 1. Budget (accounting for viscous pipe surcharge)
+  const surcharge = aco?.pipeSurcharge ?? 0;
+  const effectiveRem = Number((B_rem - surcharge).toFixed(2));
+  const budgetPass = effectiveRem + 1e-9 >= order.F;
   const budget = budgetPass
     ? { pass: true }
-    : { pass: false, reason: `Не хватило на монтаж (${B_rem.toFixed(1)} < ${order.F})` };
+    : {
+        pass: false,
+        reason:
+          surcharge > 0
+            ? `Не хватило на монтаж (${B_rem.toFixed(1)} − ${surcharge} переплата за грунт < ${order.F})`
+            : `Не хватило на монтаж (${B_rem.toFixed(1)} < ${order.F})`,
+      };
 
   // 2. Accuracy (Piyavskii)
   let accuracy: { pass: boolean; reason?: string };
@@ -67,7 +75,7 @@ export function validateOrder(input: ValidateOrderInput): ValidationResult {
     }
   }
 
-  // 3. Environment (Cartographer + ACO)
+  // 3. Environment (Cartographer 32x32 + ACO)
   let environment: { pass: boolean; reason?: string };
   if (!padCell) {
     environment = { pass: false, reason: 'Не выбрана площадка террасы' };
@@ -76,16 +84,23 @@ export function validateOrder(input: ValidateOrderInput): ValidationResult {
   } else {
     const pCenter = cellCenter(padCell);
     const inZone = pCenter.x >= order.zone.left && pCenter.x <= order.zone.right;
-    const realG = sampleSuitability(truth.suitabilityGrid, pCenter.x, pCenter.y);
-    const gOk = !padCell.rock && realG >= order.g0;
+    const sum = summarizeRegion(truth, padCell.x0, padCell.x1, padCell.y0, padCell.y1);
+    const isCleanPad = !sum.allRock && !sum.anyRock && sum.minG >= order.g0;
     const inKept = isInsideIntervals(s_best, keptD_j);
 
     if (!inZone) {
       environment = { pass: false, reason: 'Площадка вне зоны заказчика' };
-    } else if (!gOk) {
+    } else if (sum.allRock) {
+      environment = { pass: false, reason: 'Площадка на сплошной скале' };
+    } else if (sum.anyRock) {
       environment = {
         pass: false,
-        reason: `Непригодный фундамент (G=${realG.toFixed(0)} < ${order.g0})`,
+        reason: `Внутри клетки скрытая скала (мин. G=${sum.minG}) — нужно сужение 2×2`,
+      };
+    } else if (!isCleanPad) {
+      environment = {
+        pass: false,
+        reason: `Непригодный грунт (мин. G=${sum.minG} < ${order.g0})`,
       };
     } else if (!inKept) {
       environment = { pass: false, reason: 'Опора вне допущенных интервалов трассы' };
@@ -94,14 +109,19 @@ export function validateOrder(input: ValidateOrderInput): ValidationResult {
     }
   }
 
-  // 4. Layout (Simulated Annealing)
+  // 4. Layout (Simulated Annealing settled & cooled)
   let layout: { pass: boolean; reason?: string };
   if (!annealing) {
     layout = { pass: false, reason: 'Раскладка террасы не выполнена' };
-  } else if (annealing.bestEnergy > order.targetEnergy + 1e-9) {
+  } else if (annealing.temperature > 8 + 1e-9) {
     layout = {
       pass: false,
-      reason: `Низкая эффективность террасы (E=${annealing.bestEnergy} > ${order.targetEnergy})`,
+      reason: `Схема не остужена (T=${annealing.temperature} > 8) — остудите до сдачи`,
+    };
+  } else if (annealing.currentEnergy > order.targetEnergy + 1e-9) {
+    layout = {
+      pass: false,
+      reason: `Слабая сборка террасы (нагрузка ${annealing.currentEnergy} > цели ${order.targetEnergy})`,
     };
   } else {
     layout = { pass: true };

@@ -7,6 +7,8 @@ import {
 import type { UiSnapshot } from '../../core';
 import type { GameStore } from '../../state/store';
 
+let workshopTab: 'orders' | 'terraces' = 'orders';
+
 export function renderWorkshop(
   snap: UiSnapshot,
   store: GameStore,
@@ -21,58 +23,70 @@ export function renderWorkshop(
 
   const profileBox = document.createElement('section');
   profileBox.className = 'panel-box';
-  profileBox.style.marginBottom = '16px';
+  profileBox.style.flexShrink = '0';
   profileBox.innerHTML = `
-    <h2 class="pixel-h2">ЯДРО ОПТИМЫ // ${versionLabel(snap.optimaVersion)}</h2>
-    <div class="stat-row"><span class="stat-label">Уровень калибровки</span><span class="stat-val">${snap.level} / 4</span></div>
-    <div class="stat-row"><span class="stat-label">Данные обучения (XP)</span><span class="stat-val">${snap.xp}${nextThreshold ? ` / ${nextThreshold}` : ' (МАКС)'}</span></div>
-    <div style="margin-top:8px;height:10px;background:#120f0e;border:1px solid var(--border);">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <h2 class="pixel-h2" style="margin:0;">ЯДРО ОПТИМЫ // ${versionLabel(snap.optimaVersion)}</h2>
+      <span style="font-size:11px;color:var(--cream);">Ур. <strong>${snap.level}/4</strong> · XP: <strong>${snap.xp}${nextThreshold ? `/${nextThreshold}` : ' (МАКС)'}</strong></span>
+    </div>
+    <div style="margin-top:6px;height:8px;background:#120f0e;border:1px solid var(--border);">
       <div style="height:100%;width:${pct}%;background:var(--teal);"></div>
     </div>
-    <p style="font-size:12px;color:var(--muted);margin:10px 0 0;">
-      Успешные террасы переобучают ОПТИМУ, открывая 2–3 слота заказов, сложные поселения и точные подсказки.
-    </p>
   `;
   viewport.appendChild(profileBox);
 
-  const ordersHeader = document.createElement('h3');
-  ordersHeader.className = 'pixel-h3';
-  ordersHeader.textContent = `СТОЙКА ЗАКАЗОВ ПРЕДТЕЧ (СЛОТОВ: ${snap.availableOrders.length})`;
-  viewport.appendChild(ordersHeader);
+  const tabRow = document.createElement('div');
+  tabRow.className = 'tab-row';
+  const ordTabBtn = document.createElement('button');
+  ordTabBtn.className = workshopTab === 'orders' ? 'btn btn-primary' : 'btn';
+  ordTabBtn.textContent = `КОНТРАКТЫ (${snap.availableOrders.length})`;
+  ordTabBtn.addEventListener('click', () => {
+    workshopTab = 'orders';
+    viewport.innerHTML = '';
+    controls.innerHTML = '';
+    renderWorkshop(snap, store, viewport, controls);
+  });
 
-  const orderGrid = document.createElement('div');
-  orderGrid.className = 'grid-cards';
-  orderGrid.style.marginBottom = '18px';
+  const terTabBtn = document.createElement('button');
+  terTabBtn.className = workshopTab === 'terraces' ? 'btn btn-teal' : 'btn';
+  terTabBtn.textContent = `ОЖИВШИЕ ТЕРРАСЫ (${snap.completedTerraces.length})`;
+  terTabBtn.addEventListener('click', () => {
+    workshopTab = 'terraces';
+    viewport.innerHTML = '';
+    controls.innerHTML = '';
+    renderWorkshop(snap, store, viewport, controls);
+  });
+  tabRow.append(ordTabBtn, terTabBtn);
+  viewport.appendChild(tabRow);
 
-  for (const order of snap.availableOrders) {
-    const card = document.createElement('div');
-    card.className = 'panel-box';
-    card.innerHTML = `
-      <div class="pixel-h3" style="color:var(--amber);">${order.title}</div>
-      <p style="font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.4;">${order.brief}</p>
-      <div class="stat-row"><span class="stat-label">Тир</span><span class="stat-val">${order.tier}</span></div>
-      <div class="stat-row"><span class="stat-label">Бюджет / Монтаж</span><span class="stat-val">${order.B} / ${order.F}</span></div>
-      <div class="stat-row"><span class="stat-label">Награда</span><span class="stat-val" style="color:var(--gold);">${order.R_fixed} кр.</span></div>
-      <div class="stat-row"><span class="stat-label">Допуск / Почва g0</span><span class="stat-val">${Math.round(order.tol * 100)}% / ${order.g0}</span></div>
-    `;
-    const btn = document.createElement('button');
-    btn.className = 'btn btn-primary';
-    btn.style.width = '100%';
-    btn.style.marginTop = '10px';
-    btn.textContent = 'ОТКРЫТЬ КОНТРАКТ';
-    btn.addEventListener('click', () => store.selectOrder(order.id));
-    card.appendChild(btn);
-    orderGrid.appendChild(card);
-  }
-  viewport.appendChild(orderGrid);
+  if (workshopTab === 'orders') {
+    const orderGrid = document.createElement('div');
+    orderGrid.className = 'grid-cards';
 
-  // Built terraces log
-  const builtHeader = document.createElement('h3');
-  builtHeader.className = 'pixel-h3';
-  builtHeader.textContent = `ОЖИВШИЕ ТЕРРАСЫ (${snap.completedTerraces.length})`;
-  viewport.appendChild(builtHeader);
-
-  if (snap.completedTerraces.length === 0) {
+    for (const order of snap.availableOrders) {
+      const card = document.createElement('div');
+      card.className = 'panel-box';
+      card.style.cssText = 'display:flex;flex-direction:column;justify-content:space-between;';
+      card.innerHTML = `
+        <div>
+          <div class="pixel-h3" style="color:var(--amber);">${order.title}</div>
+          <p style="font-size:11px;color:var(--muted);margin:0 0 8px;line-height:1.35;">${order.brief}</p>
+          <div class="stat-row"><span class="stat-label">Тир / Прочность</span><span class="stat-val">${order.tier} / ≥${order.g0}</span></div>
+          <div class="stat-row"><span class="stat-label">Бюджет / Монтаж</span><span class="stat-val">${order.B} / ${order.F}</span></div>
+          <div class="stat-row"><span class="stat-label">Награда / Точность</span><span class="stat-val" style="color:var(--gold);">${order.R_fixed} кр. (${Math.round(order.tol * 100)}%)</span></div>
+        </div>
+      `;
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.style.width = '100%';
+      btn.style.marginTop = '8px';
+      btn.textContent = 'ОТКРЫТЬ КОНТРАКТ';
+      btn.addEventListener('click', () => store.selectOrder(order.id));
+      card.appendChild(btn);
+      orderGrid.appendChild(card);
+    }
+    viewport.appendChild(orderGrid);
+  } else if (snap.completedTerraces.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'panel-box';
     empty.style.fontSize = '12px';
@@ -82,7 +96,7 @@ export function renderWorkshop(
   } else {
     const builtGrid = document.createElement('div');
     builtGrid.className = 'grid-cards';
-    for (const item of snap.completedTerraces.slice(-6).reverse()) {
+    for (const item of [...snap.completedTerraces].reverse()) {
       const box = document.createElement('div');
       box.className = 'panel-box';
       box.innerHTML = `
@@ -97,6 +111,7 @@ export function renderWorkshop(
   // Right controls: Upgrades + Reset
   const upgTitle = document.createElement('h2');
   upgTitle.className = 'pixel-h2';
+  upgTitle.style.margin = '0';
   upgTitle.textContent = 'АПГРЕЙДЫ ЛАВКИ';
   controls.appendChild(upgTitle);
 
@@ -107,10 +122,10 @@ export function renderWorkshop(
     box.className = 'panel-box';
     box.innerHTML = `
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
-        <span style="font-size:12px;font-weight:700;color:${installed ? 'var(--ok)' : 'var(--cream)'};">${def.title}</span>
+        <span style="font-size:11px;font-weight:700;color:${installed ? 'var(--ok)' : 'var(--cream)'};">${def.title}</span>
         <span style="font-size:11px;color:var(--gold);">${installed ? 'УСТ.' : `${def.price} кр.`}</span>
       </div>
-      <div style="font-size:11px;color:var(--muted);margin:6px 0;line-height:1.4;">${def.description}</div>
+      <div style="font-size:10px;color:var(--muted);margin:4px 0;line-height:1.35;">${def.description}</div>
     `;
     if (!installed) {
       const btn = document.createElement('button');

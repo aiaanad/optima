@@ -13,11 +13,11 @@ export function renderPrune(
 
   const info = document.createElement('div');
   info.className = 'panel-box';
-  info.style.marginBottom = '14px';
+  info.style.flexShrink = '0';
   info.innerHTML = `
-    <h2 class="pixel-h2">ПРОРЕЖИВАНИЕ ИНТЕРВАЛОВ {D_j}</h2>
-    <p style="font-size:12px;color:var(--muted);margin:0;">
-      Трасса муравьёв развёрнута в профиль [0, ${order.W}]. Отключите лишние участки, чтобы снизить цену каждой скважины.
+    <h2 class="pixel-h2">ОТБОР УЧАСТКОВ ТРУБЫ</h2>
+    <p style="font-size:11px;color:var(--muted);margin:0;">
+      Маршрут воды выпрямлен в линию [0..${order.W} м]. Отключите лишние края — чем короче зона поиска, тем дешевле бурение.
     </p>
   `;
   viewport.appendChild(info);
@@ -25,15 +25,15 @@ export function renderPrune(
   // SVG 1D strip showing D_j vs keptD_j
   const svgNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(svgNS, 'svg');
-  svg.setAttribute('viewBox', '0 0 680 120');
+  svg.setAttribute('viewBox', '0 0 680 110');
   svg.setAttribute('class', 'svg-stage');
-  svg.style.marginBottom = '14px';
+  svg.style.cssText = 'flex:0 0 auto;height:110px;max-height:110px;';
 
   const baseLine = document.createElementNS(svgNS, 'rect');
   baseLine.setAttribute('x', '20');
-  baseLine.setAttribute('y', '48');
+  baseLine.setAttribute('y', '44');
   baseLine.setAttribute('width', '640');
-  baseLine.setAttribute('height', '24');
+  baseLine.setAttribute('height', '22');
   baseLine.setAttribute('fill', '#201c1a');
   baseLine.setAttribute('stroke', '#4a3f38');
   svg.appendChild(baseLine);
@@ -46,9 +46,9 @@ export function renderPrune(
     const w = Math.max(4, ((iv.x1 - iv.x0) / order.W) * 640);
     const rect = document.createElementNS(svgNS, 'rect');
     rect.setAttribute('x', String(x));
-    rect.setAttribute('y', '44');
+    rect.setAttribute('y', '40');
     rect.setAttribute('width', String(w));
-    rect.setAttribute('height', '32');
+    rect.setAttribute('height', '30');
     rect.setAttribute('fill', kept ? '#1f4f48' : '#2c2421');
     rect.setAttribute('stroke', kept ? '#4fd8c8' : '#6e5d52');
     rect.setAttribute('stroke-width', '2');
@@ -58,11 +58,11 @@ export function renderPrune(
 
     const lbl = document.createElementNS(svgNS, 'text');
     lbl.setAttribute('x', String(x + w / 2));
-    lbl.setAttribute('y', '36');
+    lbl.setAttribute('y', '32');
     lbl.setAttribute('text-anchor', 'middle');
     lbl.setAttribute('fill', kept ? '#4fd8c8' : '#9c8f80');
     lbl.setAttribute('font-size', '11');
-    lbl.textContent = `D${idx + 1}`;
+    lbl.textContent = `Уч.${idx + 1}`;
     svg.appendChild(lbl);
   });
 
@@ -79,7 +79,7 @@ export function renderPrune(
     card.className = 'panel-box';
     card.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span class="pixel-h3" style="margin:0;color:${kept ? 'var(--teal)' : 'var(--muted)'};">Участок D${idx + 1}</span>
+        <span class="pixel-h3" style="margin:0;color:${kept ? 'var(--teal)' : 'var(--muted)'};">Участок ${idx + 1}</span>
         <span style="font-size:11px;">[${iv.x0.toFixed(1)} .. ${iv.x1.toFixed(1)}]</span>
       </div>
       <div style="font-size:12px;color:var(--muted);margin:6px 0;">Длина: ${(iv.x1 - iv.x0).toFixed(1)} м</div>
@@ -100,18 +100,18 @@ export function renderPrune(
   const stats = document.createElement('div');
   stats.className = 'panel-box';
   stats.innerHTML = `
-    <h3 class="pixel-h3">ПРОГНОЗ БУРЕНИЯ</h3>
-    <div class="stat-row"><span class="stat-label">Остаток бюджета</span><span class="stat-val">${snap.B_rem.toFixed(1)} (F=${order.F})</span></div>
-    <div class="stat-row"><span class="stat-label">Оставлено интервалов</span><span class="stat-val">${snap.keptD_j.length} / ${snap.D_j.length}</span></div>
-    <div class="stat-row"><span class="stat-label">Суммарная длина Σ|D_j|</span><span class="stat-val">${widthSum.toFixed(1)} / ${order.W}</span></div>
+    <h3 class="pixel-h3">РАСЧЁТ БУРЕНИЯ</h3>
+    <div class="stat-row"><span class="stat-label">Остаток бюджета</span><span class="stat-val">${snap.B_rem.toFixed(1)} (резерв ${order.F})</span></div>
+    <div class="stat-row"><span class="stat-label">Оставлено участков</span><span class="stat-val">${snap.keptD_j.length} / ${snap.D_j.length}</span></div>
+    <div class="stat-row"><span class="stat-label">Длина зоны поиска</span><span class="stat-val">${widthSum.toFixed(1)} / ${order.W} м</span></div>
     <div class="stat-row"><span class="stat-label">Цена 1-й скважины</span><span class="stat-val">${p1.toFixed(1)} кр.</span></div>
-    <div class="stat-row"><span class="stat-label">Засев концов (2m)</span><span class="stat-val">${snap.keptD_j.length * 2} скв.</span></div>
+    <div class="stat-row"><span class="stat-label">Проб по краям</span><span class="stat-val">${snap.keptD_j.length * 2} скв.</span></div>
   `;
   controls.appendChild(stats);
 
   const nextBtn = document.createElement('button');
   nextBtn.className = 'btn btn-primary';
-  nextBtn.textContent = 'ЗАСЕЯТЬ КРАЯ И К ГЕОЛОГУ →';
+  nextBtn.textContent = 'ЗАМЕРИТЬ КРАЯ И К ПОИСКУ ОПОРЫ →';
   nextBtn.addEventListener('click', () => store.proceedToGeologist());
   controls.appendChild(nextBtn);
 }

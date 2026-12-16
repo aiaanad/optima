@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#171413" />
     <title>ОПТИМА // ТЕТИС-7 и Моти-Тетрис</title>
-    <meta name="description" content="Статическая витрина: математический тренажёр четырёх методов оптимизации и самостоятельный браузерный тетрис." />
+    <meta name="description" content="Интерактивная игра об умной разведке, прокладке маршрутов и проектировании пустынных террас, плюс браузерный Моти-Тетрис." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -23,54 +23,57 @@
         --muted: #9c8f80;
       }
       * { box-sizing: border-box; }
+      html,
       body {
         margin: 0;
-        min-height: 100vh;
+        height: 100vh;
+        overflow: hidden;
         background: #0d0b0a;
         color: var(--cream);
         font-family: "JetBrains Mono", monospace;
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 24px;
+        padding: 16px;
       }
       main {
         width: 100%;
         max-width: 640px;
+        max-height: calc(100vh - 32px);
         background: var(--bg);
         border: 3px solid var(--border);
-        padding: 28px 28px 24px;
+        padding: 22px 24px 20px;
         box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
       }
       .kicker {
         font-family: "Press Start 2P", monospace;
         font-size: 10px;
         color: var(--teal);
-        margin-bottom: 12px;
+        margin-bottom: 10px;
       }
       h1 {
         font-family: "Press Start 2P", monospace;
-        font-size: 18px;
-        line-height: 1.5;
+        font-size: 17px;
+        line-height: 1.45;
         color: var(--amber);
-        margin: 0 0 12px;
+        margin: 0 0 10px;
       }
       p.lead {
-        margin: 0 0 24px;
+        margin: 0 0 16px;
         color: var(--muted);
-        font-size: 13px;
-        line-height: 1.6;
+        font-size: 12px;
+        line-height: 1.5;
       }
       .links {
         display: grid;
-        gap: 12px;
+        gap: 10px;
       }
       a.card {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 16px;
-        padding: 14px 16px;
+        gap: 14px;
+        padding: 12px 14px;
         background: var(--panel);
         border: 2px solid var(--border);
         color: var(--cream);
@@ -83,18 +86,30 @@
       }
       .title {
         font-family: "Press Start 2P", monospace;
-        font-size: 12px;
+        font-size: 11px;
         color: var(--teal);
-        margin-bottom: 6px;
+        margin-bottom: 4px;
       }
       .desc {
-        font-size: 12px;
+        font-size: 11px;
         color: var(--muted);
+        line-height: 1.35;
       }
       .arrow {
         font-family: "Press Start 2P", monospace;
         font-size: 12px;
         color: var(--amber);
+      }
+      @media (max-width: 680px) {
+        html,
+        body {
+          height: auto;
+          min-height: 100vh;
+          overflow: auto;
+        }
+        main {
+          max-height: none;
+        }
       }
     </style>
   </head>
@@ -103,14 +118,14 @@
       <div class="kicker">OPTIMA // HUB</div>
       <h1>ОПТИМА // ТЕТИС-7</h1>
       <p class="lead">
-        Витрина проекта: переработанный прототип (4 метода оптимизации и мастерская), будущий релиз,
-        самостоятельная игра Моти-Тетрис и геймдизайн-документ.
+        Витрина проекта: прототип с четырьмя инженерными алгоритмами, будущий релиз,
+        браузерный Моти-Тетрис и исходный геймдизайн-документ.
       </p>
       <nav class="links">
         <a class="card" href="./prototype/">
           <div>
             <div class="title">Прототип // Тетис-7</div>
-            <div class="desc">Картограф + ACO, Геолог (Пиявский), Отжиг, мастерская ОПТИМЫ</div>
+            <div class="desc">Карта и муравьиный водопровод, поиск опоры, сборка террасы, мастерская</div>
           </div>
           <span class="arrow">→</span>
         </a>

@@ -55,7 +55,13 @@ export function buildCartographerSvg(
   zLbl.textContent = `ЗОНА ЗАКАЗЧИКА (${order.zone.left}..${order.zone.right})`;
   svg.appendChild(zLbl);
 
-  // Cells
+  const viscousRootSet = new Set<string>();
+  for (const c of snap.cells) {
+    if (c.probed && (c.drag ?? 1) > 1.5) {
+      viscousRootSet.add(rootCellId(c.id));
+    }
+  }
+
   for (const cell of snap.cells) {
     const x = pad + cell.x0 * scale;
     const y = pad + cell.y0 * scale;
@@ -66,11 +72,17 @@ export function buildCartographerSvg(
     const isSelected = snap.selectedCellIds.includes(cell.id);
     const inZone = isCellInZone(cell, order.zone);
     const knownRock = cell.probed && cell.rock;
+    const isViscous = cell.probed && (cell.drag ?? 1) > 1.5;
+    const minG = cell.suitability;
+    const maxG = cell.maxSuitability ?? minG;
 
     let fill = '#24201d';
     if (knownRock) fill = '#3b211f';
-    else if (cell.probed && cell.suitability !== null) {
-      fill = cell.suitability >= order.g0 ? '#1b3a34' : '#33251d';
+    else if (cell.probed && minG !== null) {
+      if (!cell.subRock && minG >= order.g0) fill = '#1b3a34';
+      else if (isViscous) fill = '#352818';
+      else if (maxG !== null && maxG >= order.g0) fill = '#2c2b22';
+      else fill = '#33231d';
     } else if (inZone) {
       fill = '#2a2521';
     }
@@ -92,7 +104,9 @@ export function buildCartographerSvg(
             ? '#4fd8c8'
             : knownRock
               ? '#e26d5c'
-              : '#4a3f38',
+              : cell.subRock
+                ? '#d98a4e'
+                : '#4a3f38',
       'stroke-width': isPad || isSelected || isSource ? 2.5 : 1,
     });
     if (isSelected) rect.setAttribute('stroke-dasharray', '4 2');
@@ -102,22 +116,51 @@ export function buildCartographerSvg(
     const cy = y + h / 2;
     if (knownRock) {
       const rockPoly = el('polygon', {
-        points: `${cx},${cy - 9} ${cx + 9},${cy + 6} ${cx - 9},${cy + 6}`,
+        points: `${cx},${cy - 8} ${cx + 8},${cy + 6} ${cx - 8},${cy + 6}`,
         fill: '#e26d5c',
         opacity: 0.9,
       });
       g.appendChild(rockPoly);
-    } else if (cell.probed && cell.suitability !== null) {
+    } else if (cell.probed && minG !== null) {
+      const hasRange = maxG !== null && Math.round(maxG) !== Math.round(minG);
+      const valText = hasRange
+        ? `${Math.round(minG)}..${Math.round(maxG)}`
+        : String(Math.round(minG));
       const gTxt = el('text', {
         x: cx,
         y: cy + 4,
         'text-anchor': 'middle',
-        fill: cell.suitability >= order.g0 ? '#78e89a' : '#e8ddc4',
-        'font-size': w > 38 ? 12 : 8,
+        fill: !cell.subRock && minG >= order.g0 ? '#78e89a' : maxG !== null && maxG >= order.g0 ? '#ffb347' : '#e8ddc4',
+        'font-size': w > 42 ? (hasRange ? 10 : 12) : w > 24 ? (hasRange ? 8 : 9) : 7,
         'font-weight': 'bold',
       });
-      gTxt.textContent = String(Math.round(cell.suitability));
+      gTxt.textContent = valText;
       g.appendChild(gTxt);
+
+      if (cell.subRock && w > 20) {
+        const warn = el('text', {
+          x: x + 5,
+          y: y + 12,
+          fill: '#e26d5c',
+          'font-size': w > 35 ? 9 : 7,
+          'font-weight': 'bold',
+        });
+        warn.textContent = '▲?';
+        g.appendChild(warn);
+      }
+
+      if (isViscous && w > 22) {
+        const bog = el('text', {
+          x: x + w - 5,
+          y: y + h - 5,
+          'text-anchor': 'end',
+          fill: '#ffb347',
+          'font-size': w > 35 ? 11 : 8,
+          'font-weight': 'bold',
+        });
+        bog.textContent = '~';
+        g.appendChild(bog);
+      }
 
       if (cell.hazardCount !== null && w > 28) {
         const hz = el('text', {
@@ -210,10 +253,11 @@ export function buildCartographerSvg(
       casing.style.pointerEvents = 'none';
       svg.appendChild(casing);
 
+      const pipeColor = snap.aco.pipeSurcharge > 0 ? '#e26d5c' : '#4fd8c8';
       const pipe = el('polyline', {
         points: pts,
         fill: 'none',
-        stroke: '#4fd8c8',
+        stroke: pipeColor,
         'stroke-width': 3.5,
         'stroke-linecap': 'round',
         'stroke-linejoin': 'round',
@@ -225,12 +269,17 @@ export function buildCartographerSvg(
       for (let i = 0; i < snap.aco.bestPathPoints.length - 1; i += 1) {
         const p1 = snap.aco.bestPathPoints[i]!;
         const p2 = snap.aco.bestPathPoints[i + 1]!;
+        const idA = snap.aco.bestPathIds[i];
+        const idB = snap.aco.bestPathIds[i + 1];
+        const touchesBog =
+          (idA && viscousRootSet.has(rootCellId(idA))) ||
+          (idB && viscousRootSet.has(rootCellId(idB)));
         const mx = pad + ((p1.x + p2.x) / 2) * scale;
         const my = pad + ((p1.y + p2.y) / 2) * scale;
         const angle = (Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180) / Math.PI;
         const chev = el('polygon', {
           points: '-4,-3 4,0 -4,3',
-          fill: '#e8ddc4',
+          fill: touchesBog ? '#ffb347' : '#e8ddc4',
           transform: `translate(${mx.toFixed(1)}, ${my.toFixed(1)}) rotate(${angle.toFixed(1)})`,
         });
         chev.style.pointerEvents = 'none';

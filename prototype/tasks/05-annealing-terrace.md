@@ -1,4 +1,4 @@
-# Задача 05 — Архитектор террасы (Имитация отжига)
+# Задача 05 — Архитектор террасы (Имитация отжига, Вариант 2)
 
 ## Читать перед работой
 `prototype/AGENTS.md`, `prototype/docs/ALGORITHMS.md` (раздел 4), `prototype/docs/DATA_MODELS.md`.
@@ -9,13 +9,13 @@
 * `prototype/test/core.test.ts`
 
 ## Что сделать
-1. Реализовать `initAnnealing(modules, inlet, targetEnergy, contextFromStages1And2, rng)` для сетки `5×5`.
-2. Реализовать точную функцию энергии `evaluateTerraceEnergy(modules, inlet, context)` (с защитой `Number.isFinite(context.acoPathCost)`) и чистую функцию `analyzeTerraceLayout(modules, inlet, context)`, возвращающую вклад базы/синергий/этапов 1–2 и список связей (`pipe`, `synergy`, `conflict`) для UI-подсветки без дублирования формул.
-3. Реализовать:
-   - `toggleModuleLock(state, moduleId, maxLocks)` — заморозка удачного узла игроком;
-   - `adjustTemperature(state, factorOrDelta)` — ручной подогрев/охлаждение;
-   - `annealStep(state, context, rng, iterations)` — шаги Метрополиса с обновлением `bestModules` / `bestEnergy`;
-   - `solverAnneal(state, context, rng)` — эталонный прогон охлаждения до `T_min`.
+1. `initAnnealing`: выбирает стартовую раскладку из 12 попыток как обманчивую локальную ловушку строго выше цели (`E > targetEnergy + 6`), `maxSteps = 10`, `reheatsLeft = 3`, `manualSwapsLeft = 0`.
+2. `evaluateTerraceEnergy` учитывает базовую отдачу, синергии/конфликты, штраф за неподходящую площадку, длину трассы ACO, качество грунта и экономию `B_rem - pipeSurcharge - F`.
+3. Управление:
+   - `toggleModuleLock` (заморозка `LOCK` по клику на модуль; ручных перестановок нет);
+   - `adjustTemperature` (подогрев с лимитом `reheatsLeft` и свободное охлаждение до `T_MIN = 0.6`);
+   - `annealStep(..., iterations = 5)` — 5 попыток за шаг с записью всех 5 событий в `recentLog` и охлаждением `COOL_GAMMA = 0.96`;
+   - `solverAnneal` честно остужает схему до `T_MIN` без подмены на горячий снимок.
 
 ## Проверка
-Тесты на детерминизм по `seed`, соблюдение `locked` модулей, корректный возврат связей синергий и статистически значимое снижение `bestEnergy` на 50 сидах.
+Детерминизм, защита `locked` модулей, валидация остывшей схемы (`temperature <= 8 && currentEnergy <= targetEnergy`) и снижение нагрузки в симуляции.

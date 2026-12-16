@@ -149,7 +149,7 @@ export function playerDrill(
   upgrades: UpgradeFlags,
   level: 1 | 2 | 3 | 4,
   evalFn: (s: number) => number,
-): { state: GeologistSlice; error?: string } {
+): { state: GeologistSlice; error?: string; precisionHit?: boolean } {
   if (!isInsideIntervals(s, slice.keptD_j)) {
     return { state: slice, error: 'Точка вне допустимых интервалов {D_j}' };
   }
@@ -157,7 +157,11 @@ export function playerDrill(
     return { state: slice, error: 'В этой точке уже есть скважина' };
   }
 
-  const price = boreholePrice(slice.boreholes + 1, slice.keptD_j, W, upgrades, level);
+  const target = nextPiyavskyTarget(slice);
+  const hitWindow = target ? Math.max(1.2, (target.b - target.a) * 0.12) : 0;
+  const precisionHit = Boolean(target && Math.abs(s - target.xStar) <= hitWindow);
+  const rawPrice = boreholePrice(slice.boreholes + 1, slice.keptD_j, W, upgrades, level);
+  const price = precisionHit ? Number((rawPrice * 0.8).toFixed(2)) : rawPrice;
   if (slice.B_rem + 1e-9 < price) {
     return { state: slice, error: 'Недостаточно бюджета для бурения скважины' };
   }
@@ -185,6 +189,7 @@ export function playerDrill(
       converged: checkConverged(nextIntervals, nextFBest),
       B_rem: nextBudget,
     },
+    precisionHit,
   };
 }
 

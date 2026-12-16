@@ -159,25 +159,14 @@ export function renderGeologist(
   });
 
   for (const iv of snap.intervals) {
-    const isBestTarget =
-      bestIv && Math.abs(bestIv.a - iv.a) < 1e-6 && Math.abs(bestIv.b - iv.b) < 1e-6;
     const pts = `${toX(iv.a)},${toY(iv.fa)} ${toX(iv.xStar)},${toY(iv.R)} ${toX(iv.b)},${toY(iv.fb)}`;
     const saw = document.createElementNS(svgNS, 'polyline');
     saw.setAttribute('points', pts);
     saw.setAttribute('fill', 'none');
-    saw.setAttribute('stroke', isBestTarget ? '#ffb347' : '#4fd8c8');
-    saw.setAttribute('stroke-width', isBestTarget ? '2.5' : '1.5');
+    saw.setAttribute('stroke', '#4fd8c8');
+    saw.setAttribute('stroke-width', '1.6');
     saw.setAttribute('stroke-dasharray', '5 3');
     plotLayer.appendChild(saw);
-
-    if (snap.level >= 2 || snap.engineeringMode) {
-      const marker = document.createElementNS(svgNS, 'circle');
-      marker.setAttribute('cx', String(toX(iv.xStar)));
-      marker.setAttribute('cy', String(toY(iv.R)));
-      marker.setAttribute('r', isBestTarget ? '4.5' : '3');
-      marker.setAttribute('fill', isBestTarget ? '#ffb347' : '#4fd8c8');
-      plotLayer.appendChild(marker);
-    }
   }
 
   for (const pt of snap.known) {
@@ -231,8 +220,17 @@ export function renderGeologist(
   svg.appendChild(hoverLbl);
 
   const cursorToS = (clientX: number) => {
-    const rect = svg.getBoundingClientRect();
-    const cx = ((clientX - rect.left) / rect.width) * width;
+    const ctm = svg.getScreenCTM();
+    let cx: number;
+    if (ctm) {
+      const pt = svg.createSVGPoint();
+      pt.x = clientX;
+      pt.y = 0;
+      cx = pt.matrixTransform(ctm.inverse()).x;
+    } else {
+      const rect = svg.getBoundingClientRect();
+      cx = ((clientX - rect.left) / rect.width) * width;
+    }
     const rawS = viewMin + ((cx - padL) / plotW) * (viewMax - viewMin);
     return {
       cx: Math.max(padL, Math.min(padL + plotW, cx)),
@@ -249,7 +247,7 @@ export function renderGeologist(
     hoverLine.style.display = 'block';
     hoverLbl.setAttribute('x', String(Math.max(padL + 48, Math.min(padL + plotW - 48, cx))));
     hoverLbl.setAttribute('fill', inInterval ? '#78e89a' : '#e26d5c');
-    hoverLbl.textContent = inInterval ? `s=${s.toFixed(1)} м (бурить)` : `s=${s.toFixed(1)} м (вне D_j)`;
+    hoverLbl.textContent = inInterval ? `${s.toFixed(1)} м (бурить)` : `${s.toFixed(1)} м (вне зоны)`;
     hoverLbl.style.display = 'block';
   });
 
@@ -263,12 +261,16 @@ export function renderGeologist(
     store.drillAt(s);
   });
 
-  viewport.appendChild(svg);
+  const svgFrame = document.createElement('div');
+  svgFrame.className = 'svg-frame';
+  svgFrame.appendChild(svg);
+  viewport.appendChild(svgFrame);
 
-  const hint = document.createElement('p');
-  hint.style.cssText = 'font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.5;';
+  const hint = document.createElement('div');
+  hint.className = 'panel-box';
+  hint.style.cssText = 'flex-shrink:0;padding:5px 10px;font-size:11px;color:var(--muted);line-height:1.35;';
   hint.textContent =
-    `Масштаб по трассе: [${viewMin.toFixed(1)} .. ${viewMax.toFixed(1)}] м. Кликните в бирюзовую область, чтобы пробурить скважину; оранжевый угол «пилы» (R_min) — самый перспективный провал.`;
+    `Участок [${viewMin.toFixed(1)}..${viewMax.toFixed(1)}] м. Нажмите в самую нижнюю вершину пунктирной «пилы» — там глубже всего может прятаться минимум, и вы получите скидку 20%.`;
   viewport.appendChild(hint);
 
   // Controls pane
@@ -282,20 +284,20 @@ export function renderGeologist(
   const stats = document.createElement('div');
   stats.className = 'panel-box';
   stats.innerHTML = `
-    <h3 class="pixel-h3">ДАННЫЕ ГЕОЛОГА</h3>
-    <div class="stat-row"><span class="stat-label">Бюджет B_rem</span><span class="stat-val">${snap.B_rem.toFixed(1)} (F=${order.F})</span></div>
+    <h3 class="pixel-h3">ПОИСК ДЕШЁВОЙ ОПОРЫ</h3>
+    <div class="stat-row"><span class="stat-label">Остаток бюджета</span><span class="stat-val">${snap.B_rem.toFixed(1)} (резерв ${order.F})</span></div>
     <div class="stat-row"><span class="stat-label">Скважин пробурено</span><span class="stat-val">${snap.boreholes}</span></div>
-    <div class="stat-row"><span class="stat-label">Следующая скважина</span><span class="stat-val">${nextCost.toFixed(1)} кр.</span></div>
-    <div class="stat-row"><span class="stat-label">Крутизна L / Σ|D_j|</span><span class="stat-val">${order.L} / ${totalIntervalsWidth(snap.keptD_j).toFixed(1)}</span></div>
-    <div class="stat-row"><span class="stat-label">Лучшая точка s_best</span><span class="stat-val" style="color:var(--ok);">${snap.s_best.toFixed(1)} м (f=${snap.f_best.toFixed(1)})</span></div>
-    <div class="stat-row"><span class="stat-label">Нижняя оценка R_min</span><span class="stat-val">${bestIv ? bestIv.R.toFixed(1) : '—'}</span></div>
+    <div class="stat-row"><span class="stat-label">Цена (обычная / точный шаг)</span><span class="stat-val">${nextCost.toFixed(1)} / ${(nextCost * 0.8).toFixed(1)} кр.</span></div>
+    <div class="stat-row"><span class="stat-label">Суммарная длина зоны</span><span class="stat-val">${totalIntervalsWidth(snap.keptD_j).toFixed(1)} м</span></div>
+    <div class="stat-row"><span class="stat-label">Лучшая точка сейчас</span><span class="stat-val" style="color:var(--ok);">${snap.s_best.toFixed(1)} м (цена ${snap.f_best.toFixed(1)})</span></div>
+    <div class="stat-row"><span class="stat-label">Нижняя граница прогноза</span><span class="stat-val">${bestIv ? bestIv.R.toFixed(1) : '—'}</span></div>
   `;
   controls.appendChild(stats);
 
   const zoomBtn = document.createElement('button');
   zoomBtn.className = 'btn';
   zoomBtn.textContent =
-    zoomMode === 'focus' ? 'МАСШТАБ: ФОКУС {D_j} (ПОКАЗАТЬ 0..100)' : 'МАСШТАБ: ВСЯ ТРАССА (ФОКУС {D_j})';
+    zoomMode === 'focus' ? 'МАСШТАБ: ФОКУС (ПОКАЗАТЬ 0..100)' : 'МАСШТАБ: ВСЯ ТРАССА (ФОКУС)';
   zoomBtn.addEventListener('click', () => {
     zoomMode = zoomMode === 'focus' ? 'full' : 'focus';
     viewport.innerHTML = '';
@@ -309,17 +311,11 @@ export function renderGeologist(
     convBanner.className = 'panel-box';
     convBanner.style.borderColor = 'var(--ok)';
     convBanner.innerHTML = `
-      <div class="pixel-h3" style="color:var(--ok);">АЛГОРИТМ СОШЁЛСЯ</div>
-      <div style="font-size:12px;color:var(--cream);">R_min ≥ f_best − ε. Можно переходить к сборке террасы или добурить вручную.</div>
+      <div class="pixel-h3" style="color:var(--ok);">МИНИМУМ ПОДТВЕРЖДЁН</div>
+      <div style="font-size:11px;color:var(--cream);">Глубже текущей лучшей точки ничего существенного нет. Можно переходить к террасе.</div>
     `;
     controls.appendChild(convBanner);
   }
-
-  const hintBtn = document.createElement('button');
-  hintBtn.className = 'btn btn-teal';
-  hintBtn.disabled = snap.B_rem < nextCost || snap.converged;
-  hintBtn.textContent = `ШАГ ПО R_MIN (ОПТИМА) (-${nextCost.toFixed(1)})`;
-  hintBtn.addEventListener('click', () => store.drillSolverHint());
 
   const finishBtn = document.createElement('button');
   finishBtn.className = 'btn btn-primary';
@@ -327,5 +323,5 @@ export function renderGeologist(
   finishBtn.textContent = 'К СБОРКЕ ТЕРРАСЫ →';
   finishBtn.addEventListener('click', () => store.finishGeologist());
 
-  controls.append(hintBtn, finishBtn);
+  controls.appendChild(finishBtn);
 }

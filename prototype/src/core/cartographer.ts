@@ -1,4 +1,10 @@
-import { cellCenter, parseBaseCoords, probeCell, rootCellId, sampleSuitability } from './terrain';
+import {
+  cellCenter,
+  parseBaseCoords,
+  probeCell,
+  rootCellId,
+  summarizeRegion,
+} from './terrain';
 import type { GridCell, OrderGroundTruth } from './types';
 
 export function isCellInZone(cell: GridCell, zone: { left: number; right: number }): boolean {
@@ -8,13 +14,13 @@ export function isCellInZone(cell: GridCell, zone: { left: number; right: number
 
 /**
  * Adaptive 2D grid narrowing keeping up to `keepLimit` disconnected subregions.
- * Selected cells are subdivided 2x2 independently (never collapsed to a single bounding box).
+ * Selected cells are subdivided 2x2 independently, revealing cleaner/worse micro-quadrants from 32x32 truth.
  */
 export function playerNarrow(
   cells: GridCell[],
   selectedIds: string[],
   keepLimit: number,
-  truth: Pick<OrderGroundTruth, 'suitabilityGrid' | 'rockGrid'>,
+  truth: Pick<OrderGroundTruth, 'suitabilityGrid' | 'rockGrid' | 'dragGrid'>,
   g0: number,
 ): GridCell[] {
   const validSet = new Set(
@@ -32,16 +38,15 @@ export function playerNarrow(
 
   for (const cell of cells) {
     if (!chosenLookup.has(cell.id)) continue;
-    const parentCoords = parseBaseCoords(cell.id);
-    const isActuallyRock =
-      cell.rock || (truth.rockGrid[parentCoords.row]?.[parentCoords.col] ?? false);
-    if (isActuallyRock) {
-      // Hidden rock discovered during narrowing cannot be subdivided into passable subcells
+    const sumParent = summarizeRegion(truth, cell.x0, cell.x1, cell.y0, cell.y1);
+    if (cell.rock || sumParent.allRock) {
       nextCells.push({
         ...cell,
         rock: true,
+        subRock: false,
         probed: true,
         suitability: 0,
+        maxSuitability: 0,
       });
       continue;
     }
@@ -61,9 +66,9 @@ export function playerNarrow(
     ];
 
     quadrants.forEach(([x0, x1, y0, y1], idx) => {
-      const cx = (x0 + x1) / 2;
-      const cy = (y0 + y1) / 2;
-      const suit = cell.probed ? sampleSuitability(truth.suitabilityGrid, cx, cy) : null;
+      const sum = summarizeRegion(truth, x0, x1, y0, y1);
+      const isChildAllRock = sum.allRock;
+      const revealed = cell.probed || isChildAllRock;
       nextCells.push({
         id: `${cell.id}_${idx}`,
         x0,
@@ -71,9 +76,12 @@ export function playerNarrow(
         y0,
         y1,
         level: nextLevel,
-        rock: false,
-        probed: cell.probed,
-        suitability: suit,
+        rock: isChildAllRock,
+        subRock: revealed ? sum.anyRock && !sum.allRock : false,
+        probed: revealed,
+        suitability: isChildAllRock ? 0 : cell.probed ? sum.minG : null,
+        maxSuitability: isChildAllRock ? 0 : cell.probed ? sum.maxG : null,
+        drag: cell.probed ? sum.avgDrag : null,
         hazardCount: cell.probed ? cell.hazardCount : null,
       });
       void g0;
@@ -99,19 +107,20 @@ export function selectSolverKeepIds(
 
   const scored = pool.map((cell) => {
     const cCenter = cellCenter(cell);
-    const suit = cell.suitability ?? 45;
-    const aboveThreshold = cell.probed && suit >= g0 ? 120 : 0;
-    const probedBonus = cell.probed ? suit : 0;
+    const minG = cell.suitability ?? 40;
+    const maxG = cell.maxSuitability ?? minG;
+    const isClean = !cell.rock && !cell.subRock;
+    const cleanPass = cell.probed && isClean && minG >= g0 ? 220 : 0;
+    const highPotential = cell.probed && maxG >= g0 ? 110 + (maxG - g0) * 1.5 : 0;
     const sourcePenalty = rootCellId(cell.id) === rootCellId(sourceCellId) ? -50 : 0;
 
-    // Minesweeper inference for unprobed cells adjacent to probed neighbors (gradient + hazardCount)
     let neighborSignal = 0;
     for (const pc of probedCells) {
       const pCenter = cellCenter(pc);
       const dist = Math.hypot(cCenter.x - pCenter.x, cCenter.y - pCenter.y);
       if (dist <= 18) {
-        const pSuit = pc.suitability ?? 40;
-        if (pSuit >= g0) neighborSignal += 35 + (pSuit - g0) - (pc.hazardCount ?? 0) * 3;
+        const pMax = pc.maxSuitability ?? pc.suitability ?? 40;
+        if (pMax >= g0) neighborSignal += 35 + (pMax - g0) - (pc.hazardCount ?? 0) * 3;
         else if ((pc.hazardCount ?? 8) <= 3) neighborSignal += (4 - (pc.hazardCount ?? 4)) * 10;
       }
     }
@@ -119,11 +128,10 @@ export function selectSolverKeepIds(
     return {
       cell,
       id: cell.id,
-      score: aboveThreshold + probedBonus + neighborSignal + sourcePenalty,
+      score: cleanPass + highPotential + minG * 0.4 + neighborSignal + sourcePenalty,
     };
   });
 
-  // Identify likely pad (highest-scoring cell in zone) and bias keep selection along source -> pad approach
   scored.sort((a, b) => b.score - a.score);
   const bestPad = scored[0]?.cell;
   if (bestPad) {
@@ -131,9 +139,19 @@ export function selectSolverKeepIds(
     for (const item of scored) {
       const cc = cellCenter(item.cell);
       if (cc.x > padCenter.x + 2) {
-        item.score -= 30;
-      } else if (Math.abs(cc.y - padCenter.y) <= 15 && cc.x >= padCenter.x - 28) {
-        item.score += 22;
+        item.score -= 40;
+      } else if (
+        Math.abs(cc.y - padCenter.y) <= 6.5 &&
+        cc.x <= padCenter.x + 1 &&
+        cc.x >= padCenter.x - 42
+      ) {
+        item.score += 240;
+      } else if (
+        Math.abs(cc.y - padCenter.y) <= 13 &&
+        cc.x <= padCenter.x + 1 &&
+        cc.x >= padCenter.x - 28
+      ) {
+        item.score += 35;
       }
     }
     scored.sort((a, b) => b.score - a.score);
@@ -148,7 +166,7 @@ export function solverNarrow(
   g0: number,
   keepLimit: number,
   sourceCellId: string,
-  truth: Pick<OrderGroundTruth, 'suitabilityGrid' | 'rockGrid'>,
+  truth: Pick<OrderGroundTruth, 'suitabilityGrid' | 'rockGrid' | 'dragGrid'>,
 ): GridCell[] {
   const keepIds = selectSolverKeepIds(cells, zone, g0, keepLimit, sourceCellId);
   return playerNarrow(cells, keepIds, keepLimit, truth, g0);
@@ -156,20 +174,23 @@ export function solverNarrow(
 
 export function solverProbeStep(
   cells: GridCell[],
-  truth: Pick<OrderGroundTruth, 'suitabilityGrid' | 'rockGrid'>,
+  truth: Pick<OrderGroundTruth, 'suitabilityGrid' | 'rockGrid' | 'dragGrid'>,
   zone: { left: number; right: number },
   g0: number,
   withSonar: boolean,
 ): GridCell[] {
   const probedInOrNear = cells.filter((c) => c.probed && !c.rock);
   const unprobedInZone = cells.filter((c) => !c.probed && isCellInZone(c, zone));
-
   const probedInZone = probedInOrNear.filter((c) => isCellInZone(c, zone));
+
   let bestCandidate: GridCell | undefined;
   let bestScore = -Infinity;
 
-  const maxProbedSuit = probedInZone.reduce((m, c) => Math.max(m, c.suitability ?? 0), 0);
-  if (probedInZone.length >= 2 || maxProbedSuit >= g0 + 16) {
+  const maxProbedPotential = probedInZone.reduce(
+    (m, c) => Math.max(m, c.maxSuitability ?? c.suitability ?? 0),
+    0,
+  );
+  if (probedInZone.length >= 2 || maxProbedPotential >= g0 + 16) {
     for (const cand of unprobedInZone) {
       const cCenter = cellCenter(cand);
       let maxNeighborSignal = -Infinity;
@@ -177,7 +198,7 @@ export function solverProbeStep(
         const pCenter = cellCenter(pc);
         const dist = Math.hypot(cCenter.x - pCenter.x, cCenter.y - pCenter.y);
         if (dist <= 19) {
-          const suit = pc.suitability ?? 0;
+          const suit = pc.maxSuitability ?? pc.suitability ?? 0;
           const haz = pc.hazardCount ?? 4;
           const sig = suit * 2.5 - haz * 2.5 + (dist < 14 ? 10 : 0);
           if (sig > maxNeighborSignal) maxNeighborSignal = sig;
@@ -190,9 +211,8 @@ export function solverProbeStep(
     }
   }
 
-  let pick = bestScore > 135 ? bestCandidate : undefined;
+  let pick = bestScore > 105 ? bestCandidate : undefined;
 
-  // Spatial coverage probes across northern/southern halves of east zone before climbing
   if (!pick && unprobedInZone.length > 0) {
     if (probedInZone.length === 0) {
       const targetX = zone.left + (zone.right - zone.left) * 0.65;
@@ -237,22 +257,29 @@ export function solverPickPad(
   zone: { left: number; right: number },
   g0: number,
 ): string | null {
+  const probedCleanInZone = cells.filter(
+    (c) => c.probed && !c.rock && !c.subRock && isCellInZone(c, zone),
+  );
   const probedSafeInZone = cells.filter((c) => c.probed && !c.rock && isCellInZone(c, zone));
   const nonRockKnownInZone = cells.filter((c) => !(c.probed && c.rock) && isCellInZone(c, zone));
   const pool =
-    probedSafeInZone.length > 0
-      ? probedSafeInZone
-      : nonRockKnownInZone.length > 0
-        ? nonRockKnownInZone
-        : cells.filter((c) => !(c.probed && c.rock));
+    probedCleanInZone.length > 0
+      ? probedCleanInZone
+      : probedSafeInZone.length > 0
+        ? probedSafeInZone
+        : nonRockKnownInZone.length > 0
+          ? nonRockKnownInZone
+          : cells.filter((c) => !(c.probed && c.rock));
   if (pool.length === 0) return null;
 
   const sorted = [...pool].sort((a, b) => {
     const sa = a.suitability ?? 40;
     const sb = b.suitability ?? 40;
-    const passA = sa >= g0 ? 1000 : 0;
-    const passB = sb >= g0 ? 1000 : 0;
-    return passB + sb - (passA + sa);
+    const cleanA = !a.subRock && sa >= g0 ? 2000 : sa >= g0 ? 1000 : 0;
+    const cleanB = !b.subRock && sb >= g0 ? 2000 : sb >= g0 ? 1000 : 0;
+    const maxA = a.maxSuitability ?? sa;
+    const maxB = b.maxSuitability ?? sb;
+    return cleanB + sb + maxB * 0.25 - (cleanA + sa + maxA * 0.25);
   });
   return sorted[0]?.id ?? null;
 }

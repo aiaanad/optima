@@ -132,7 +132,8 @@ function drawModuleArtwork(
 export interface TerraceSvgOptions {
   hotRatio?: number;
   alive?: boolean;
-  onModuleClick?: (moduleId: string) => void;
+  selectedModuleId?: string | null;
+  onTileClick?: (row: number, col: number, moduleId?: string) => void;
 }
 
 export function buildTerraceSvg(
@@ -183,34 +184,49 @@ export function buildTerraceSvg(
       const y = padT + r * cellPx;
       const isInlet = r === inlet.row && c === inlet.col;
       const mod = modules.find((m) => m.row === r && m.col === c);
+      const isSelected = Boolean(mod && options.selectedModuleId === mod.id);
 
       const g = document.createElementNS(SVG_NS, 'g');
-      if (mod && options.onModuleClick) {
+      if (!isInlet && options.onTileClick) {
         g.style.cursor = 'pointer';
-        g.addEventListener('click', () => options.onModuleClick?.(mod.id));
+        g.addEventListener('click', () => options.onTileClick?.(r, c, mod?.id));
       }
 
       const strokeColor = isInlet
         ? '#4fd8c8'
-        : mod?.locked
-          ? '#78e89a'
-          : mod
-            ? alive
-              ? '#78e89a'
-              : `rgba(255, 179, 71, ${0.4 + hotRatio * 0.5})`
-            : '#38302b';
+        : isSelected
+          ? '#ffffff'
+          : mod?.locked
+            ? '#78e89a'
+            : mod
+              ? alive
+                ? '#78e89a'
+                : `rgba(255, 179, 71, ${0.4 + hotRatio * 0.5})`
+              : options.selectedModuleId
+                ? '#6e5d52'
+                : '#38302b';
 
-      g.appendChild(
-        el('rect', {
-          x: x + 2,
-          y: y + 2,
-          width: cellPx - 4,
-          height: cellPx - 4,
-          fill: isInlet ? '#132c29' : mod ? (alive ? '#192a20' : '#24201d') : '#151210',
-          stroke: strokeColor,
-          'stroke-width': isInlet || mod?.locked ? 2.5 : 1.5,
-        }),
-      );
+      const rectAttrs: Record<string, string | number> = {
+        x: x + 2,
+        y: y + 2,
+        width: cellPx - 4,
+        height: cellPx - 4,
+        fill: isInlet
+          ? '#132c29'
+          : isSelected
+            ? '#33291e'
+            : mod
+              ? alive
+                ? '#192a20'
+                : '#24201d'
+              : '#151210',
+        stroke: strokeColor,
+        'stroke-width': isInlet || isSelected || mod?.locked ? 2.5 : 1.5,
+      };
+      if (isSelected) {
+        rectAttrs['stroke-dasharray'] = '5 3';
+      }
+      g.appendChild(el('rect', rectAttrs));
 
       if (isInlet) {
         g.appendChild(
