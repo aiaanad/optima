@@ -12,6 +12,14 @@
 
 ## Документация проекта
 
+Проектирование информационной системы:
+
+- [Дизайн-документ по дисциплине «Проектирование информационных систем»](./docs/design/design-document.md)
+- [Печатная версия PDF](./docs/design/design-document.pdf) и [HTML](./docs/design/design-document.html)
+- [Диаграммы, проверка и история документа](./docs/design/README.md)
+- [Анализ, постановка и схемы актуальной оптимизационной задачи](./docs/optimization/README.md) — подготовлены по коду; статус ранее сданных материалов курса указан внутри
+- Общий [репозиторий проекта и материалов по оптимизации](https://github.com/aiaanad/optima)
+
 Актуальные спецификации прототипа лежат в [`prototype/docs/`](./prototype/docs/):
 
 - [Геймдизайн-документ прототипа](./prototype/docs/GDD.md)
@@ -57,3 +65,9 @@ GitHub Pages публикует сборку из `dist/`. Страницы со
 | GDD PDF | [aiaanad.github.io/optima/gdd/optima-gdd.pdf](https://aiaanad.github.io/optima/gdd/optima-gdd.pdf) |
 
 Публикация запускается GitHub Actions при push в `main` или вручную через `workflow_dispatch`.
+
+## История проектной документации
+
+| Версия | Дата | Изменение |
+|---|---|---|
+| 1.0 | 17.12.2026 | Добавлены дизайн-документ, IDEF0, C4, UML, требования, трассируемость и материалы а–г по актуальному TypeScript-прототипу (база `68016f4`) |

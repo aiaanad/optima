@@ -1,0 +1,116 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" version="24.7.17">
+  <diagram name="IDEF0 A0: до внедрения" id="02-before-decomposition">
+    <mxGraphModel grid="1" page="1" pageWidth="1000" pageHeight="450">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="a1" value="Изучить заказ&#10;A1" style="whiteSpace=wrap;html=0;fillColor=#e7f2ef;strokeColor=#34465a;fontFamily=Arial;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="95" y="110" width="180" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" value="Выполнить расчёты&#10;A2" style="whiteSpace=wrap;html=0;fillColor=#e7f2ef;strokeColor=#34465a;fontFamily=Arial;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="315" y="150" width="180" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" value="Проверить проект&#10;A3" style="whiteSpace=wrap;html=0;fillColor=#e7f2ef;strokeColor=#34465a;fontFamily=Arial;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="535" y="190" width="180" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="a4" value="Разобрать результат&#10;A4" style="whiteSpace=wrap;html=0;fillColor=#e7f2ef;strokeColor=#34465a;fontFamily=Arial;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="755" y="230" width="180" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="I: заказ и данные; O: проект и учебный вывод; C: методы и критерии&#10;M: студент, преподаватель, калькулятор / таблицы" style="whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#34465a;fontFamily=Arial;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="65" y="390" width="870" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" value="C: регламент" edge="1" parent="1" style="endArrow=block;html=0;fontFamily=Arial;fontSize=13;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="185" y="65" as="sourcePoint" />
+            <mxPoint x="185" y="110" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e1" value="M" edge="1" parent="1" style="endArrow=block;html=0;fontFamily=Arial;fontSize=13;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="185" y="355" as="sourcePoint" />
+            <mxPoint x="185" y="175" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" value="Постановка" edge="1" parent="1" style="endArrow=block;html=0;fontFamily=Arial;fontSize=13;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="275" y="142" as="sourcePoint" />
+            <mxPoint x="315" y="182" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="295" y="142" />
+              <mxPoint x="295" y="182" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="C" edge="1" parent="1" style="endArrow=block;html=0;fontFamily=Arial;fontSize=13;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="405" y="65" as="sourcePoint" />
+            <mxPoint x="405" y="150" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="M" edge="1" parent="1" style="endArrow=block;html=0;fontFamily=Arial;fontSize=13;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="405" y="355" as="sourcePoint" />
+            <mxPoint x="405" y="215" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="Проект" edge="1" parent="1" style="endArrow=block;html=0;fontFamily=Arial;fontSize=13;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="495" y="182" as="sourcePoint" />
+            <mxPoint x="535" y="222" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="515" y="182" />
+              <mxPoint x="515" y="222" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="C" edge="1" parent="1" style="endArrow=block;html=0;fontFamily=Arial;fontSize=13;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="625" y="65" as="sourcePoint" />
+            <mxPoint x="625" y="190" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="M" edge="1" parent="1" style="endArrow=block;html=0;fontFamily=Arial;fontSize=13;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="625" y="355" as="sourcePoint" />
+            <mxPoint x="625" y="255" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="Оценка" edge="1" parent="1" style="endArrow=block;html=0;fontFamily=Arial;fontSize=13;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="715" y="222" as="sourcePoint" />
+            <mxPoint x="755" y="262" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="735" y="222" />
+              <mxPoint x="735" y="262" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" value="C" edge="1" parent="1" style="endArrow=block;html=0;fontFamily=Arial;fontSize=13;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="845" y="65" as="sourcePoint" />
+            <mxPoint x="845" y="230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" value="M" edge="1" parent="1" style="endArrow=block;html=0;fontFamily=Arial;fontSize=13;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="845" y="355" as="sourcePoint" />
+            <mxPoint x="845" y="295" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" value="I" edge="1" parent="1" style="endArrow=block;html=0;fontFamily=Arial;fontSize=13;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="20" y="142" as="sourcePoint" />
+            <mxPoint x="95" y="142" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" value="O" edge="1" parent="1" style="endArrow=block;html=0;fontFamily=Arial;fontSize=13;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="935" y="262" as="sourcePoint" />
+            <mxPoint x="985" y="262" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

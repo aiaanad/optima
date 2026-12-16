@@ -1,0 +1,76 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" version="24.7.17">
+  <diagram name="C4 L3 — компоненты веб-приложения" id="06-c4-components">
+    <mxGraphModel grid="1" page="1" pageWidth="1000" pageHeight="620">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="bound" value="Контейнер: веб-приложение ОПТИМА" style="whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#34465a;fontFamily=Arial;fontSize=14;dashed=1;verticalAlign=top;align=left;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="20" y="50" width="960" height="545" as="geometry" />
+        </mxCell>
+        <mxCell id="ui" value="UI&#10;App, screens, SVG&#10;ui/**" style="whiteSpace=wrap;html=0;fillColor=#edf4fa;strokeColor=#34465a;fontFamily=Arial;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="50" y="110" width="230" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="store" value="GameStore&#10;Оркестрация действий&#10;state/store.ts" style="whiteSpace=wrap;html=0;fillColor=#edf4fa;strokeColor=#34465a;fontFamily=Arial;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="390" y="110" width="230" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="pers" value="Persistence&#10;JSON / Web Storage&#10;state/persistence.ts" style="whiteSpace=wrap;html=0;fillColor=#edf4fa;strokeColor=#34465a;fontFamily=Arial;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="735" y="110" width="215" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="terrain" value="Terrain + orders&#10;Генерация seed&#10;core/terrain.ts, orders.ts" style="whiteSpace=wrap;html=0;fillColor=#edf4fa;strokeColor=#34465a;fontFamily=Arial;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="50" y="360" width="230" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="methods" value="Методы&#10;cartographer.ts, aco.ts&#10;geologist.ts, annealing.ts" style="whiteSpace=wrap;html=0;fillColor=#edf4fa;strokeColor=#34465a;fontFamily=Arial;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="390" y="360" width="230" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="validation" value="Validation + economy&#10;progression&#10;core/**" style="whiteSpace=wrap;html=0;fillColor=#edf4fa;strokeColor=#34465a;fontFamily=Arial;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="735" y="360" width="215" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" value="Действия / TS" edge="1" parent="1" style="endArrow=block;html=0;fontFamily=Arial;fontSize=13;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="280" y="145" as="sourcePoint" />
+            <mxPoint x="390" y="145" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e1" value="UiSnapshot / TS" edge="1" parent="1" style="endArrow=block;html=0;fontFamily=Arial;fontSize=13;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="390" y="195" as="sourcePoint" />
+            <mxPoint x="280" y="195" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" value="Мета-прогресс / TS" edge="1" parent="1" style="endArrow=block;html=0;fontFamily=Arial;fontSize=13;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="620" y="165" as="sourcePoint" />
+            <mxPoint x="735" y="165" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="Генерация / TS" edge="1" parent="1" style="endArrow=block;html=0;fontFamily=Arial;fontSize=13;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="430" y="220" as="sourcePoint" />
+            <mxPoint x="165" y="360" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="430" y="280" />
+              <mxPoint x="165" y="280" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="Шаги / TS" edge="1" parent="1" style="endArrow=block;html=0;fontFamily=Arial;fontSize=13;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="505" y="220" as="sourcePoint" />
+            <mxPoint x="505" y="360" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="Приёмка / TS" edge="1" parent="1" style="endArrow=block;html=0;fontFamily=Arial;fontSize=13;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="580" y="220" as="sourcePoint" />
+            <mxPoint x="840" y="360" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="580" y="280" />
+              <mxPoint x="840" y="280" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

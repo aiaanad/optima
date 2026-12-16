@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="840" viewBox="0 0 1000 840">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#34465a"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10" fill="white" stroke="#34465a"/></marker></defs>
+<rect width="1000" height="840" fill="white"/>
+<text x="24" y="28" font-family="Arial" font-size="19" font-weight="bold" fill="#182c40">UML — последовательность полного заказа</text>
+<rect x="15" y="55" width="150" height="55" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="90.0" y="82.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Игрок</text>
+<rect x="205" y="55" width="150" height="55" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="280.0" y="82.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >UI</text>
+<rect x="425" y="55" width="150" height="55" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="500.0" y="82.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >GameStore</text>
+<rect x="635" y="55" width="150" height="55" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="710.0" y="82.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >core</text>
+<rect x="835" y="55" width="150" height="55" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="910.0" y="82.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Persistence</text>
+<polyline points="90,110 90,810" fill="none" stroke="#34465a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="90.0" y="452.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke"></text>
+<polyline points="280,110 280,810" fill="none" stroke="#34465a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="280.0" y="452.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke"></text>
+<polyline points="500,110 500,810" fill="none" stroke="#34465a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="500.0" y="452.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke"></text>
+<polyline points="710,110 710,810" fill="none" stroke="#34465a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="710.0" y="452.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke"></text>
+<polyline points="910,110 910,810" fill="none" stroke="#34465a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="910.0" y="452.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke"></text>
+<polyline points="90,145 280,145" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="280,145 271.0,149.0 271.0,141.0" fill="#34465a" stroke="#34465a"/>
+<text x="185.0" y="138" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Выбрать контракт</text>
+<polyline points="280,179 500,179" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="500,179 491.0,183.0 491.0,175.0" fill="#34465a" stroke="#34465a"/>
+<text x="390.0" y="172" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">selectOrder(id)</text>
+<polyline points="500,213 710,213" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="710,213 701.0,217.0 701.0,209.0" fill="#34465a" stroke="#34465a"/>
+<text x="605.0" y="206" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">generateOrderPair(seed, tier)</text>
+<polyline points="710,247 500,247" fill="none" stroke="#34465a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<polygon points="500,247 509.0,243.0 509.0,251.0" fill="#34465a" stroke="#34465a"/>
+<text x="605.0" y="240" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">publicOrder + truth</text>
+<polyline points="90,281 280,281" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="280,281 271.0,285.0 271.0,277.0" fill="#34465a" stroke="#34465a"/>
+<text x="185.0" y="274" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Зонды, области, маяки</text>
+<polyline points="280,315 500,315" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="500,315 491.0,319.0 491.0,311.0" fill="#34465a" stroke="#34465a"/>
+<text x="390.0" y="308" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Действия Картографа / ACO</text>
+<polyline points="500,349 710,349" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="710,349 701.0,353.0 701.0,345.0" fill="#34465a" stroke="#34465a"/>
+<text x="605.0" y="342" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">playerNarrow / stepAco</text>
+<polyline points="500,383 710,383" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="710,383 701.0,387.0 701.0,379.0" fill="#34465a" stroke="#34465a"/>
+<text x="605.0" y="376" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">unrollPathTo1D → D_j, f(s)</text>
+<polyline points="90,417 280,417" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="280,417 271.0,421.0 271.0,413.0" fill="#34465a" stroke="#34465a"/>
+<text x="185.0" y="410" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Участки и точки бурения</text>
+<polyline points="280,451 500,451" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="500,451 491.0,455.0 491.0,447.0" fill="#34465a" stroke="#34465a"/>
+<text x="390.0" y="444" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">proceedToGeologist / drillAt</text>
+<polyline points="500,485 710,485" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="710,485 701.0,489.0 701.0,481.0" fill="#34465a" stroke="#34465a"/>
+<text x="605.0" y="478" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">seedEndpoints / playerDrill</text>
+<polyline points="90,519 280,519" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="280,519 271.0,523.0 271.0,515.0" fill="#34465a" stroke="#34465a"/>
+<text x="185.0" y="512" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Температура, LOCK, шаг</text>
+<polyline points="280,553 500,553" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="500,553 491.0,557.0 491.0,549.0" fill="#34465a" stroke="#34465a"/>
+<text x="390.0" y="546" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">runAnnealStep / finishAnnealing</text>
+<polyline points="500,587 710,587" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="710,587 701.0,591.0 701.0,583.0" fill="#34465a" stroke="#34465a"/>
+<text x="605.0" y="580" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">annealStep / validateOrder</text>
+<polyline points="710,621 500,621" fill="none" stroke="#34465a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<polygon points="500,621 509.0,617.0 509.0,625.0" fill="#34465a" stroke="#34465a"/>
+<text x="605.0" y="614" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">ValidationResult</text>
+<polyline points="90,655 280,655" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="280,655 271.0,659.0 271.0,651.0" fill="#34465a" stroke="#34465a"/>
+<text x="185.0" y="648" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Зафиксировать результат</text>
+<polyline points="280,689 500,689" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="500,689 491.0,693.0 491.0,685.0" fill="#34465a" stroke="#34465a"/>
+<text x="390.0" y="682" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">confirmValidationResult</text>
+<polyline points="500,723 910,723" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="910,723 901.0,727.0 901.0,719.0" fill="#34465a" stroke="#34465a"/>
+<text x="705.0" y="716" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">savePersistedMeta(JSON)</text>
+<polyline points="500,757 280,757" fill="none" stroke="#34465a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<polygon points="280,757 289.0,753.0 289.0,761.0" fill="#34465a" stroke="#34465a"/>
+<text x="390.0" y="750" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">UiSnapshot: RESULT</text>
+</svg>

@@ -1,0 +1,1650 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Дизайн-документ ОПТИМА</title><style>@page {size:A4;margin:0} *{box-sizing:border-box} body{margin:0;background:#e8edf2;color:#1e2936;font:10.1pt/1.4 Arial,sans-serif} .sheet{background:white;width:210mm;min-height:297mm;margin:8mm auto;padding:15.5mm;position:relative;page-break-after:always} h1{font-size:22pt;line-height:1.2} h2{font-size:17pt} h3{font-size:13pt} p{margin:0 0 8pt} table{width:100%;border-collapse:collapse;font-size:8.1pt;margin-bottom:9pt} td,th{border:1px solid #c7d1dc;padding:5pt;vertical-align:top;text-align:left} th{background:#e8eff5} tr:nth-child(even){background:#f8fafc} a{color:#28506b} code{color:#28506b;overflow-wrap:anywhere} pre{padding:8pt;background:#f2f5f8} figure{margin:0 0 6pt;text-align:center} svg{width:100%;height:auto;max-height:151mm} footer{font-size:8pt;color:#566879;border-top:1px solid #cad4de;margin-top:12pt;padding-top:5pt} footer span{float:right} @media print{body{background:white}.sheet{margin:0;width:210mm;min-height:297mm}.sheet:last-child{page-break-after:auto}a{text-decoration:none}}figure svg{height:100%;max-height:none}</style></head><body><section class="sheet"><h1>Дизайн-документ «ОПТИМА // ТЕТИС-7»</h1>
+<p><strong>Дисциплина:</strong> «Проектирование информационных систем»<br />
+<strong>Тип системы:</strong> игровая обучающая система для комплексной задачи оптимизации.<br />
+<strong>Участники:</strong> Данилова Айаана Васильевна, Чуприн Сергей Александрович.<br />
+<strong>Версия документа:</strong> 1.0, 17 декабря 2026 года.<br />
+<strong>Основание:</strong> состояние <a href="https://github.com/aiaanad/optima">репозитория проекта</a> на коммите <code>68016f42aaf17f133e28b9c6731a106d00b69603</code>.</p>
+<p>Документ описывает актуальный прототип в <code>prototype/</code>. Исторические реализации в <code>archive/</code>, Моти-Тетрис и страница будущего релиза не являются предметом проектирования. Архитектура и формулы сверены с TypeScript-кодом. Изменения приложения ради соответствия документации в эту работу не входят.</p>
+<p>Используются три статуса требований: <strong>реализовано</strong>, <strong>частично</strong>, <strong>план</strong>. Первый означает наличие соответствующего поведения в коде; успешная приёмка отдельно требует указанных проверок. «План» обозначает проектное решение, которое ещё предстоит реализовать. Количественные цели производительности и учебного эффекта не выдаются за измеренные результаты.</p>
+<p>Материалы курса по отдельным методам предоставлены участниками. Отдельный ранее сданный отчёт команды по этапам а–г не предоставлен. В <a href="../optimization/README.md">docs/optimization</a> восстановлены анализ, постановка, схема решения и обзор алгоритмов <strong>по текущему прототипу</strong>; это новые материалы, а не утверждение о наличии согласованного преподавателем отчёта.</p>
+<p><strong>Навигация по основному тексту:</strong></p>
+<ol>
+<li>Замысел — проблема, ценность и границы.</li>
+<li>Заинтересованные стороны — пользователи и сценарии.</li>
+<li>Требования — функции, качества и ограничения.</li>
+<li>Оптимизационная задача и схема решения.</li>
+<li>Бизнес-процессы до и после внедрения.</li>
+<li>Архитектура — три уровня C4.</li>
+<li>UML — две структурные и две поведенческие диаграммы.</li>
+<li>Данные и интерфейсы.</li>
+<li>Игровой процесс и педагогическая модель.</li>
+<li>Качество, риски и приёмка.</li>
+<li>План реализации и трассируемость.</li>
+<li>Глоссарий и источники.</li>
+</ol>
+<p>Исходник документа — этот Markdown. Печатные версии HTML и PDF генерируются из того же текста. Нумерация рисунков едина; схемы доступны как SVG и редактируемые файлы diagrams.net. Разделение страниц в исходнике служит воспроизводимой печатной вёрстке.</p><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>1</span></footer></section><section class="sheet"><h2>1. Замысел</h2>
+<p>Студент может воспроизвести формулу метода оптимизации, но не понимать, почему неверное решение на одном этапе ухудшает следующую задачу. Изолированные упражнения редко показывают эту связь: поиск области, выбор маршрута, измерение функции и дискретная компоновка изучаются отдельно. При ручном расчёте значительная часть времени уходит на пересчёт таблиц и построение графиков, а обратная связь появляется после проверки преподавателем.</p>
+<p>«ОПТИМА // ТЕТИС-7» превращает эту последовательность в проект террасы для поселения на засушливой планете. Игрок исследует грунт, выбирает площадку, направляет рой для прокладки трубы, ищет опору на полученной трассе и настраивает раскладку модулей отжигом. Приложение выполняет арифметику и показывает последствия решений; выбор областей, точек бурения и режима поиска остаётся у игрока.</p>
+<p><strong>Фраза-«лифт».</strong> Для студентов, изучающих оптимизацию, ОПТИМА — браузерная игра, которая связывает четыре метода в один инженерный заказ и объясняет последствия каждого решения через измерения, бюджет и итоговую проверку.</p>
+<h3>Ценность и отличие от альтернатив</h3>
+<table>
+<thead>
+<tr>
+<th>Подход</th>
+<th>Сильная сторона</th>
+<th>Ограничение для этой учебной задачи</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ручной расчёт или таблица</td>
+<td>Видны отдельные вычисления</td>
+<td>Трудно многократно пересчитывать связанную карту и раскладку</td>
+</tr>
+<tr>
+<td>Универсальный вычислительный пакет</td>
+<td>Можно получить численный результат</td>
+<td>Учебный сценарий и обратную связь нужно организовать отдельно</td>
+</tr>
+<tr>
+<td>ОПТИМА</td>
+<td>Решения влияют на последующие этапы; есть воспроизводимость</td>
+<td>Сценарий ограничен моделью мира; эвристики не доказывают общий оптимум</td>
+</tr>
+</tbody>
+</table>
+<p>Это сравнение классов инструментов по назначению, а не результат экспериментального сравнения конкретных продуктов.</p>
+<h3>Границы</h3>
+<p>В систему входят одиночная кампания, процедурные заказы, четыре метода, локальное состояние, мастерская, визуализация и разбор результата. Вычисления выполняются в браузере. Вне текущей реализации находятся реальное инженерное проектирование, удалённая база учащихся, авторизация, сетевые рейтинги, автоматическое выставление академических оценок и серверное обучение модели ИИ.</p>
+<p>Рост версии ОПТИМЫ и XP — игровая модель прогресса. Они не означают, что в приложении обучается нейронная сеть. Симуляция террасы также не предназначена для расчёта настоящего водоснабжения.</p><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>2</span></footer></section><section class="sheet"><h2>2. Заинтересованные стороны</h2>
+<h3>Пользователи и цели</h3>
+<table>
+<thead>
+<tr>
+<th>Сторона</th>
+<th>Цель</th>
+<th>Взаимодействие в текущей версии</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Студент / игрок</td>
+<td>Понять выбор шага и связь методов; выполнить заказ</td>
+<td>Играет в браузере, меняет решения, изучает сообщения и валидацию</td>
+</tr>
+<tr>
+<td>Преподаватель</td>
+<td>Объяснить алгоритмы и проверить понимание</td>
+<td>Демонстрирует игру и обсуждает результат со студентом; отдельного кабинета нет</td>
+</tr>
+<tr>
+<td>Сопровождающий проекта</td>
+<td>Поддерживать работоспособность и сценарии</td>
+<td>Меняет код и конфигурацию заказов в репозитории, запускает проверки</td>
+</tr>
+</tbody>
+</table>
+<p>Это функциональные участники использования системы, а не распределение обязанностей между авторами проекта. Для текущей локальной игры они не являются учётными ролями с разграничением доступа.</p>
+<h3>Основные сценарии</h3>
+<p><strong>Сценарий S-01 — самостоятельный заказ.</strong> Игрок выбирает контракт, читает ограничения по бюджету, грунту и точности. Исследует карту, сохраняет перспективные участки, выбирает чистую площадку и добивается приемлемой трассы. Затем оставляет участки трубы для бурения, выбирает пробы по миноранте и настраивает раскладку. Четыре проверки объясняют успех или причины отказа. После подтверждения сохраняется мета-прогресс.</p>
+<p><strong>S-02 — разбор ошибки.</strong> Игрок сдаёт результат с избыточной энергией либо неверной опорой. Система сообщает конкретный проваленный критерий. При наличии улучшения <code>validation_retry</code> разрешён один возврат к Геологу или Террасе; иначе следующий контракт начинается с накопленным опытом и обновлёнными кредитами.</p>
+<p><strong>S-03 — занятие с преподавателем.</strong> Студент объясняет, почему выбраны области, маяк, точка бурения и температура. Преподаватель сопоставляет объяснение с инженерным режимом и итоговыми критериями. Профиль группы и выгрузка отчёта пока проектируются, поэтому преподаватель фиксирует наблюдения вне приложения.</p>
+<h3>Интересы и возможные конфликты</h3>
+<p>Игроку важны понятность и возможность ошибиться; преподавателю — корректность терминов и проверяемость обучения; сопровождению — детерминизм и воспроизводимые дефекты. Полный показ скрытого поля облегчает игру, но уничтожает упражнение по выбору пробы. Поэтому истина скрывается до проверки, а инженерный режим показывает доступные измерения и вычисленные характеристики.</p>
+<p>Статическая архитектура снижает сложность запуска, но ограничивает контроль честности и сбор общей статистики. Эти ограничения принимаются для одиночного прототипа; серверный контур выделен в будущие этапы.</p><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>3</span></footer></section><section class="sheet"><h2>3. Требования</h2>
+<h3>3.1. Функциональные требования к действующему прототипу</h3>
+<p>Приоритеты: <strong>P0</strong> — необходим для полного заказа; <strong>P1</strong> — необходим для учебного продукта; <strong>P2</strong> — развитие. Проверки T-01…T-10 определены в разделе 10.1.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Проверяемая формулировка</th>
+<th>Приоритет</th>
+<th>Статус</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-01</td>
+<td>Система должна сформировать одинаковые исходные поля при одинаковых seed, тире и конфигурации версии</td>
+<td>P0</td>
+<td>Реализовано</td>
+</tr>
+<tr>
+<td>FR-02</td>
+<td>Контракт должен показывать бюджет, монтаж, зону, требования к грунту, точности и энергии</td>
+<td>P0</td>
+<td>Реализовано</td>
+</tr>
+<tr>
+<td>FR-03</td>
+<td>Зонд должен раскрывать сведения выбранной клетки и списывать стоимость по правилам экономики</td>
+<td>P0</td>
+<td>Реализовано</td>
+</tr>
+<tr>
+<td>FR-04</td>
+<td>Сужение должно делить выбранные области независимо на 2×2, соблюдая лимит сохранения</td>
+<td>P0</td>
+<td>Реализовано</td>
+</tr>
+<tr>
+<td>FR-05</td>
+<td>Игрок должен выбирать площадку, режим ACO и маяки; система должна обновлять путь и переплату за ил</td>
+<td>P0</td>
+<td>Реализовано</td>
+</tr>
+<tr>
+<td>FR-06</td>
+<td>Построенная трасса должна преобразовываться в профиль и список допустимых интервалов D_j</td>
+<td>P0</td>
+<td>Реализовано</td>
+</tr>
+<tr>
+<td>FR-07</td>
+<td>Игрок должен включать и отключать интервалы поиска с пересчётом прогноза стоимости бурения</td>
+<td>P0</td>
+<td>Реализовано</td>
+</tr>
+<tr>
+<td>FR-08</td>
+<td>Бурение должно отклонять точку вне оставленных интервалов, дубликат и операцию без достаточного бюджета</td>
+<td>P0</td>
+<td>Реализовано</td>
+</tr>
+<tr>
+<td>FR-09</td>
+<td>После допустимой пробы должны пересчитываться нижние оценки R, кандидат x* и лучший замер</td>
+<td>P0</td>
+<td>Реализовано</td>
+</tr>
+<tr>
+<td>FR-10</td>
+<td>Игрок должен управлять температурой и LOCK; шаг отжига должен сохранять журнал до пяти переходов</td>
+<td>P0</td>
+<td>Реализовано</td>
+</tr>
+<tr>
+<td>FR-11</td>
+<td>Сдача должна раздельно показывать бюджет, точность, среду и террасу; успех требует всех четырёх проверок</td>
+<td>P0</td>
+<td>Реализовано</td>
+</tr>
+<tr>
+<td>FR-12</td>
+<td>Подтверждение итога должно начислять кредиты и XP, обновлять уровень и сохранять мета-прогресс</td>
+<td>P0</td>
+<td>Реализовано</td>
+</tr>
+<tr>
+<td>FR-13</td>
+<td>До VALIDATION и RESULT обычный UI-снимок не должен содержать объект truth</td>
+<td>P0</td>
+<td>Реализовано</td>
+</tr>
+<tr>
+<td>FR-14</td>
+<td>Улучшение validation_retry должно разрешать не более одного возврата после неуспешной проверки заказа</td>
+<td>P1</td>
+<td>Реализовано</td>
+</tr>
+</tbody>
+</table>
+<p>Статус относится к наличию реализации. Например, FR-13 не означает защищённость от разработчика браузера: переданный клиенту код и поля могут быть исследованы. А FR-01 не обещает одинаковую игру при разных действиях, улучшениях или версиях алгоритмов.</p><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>4</span></footer></section><section class="sheet"><h3>3.2. Учебные функции, качество и ограничения</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Требование</th>
+<th>Приоритет / статус</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-15</td>
+<td>Инженерный режим должен раскрывать численные характеристики без раскрытия скрытого профиля до валидации</td>
+<td>P1 / реализовано</td>
+</tr>
+<tr>
+<td>FR-16</td>
+<td>Заказы должны открываться по XP и уровню; конфигурация должна включать три тира</td>
+<td>P1 / реализовано</td>
+</tr>
+<tr>
+<td>FR-17</td>
+<td>Учебный режим должен отдельно объяснять и проверять выбор шага каждого метода перед комплексным заказом</td>
+<td>P1 / частично: есть подсказки, отдельного курса нет</td>
+</tr>
+<tr>
+<td>FR-18</td>
+<td>Преподаватель должен назначать seed и параметры сценария и просматривать результаты учащихся</td>
+<td>P2 / план</td>
+</tr>
+<tr>
+<td>FR-19</td>
+<td>Система должна сравнивать игрока с солвером на одинаковом сценарии, бюджете и лимитах</td>
+<td>P1 / частично: солверы есть в core, сопоставимого режима UI нет</td>
+</tr>
+<tr>
+<td>FR-20</td>
+<td>Учебный отчёт должен содержать результаты до/после обучения, число подсказок и ошибки по методам</td>
+<td>P1 / план</td>
+</tr>
+<tr>
+<td>FR-21</td>
+<td>Экспорт должен формировать JSON-отчёт с версией, seed, конфигурацией и действиями</td>
+<td>P2 / план</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Нефункциональное требование и способ проверки</th>
+<th>Статус</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-01</td>
+<td>Один интерактивный шаг: p95 ≤ 150 мс после прогрева; 30 повторов на опубликованной тестовой машине при 1366×768</td>
+<td>Цель; замер T-05 не выполнен</td>
+</tr>
+<tr>
+<td>NFR-02</td>
+<td>При одинаковых входах и состоянии RNG чистые функции core должны давать одинаковые результаты</td>
+<td>Реализовано; T-01</td>
+</tr>
+<tr>
+<td>NFR-03</td>
+<td>Production-сборка должна открывать прототип по относительному пути без сервера вычислений</td>
+<td>Реализовано; T-04, T-06</td>
+</tr>
+<tr>
+<td>NFR-04</td>
+<td>Запрет localStorage и повреждённый JSON не должны блокировать начало новой кампании</td>
+<td>Частично; T-03, нужны браузерные проверки</td>
+</tr>
+<tr>
+<td>NFR-05</td>
+<td>Все учебные действия должны быть доступны клавиатурой, иметь видимый фокус и текстовое описание состояния</td>
+<td>Частично; SVG-выбор требует доработки; T-07</td>
+</tr>
+<tr>
+<td>NFR-06</td>
+<td>core не должен обращаться к DOM и хранилищу; UI не должен владеть состоянием заказа</td>
+<td>Граница проектирования; проверка импортов T-04</td>
+</tr>
+<tr>
+<td>NFR-07</td>
+<td>Встроенная игра не должна передавать имя, ответы и локальный прогресс на сервер приложения</td>
+<td>Серверного контура нет; сетевой аудит T-06 ещё нужен</td>
+</tr>
+<tr>
+<td>NFR-08</td>
+<td>Все требования должны иметь компонент и способ приёмки; каждая схема — исходник и изображение</td>
+<td>Подготовлено этим документом; T-10</td>
+</tr>
+</tbody>
+</table>
+<p>Фиксированная смена тиров по XP — адаптация прогресса, а не диагностика знаний. Целевое расширение FR-20 предполагает подбор упражнения по ошибкам; оно не должно скрыто менять задание в середине попытки. Параметры, под которые сделано сравнение с солвером, фиксируются до начала.</p><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>5</span></footer></section><section class="sheet"><h2>4. Оптимизационная задача и схема решения</h2>
+<h3>4.1. Краткая постановка</h3>
+<p>Нужно выбрать пригодную площадку террасы, проложить к ней трассу от источника, найти точку опоры на оставленных частях трассы и расположить модули. Решение считается допустимым при выполнении ограничений среды, точности, бюджета и финальной энергии. Это связанная последовательность задач разных типов, а не одна аналитически решаемая функция.</p>
+<table>
+<thead>
+<tr>
+<th>Этап</th>
+<th>Переменные</th>
+<th>Критерий и ограничения</th>
+<th>Реализация</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Картограф</td>
+<td>Множество клеток и площадка P</td>
+<td>Чистота, minG ≥ g0, зона клиента; число выбранных областей ограничено</td>
+<td><code>core/cartographer.ts</code>, <code>terrain.ts</code></td>
+</tr>
+<tr>
+<td>ACO</td>
+<td>Путь γ по графу</td>
+<td>Уменьшать сумму стоимостей рёбер; исключать скалы, учитывать вязкость</td>
+<td><code>core/aco.ts</code></td>
+</tr>
+<tr>
+<td>Пиявский</td>
+<td>s в объединении оставленных D_j</td>
+<td>Уменьшать f(s); учитывать L, доступные пробы и цену бурения</td>
+<td><code>core/geologist.ts</code></td>
+</tr>
+<tr>
+<td>Отжиг</td>
+<td>Размещение и перестановки модулей в 5×5</td>
+<td>Уменьшать E; не перемещать LOCK; выполнить цель при T ≤ 8</td>
+<td><code>core/annealing.ts</code></td>
+</tr>
+</tbody>
+</table>
+<p>Карта занимает квадрат [0;100] × [0;100]. Базовые клетки образуют сетку 8×8, скрытые параметры грунта — 32×32. Поле стоимости опоры задаётся решёткой 17×17 с билинейной интерполяцией. Трасса γ параметризуется координатой s на [0;W], W = 100. Координата s — нормированный параметр длины, поэтому её нельзя без пояснения отождествлять с координатой x на карте.</p>
+<p><strong>Связи этапов:</strong> сохранённые области определяют допустимые отрезки трассы; маршрут задаёт профиль f(s), длину поиска и переплату за вязкий грунт; бурение расходует общий бюджет и задаёт ввод воды для раскладки. Энергия террасы учитывает стоимость трассы, пригодность площадки, качество опоры и экономию.</p>
+<p>Полная приёмка требует:</p>
+<ul>
+<li><code>B_rem − pipeSurcharge ≥ F</code> — хватает на монтаж;</li>
+<li>точность опоры относительно контрольного профиля и допустимый локальный склон;</li>
+<li>площадка в зоне, без скрытых скал, с достаточным minG; маршрут существует, s принадлежит оставленным интервалам;</li>
+<li><code>currentEnergy ≤ targetEnergy</code> и <code>temperature ≤ 8</code>.</li>
+</ul>
+<p>Текущая энергия, а не только лучший ранее встреченный результат, определяет приёмку раскладки.</p><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>6</span></footer></section><section class="sheet"><h3>4.2. Схема решения и пределы гарантий</h3>
+<p><figure style="height:222.87pt"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="450" viewBox="0 0 1000 450">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#34465a"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10" fill="white" stroke="#34465a"/></marker></defs>
+<rect width="1000" height="450" fill="white"/>
+<text x="24" y="28" font-family="Arial" font-size="19" font-weight="bold" fill="#182c40">Связь этапов оптимизации</text>
+<rect x="30" y="100" width="200" height="105" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="130.0" y="143.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Картограф</text>
+<text x="130.0" y="161.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Клетки + площадка</text>
+<rect x="275" y="100" width="200" height="105" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="375.0" y="143.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >ACO</text>
+<text x="375.0" y="161.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Трасса + стоимость</text>
+<rect x="520" y="100" width="200" height="105" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="620.0" y="143.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Пиявский</text>
+<text x="620.0" y="161.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Опора + бюджет</text>
+<rect x="765" y="100" width="200" height="105" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="865.0" y="143.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Отжиг</text>
+<text x="865.0" y="161.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Раскладка + энергия</text>
+<rect x="330" y="300" width="340" height="85" rx="0" fill="#e7f2ef" stroke="#34465a" stroke-width="1.5" />
+<text x="500.0" y="333.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Валидация: бюджет, точность,</text>
+<text x="500.0" y="351.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >среда, охлаждённая терраса</text>
+<polyline points="230,152 275,152" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="275,152 266.0,156.0 266.0,148.0" fill="#34465a" stroke="#34465a"/>
+<text x="252.5" y="144.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke"></text>
+<polyline points="475,152 520,152" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="520,152 511.0,156.0 511.0,148.0" fill="#34465a" stroke="#34465a"/>
+<text x="497.5" y="144.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke"></text>
+<polyline points="720,152 765,152" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="765,152 756.0,156.0 756.0,148.0" fill="#34465a" stroke="#34465a"/>
+<text x="742.5" y="144.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke"></text>
+<polyline points="865,205 865,342 670,342" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="670,342 679.0,338.0 679.0,346.0" fill="#34465a" stroke="#34465a"/>
+<text x="810" y="326" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Результат</text>
+<polyline points="130,205 130,342 330,342" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="330,342 321.0,346.0 321.0,338.0" fill="#34465a" stroke="#34465a"/>
+<text x="208" y="326" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Данные всех этапов</text>
+</svg></figure></p>
+<p><strong>Рисунок 1.</strong> Данные последовательно передаются между методами; итоговая валидация использует результаты всех этапов. Связанные требования: FR-04…FR-11. <a href="diagrams/01-solution.drawio">Исходник</a>.</p>
+<p>Для соседних измерений Пиявского вычисляются:</p>
+<p><code>R = (f(a) + f(b) − L·(b−a))/2</code></p>
+<p><code>x* = (a+b)/2 + (f(a)−f(b))/(2L)</code></p>
+<p>Рекомендуется интервал с минимальным R. В реализации кандидат дополнительно отодвигается от концов интервала на небольшой отступ, значения округляются. Игрок может выбрать другую допустимую точку: соблюдение рекомендации поощряется скидкой 20%. Это отличается от строгого солвера, который сам выбирает минимум миноранты.</p>
+<p>Теоретическая оценка ошибки Пиявского требует доказанной константы Липшица. Текущий <code>unrollPathTo1D</code> оценивает L по 1024 промежуткам и умножает на 1.15; минимум также берётся по дискретной выборке. Поэтому индикатор <code>converged</code> — критерий прототипа, а не доказанная гарантия глобальной точности непрерывного профиля. Приёмка дополнительно проверяет положение / значение и оценку склона. Нельзя подменять эту проверку одной надписью о сходимости.</p>
+<p>ACO и отжиг являются стохастическими эвристиками; воспроизводимость seed не превращает их в доказательство глобального оптимума. Сужение может отбросить перспективную область, а прореживание — исключить удачную опору. Вся цепочка обеспечивает учебный поиск допустимого решения с улучшением критериев, но не гарантирует оптимум по всем сочетаниям площадки, трассы, опоры и раскладки.</p>
+<p>Материалы этапов а–г расположены в том же <a href="https://github.com/aiaanad/optima">репозитории</a>: <a href="../optimization/a-analysis.md">анализ</a>, <a href="../optimization/b-problem.md">постановка</a>, <a href="../optimization/c-solution.md">схема</a>, <a href="../optimization/d-algorithms.md">алгоритмы</a>. Это восстановленная документация текущей версии. Связь с ранее сданными материалами курса необходимо подтвердить при их появлении.</p><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>7</span></footer></section><section class="sheet"><h2>5. Бизнес-процессы до и после внедрения</h2>
+<h3>5.1. «Как есть»: ручное выполнение учебной задачи</h3>
+<p>Обе версии процесса представлены в IDEF0: вход I поступает слева, выход O выходит справа, управление C приходит сверху, механизм M — снизу. A-0 задаёт контекст одной функции A0; A0 раскрывает её на четыре функции. На схемах показан учебный процесс, а не производственный расчёт реальной террасы.</p>
+<p><figure style="height:190.00pt"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#34465a"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10" fill="white" stroke="#34465a"/></marker></defs>
+<rect width="1000" height="420" fill="white"/>
+<text x="24" y="28" font-family="Arial" font-size="19" font-weight="bold" fill="#182c40">IDEF0 A-0: до внедрения</text>
+<rect x="330" y="130" width="340" height="140" rx="0" fill="#e7f2ef" stroke="#34465a" stroke-width="1.5" />
+<text x="500.0" y="182.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Спроектировать и проверить</text>
+<text x="500.0" y="200.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >террасу в учебной задаче</text>
+<text x="500.0" y="218.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >A0</text>
+<polyline points="30,200 330,200" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="330,200 321.0,204.0 321.0,196.0" fill="#34465a" stroke="#34465a"/>
+<text x="170" y="180" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">I: карта, заказ, исходные данные</text>
+<polyline points="670,200 970,200" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="970,200 961.0,204.0 961.0,196.0" fill="#34465a" stroke="#34465a"/>
+<text x="825" y="180" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">O: проект, оценка и вывод</text>
+<polyline points="500,55 500,130" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="500,130 496.0,121.0 504.0,121.0" fill="#34465a" stroke="#34465a"/>
+<text x="500" y="48" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">C: методы, ограничения, правила приёмки</text>
+<polyline points="500,375 500,270" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="500,270 504.0,279.0 496.0,279.0" fill="#34465a" stroke="#34465a"/>
+<text x="500" y="400" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">M: студент, преподаватель, таблицы</text>
+</svg></figure></p>
+<p><strong>Рисунок 2.</strong> IDEF0 A-0 ручного процесса. <a href="diagrams/02-before-context.drawio">Исходник</a>.</p>
+<p><figure style="height:190.00pt"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="450" viewBox="0 0 1000 450">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#34465a"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10" fill="white" stroke="#34465a"/></marker></defs>
+<rect width="1000" height="450" fill="white"/>
+<text x="24" y="28" font-family="Arial" font-size="19" font-weight="bold" fill="#182c40">IDEF0 A0: до внедрения</text>
+<rect x="95" y="110" width="180" height="65" rx="0" fill="#e7f2ef" stroke="#34465a" stroke-width="1.5" />
+<text x="185.0" y="133.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Изучить заказ</text>
+<text x="185.0" y="151.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >A1</text>
+<rect x="315" y="150" width="180" height="65" rx="0" fill="#e7f2ef" stroke="#34465a" stroke-width="1.5" />
+<text x="405.0" y="173.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Выполнить расчёты</text>
+<text x="405.0" y="191.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >A2</text>
+<rect x="535" y="190" width="180" height="65" rx="0" fill="#e7f2ef" stroke="#34465a" stroke-width="1.5" />
+<text x="625.0" y="213.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Проверить проект</text>
+<text x="625.0" y="231.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >A3</text>
+<rect x="755" y="230" width="180" height="65" rx="0" fill="#e7f2ef" stroke="#34465a" stroke-width="1.5" />
+<text x="845.0" y="253.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Разобрать результат</text>
+<text x="845.0" y="271.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >A4</text>
+<rect x="65" y="390" width="870" height="48" rx="0" fill="#ffffff" stroke="#34465a" stroke-width="1.5" />
+<text x="500.0" y="405.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >I: заказ и данные; O: проект и учебный вывод; C: методы и критерии</text>
+<text x="500.0" y="423.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >M: студент, преподаватель, калькулятор / таблицы</text>
+<polyline points="185,65 185,110" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="185,110 181.0,101.0 189.0,101.0" fill="#34465a" stroke="#34465a"/>
+<text x="185" y="53" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">C: регламент</text>
+<polyline points="185,355 185,175" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="185,175 189.0,184.0 181.0,184.0" fill="#34465a" stroke="#34465a"/>
+<text x="185" y="375" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">M</text>
+<polyline points="275,142 295,142 295,182 315,182" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="315,182 306.0,186.0 306.0,178.0" fill="#34465a" stroke="#34465a"/>
+<text x="292" y="103" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Постановка</text>
+<polyline points="405,65 405,150" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="405,150 401.0,141.0 409.0,141.0" fill="#34465a" stroke="#34465a"/>
+<text x="405" y="53" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">C</text>
+<polyline points="405,355 405,215" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="405,215 409.0,224.0 401.0,224.0" fill="#34465a" stroke="#34465a"/>
+<text x="405" y="375" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">M</text>
+<polyline points="495,182 515,182 515,222 535,222" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="535,222 526.0,226.0 526.0,218.0" fill="#34465a" stroke="#34465a"/>
+<text x="512" y="143" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Проект</text>
+<polyline points="625,65 625,190" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="625,190 621.0,181.0 629.0,181.0" fill="#34465a" stroke="#34465a"/>
+<text x="625" y="53" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">C</text>
+<polyline points="625,355 625,255" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="625,255 629.0,264.0 621.0,264.0" fill="#34465a" stroke="#34465a"/>
+<text x="625" y="375" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">M</text>
+<polyline points="715,222 735,222 735,262 755,262" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="755,262 746.0,266.0 746.0,258.0" fill="#34465a" stroke="#34465a"/>
+<text x="732" y="183" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Оценка</text>
+<polyline points="845,65 845,230" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="845,230 841.0,221.0 849.0,221.0" fill="#34465a" stroke="#34465a"/>
+<text x="845" y="53" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">C</text>
+<polyline points="845,355 845,295" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="845,295 849.0,304.0 841.0,304.0" fill="#34465a" stroke="#34465a"/>
+<text x="845" y="375" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">M</text>
+<polyline points="20,142 95,142" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="95,142 86.0,146.0 86.0,138.0" fill="#34465a" stroke="#34465a"/>
+<text x="40" y="125" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">I</text>
+<polyline points="935,262 985,262" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="985,262 976.0,266.0 976.0,258.0" fill="#34465a" stroke="#34465a"/>
+<text x="968" y="245" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">O</text>
+</svg></figure></p>
+<p><strong>Рисунок 3.</strong> A0: изучить заказ → выполнить расчёты → проверить проект → разобрать результат. <a href="diagrams/02-before-decomposition.drawio">Исходник</a>. Требования FR-02, FR-09, FR-11, FR-17.</p>
+<p>Студент переносит исходные данные в таблицу, вручную выбирает область и пересчитывает характеристики. Преподаватель проверяет формулы, допустимость и объяснение. Основные риски — ошибки переноса значений, несогласованные версии таблиц, потеря связи между трассой и новым профилем, позднее обнаружение нарушения бюджета. Численное время такого процесса не измерено.</p><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>8</span></footer></section><section class="sheet"><h3>5.2. «Как будет»: интерактивный заказ</h3>
+<p><figure style="height:190.00pt"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#34465a"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10" fill="white" stroke="#34465a"/></marker></defs>
+<rect width="1000" height="420" fill="white"/>
+<text x="24" y="28" font-family="Arial" font-size="19" font-weight="bold" fill="#182c40">IDEF0 A-0: после внедрения</text>
+<rect x="330" y="130" width="340" height="140" rx="0" fill="#e7f2ef" stroke="#34465a" stroke-width="1.5" />
+<text x="500.0" y="182.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Спроектировать и проверить</text>
+<text x="500.0" y="200.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >террасу в учебной задаче</text>
+<text x="500.0" y="218.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >A0</text>
+<polyline points="30,200 330,200" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="330,200 321.0,204.0 321.0,196.0" fill="#34465a" stroke="#34465a"/>
+<text x="170" y="180" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">I: карта, заказ, исходные данные</text>
+<polyline points="670,200 970,200" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="970,200 961.0,204.0 961.0,196.0" fill="#34465a" stroke="#34465a"/>
+<text x="825" y="180" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">O: проект, оценка и вывод</text>
+<polyline points="500,55 500,130" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="500,130 496.0,121.0 504.0,121.0" fill="#34465a" stroke="#34465a"/>
+<text x="500" y="48" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">C: методы, ограничения, правила приёмки</text>
+<polyline points="500,375 500,270" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="500,270 504.0,279.0 496.0,279.0" fill="#34465a" stroke="#34465a"/>
+<text x="500" y="400" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">M: игрок, браузер, ОПТИМА</text>
+</svg></figure></p>
+<p><strong>Рисунок 4.</strong> IDEF0 A-0 процесса с ОПТИМОЙ. Входы и критерии сопоставимы с ручным процессом; изменён механизм выполнения. <a href="diagrams/03-after-context.drawio">Исходник</a>.</p>
+<p><figure style="height:190.00pt"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="450" viewBox="0 0 1000 450">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#34465a"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10" fill="white" stroke="#34465a"/></marker></defs>
+<rect width="1000" height="450" fill="white"/>
+<text x="24" y="28" font-family="Arial" font-size="19" font-weight="bold" fill="#182c40">IDEF0 A0: после внедрения</text>
+<rect x="95" y="110" width="180" height="65" rx="0" fill="#e7f2ef" stroke="#34465a" stroke-width="1.5" />
+<text x="185.0" y="133.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Изучить заказ</text>
+<text x="185.0" y="151.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >A1</text>
+<rect x="315" y="150" width="180" height="65" rx="0" fill="#e7f2ef" stroke="#34465a" stroke-width="1.5" />
+<text x="405.0" y="173.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Применить 4 метода</text>
+<text x="405.0" y="191.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >A2</text>
+<rect x="535" y="190" width="180" height="65" rx="0" fill="#e7f2ef" stroke="#34465a" stroke-width="1.5" />
+<text x="625.0" y="213.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Проверить проект</text>
+<text x="625.0" y="231.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >A3</text>
+<rect x="755" y="230" width="180" height="65" rx="0" fill="#e7f2ef" stroke="#34465a" stroke-width="1.5" />
+<text x="845.0" y="253.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Разобрать результат</text>
+<text x="845.0" y="271.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >A4</text>
+<rect x="65" y="390" width="870" height="48" rx="0" fill="#ffffff" stroke="#34465a" stroke-width="1.5" />
+<text x="500.0" y="405.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >I: заказ и данные; O: проект и учебный вывод; C: методы и критерии</text>
+<text x="500.0" y="423.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >M: игрок, ОПТИМА, браузер; преподаватель при разборе</text>
+<polyline points="185,65 185,110" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="185,110 181.0,101.0 189.0,101.0" fill="#34465a" stroke="#34465a"/>
+<text x="185" y="53" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">C: регламент</text>
+<polyline points="185,355 185,175" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="185,175 189.0,184.0 181.0,184.0" fill="#34465a" stroke="#34465a"/>
+<text x="185" y="375" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">M</text>
+<polyline points="275,142 295,142 295,182 315,182" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="315,182 306.0,186.0 306.0,178.0" fill="#34465a" stroke="#34465a"/>
+<text x="292" y="103" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Постановка</text>
+<polyline points="405,65 405,150" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="405,150 401.0,141.0 409.0,141.0" fill="#34465a" stroke="#34465a"/>
+<text x="405" y="53" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">C</text>
+<polyline points="405,355 405,215" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="405,215 409.0,224.0 401.0,224.0" fill="#34465a" stroke="#34465a"/>
+<text x="405" y="375" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">M</text>
+<polyline points="495,182 515,182 515,222 535,222" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="535,222 526.0,226.0 526.0,218.0" fill="#34465a" stroke="#34465a"/>
+<text x="512" y="143" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Проект</text>
+<polyline points="625,65 625,190" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="625,190 621.0,181.0 629.0,181.0" fill="#34465a" stroke="#34465a"/>
+<text x="625" y="53" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">C</text>
+<polyline points="625,355 625,255" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="625,255 629.0,264.0 621.0,264.0" fill="#34465a" stroke="#34465a"/>
+<text x="625" y="375" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">M</text>
+<polyline points="715,222 735,222 735,262 755,262" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="755,262 746.0,266.0 746.0,258.0" fill="#34465a" stroke="#34465a"/>
+<text x="732" y="183" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Оценка</text>
+<polyline points="845,65 845,230" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="845,230 841.0,221.0 849.0,221.0" fill="#34465a" stroke="#34465a"/>
+<text x="845" y="53" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">C</text>
+<polyline points="845,355 845,295" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="845,295 849.0,304.0 841.0,304.0" fill="#34465a" stroke="#34465a"/>
+<text x="845" y="375" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">M</text>
+<polyline points="20,142 95,142" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="95,142 86.0,146.0 86.0,138.0" fill="#34465a" stroke="#34465a"/>
+<text x="40" y="125" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">I</text>
+<polyline points="935,262 985,262" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="985,262 976.0,266.0 976.0,258.0" fill="#34465a" stroke="#34465a"/>
+<text x="968" y="245" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">O</text>
+</svg></figure></p>
+<p><strong>Рисунок 5.</strong> A0 с автоматизацией расчётов и четырёх критериев приёмки. <a href="diagrams/03-after-decomposition.drawio">Исходник</a>. Требования FR-01…FR-12.</p>
+<table>
+<thead>
+<tr>
+<th>Признак</th>
+<th>До</th>
+<th>После</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Источник данных</td>
+<td>Таблица / описание, ручной перенос</td>
+<td>Генерация заказа по seed</td>
+</tr>
+<tr>
+<td>Обновление после шага</td>
+<td>Студент пересчитывает зависимые таблицы</td>
+<td>core пересчитывает, GameStore передаёт снимок UI</td>
+</tr>
+<tr>
+<td>Проверка</td>
+<td>После подготовки работы</td>
+<td>Отклик на действие; четыре критерия при сдаче</td>
+</tr>
+<tr>
+<td>Источники ошибок</td>
+<td>Арифметика, перенос, выбор стратегии</td>
+<td>Выбор стратегии, понимание критериев; возможны дефекты модели</td>
+</tr>
+<tr>
+<td>Число крупных функций</td>
+<td>4</td>
+<td>4; внутри расчёта автоматизированы 4 метода</td>
+</tr>
+</tbody>
+</table>
+<p>Уменьшение числа действий и времени нужно измерять на одинаковом задании: фиксировать длительность, число ручных пересчётов и ошибок у сопоставимых групп. В проекте нет оснований заявлять конкретное ускорение. Преподаватель продолжает проверять объяснение выбора, поскольку успешная терраса сама по себе не доказывает понимание методов.</p><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>9</span></footer></section><section class="sheet"><h2>6. Архитектура</h2>
+<h3>6.1. C4: контекст и контейнеры</h3>
+<p><figure style="height:190.00pt"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="400" viewBox="0 0 1000 400">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#34465a"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10" fill="white" stroke="#34465a"/></marker></defs>
+<rect width="1000" height="400" fill="white"/>
+<text x="24" y="28" font-family="Arial" font-size="19" font-weight="bold" fill="#182c40">C4 L1 — контекст системы</text>
+<rect x="30" y="140" width="200" height="100" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="130.0" y="181.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Игрок</text>
+<text x="130.0" y="199.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Студент</text>
+<rect x="370" y="110" width="280" height="150" rx="0" fill="#dcefe9" stroke="#34465a" stroke-width="1.5" />
+<text x="510.0" y="176.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >ОПТИМА // ТЕТИС-7</text>
+<text x="510.0" y="194.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Игровая обучающая система</text>
+<rect x="770" y="50" width="200" height="110" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="870.0" y="96.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Преподаватель</text>
+<text x="870.0" y="114.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Ручной разбор в браузере</text>
+<rect x="770" y="280" width="200" height="100" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="870.0" y="321.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >GitHub Pages</text>
+<text x="870.0" y="339.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Статическая публикация</text>
+<rect x="35" y="295" width="605" height="75" rx="0" fill="#fff5df" stroke="#34465a" stroke-width="1.5" />
+<text x="337.5" y="323.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Граница: локальная одиночная игра.</text>
+<text x="337.5" y="341.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Кабинет преподавателя и сервер рейтинга — план развития.</text>
+<polyline points="230,190 370,190" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="370,190 361.0,194.0 361.0,186.0" fill="#34465a" stroke="#34465a"/>
+<text x="300" y="165" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Решения и отклик</text>
+<text x="300" y="181" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">HTML / SVG</text>
+<polyline points="770,105 650,140" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="650,140 657.52,133.64 659.76,141.32" fill="#34465a" stroke="#34465a"/>
+<text x="705" y="80" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Демонстрация</text>
+<text x="705" y="96" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">HTML</text>
+<polyline points="770,325 650,230" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="650,230 659.5392241976181,232.45014320144298 654.5736006426937,238.7225097971371" fill="#34465a" stroke="#34465a"/>
+<text x="730" y="260" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Загрузка сайта</text>
+<text x="730" y="276" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">HTTPS</text>
+</svg></figure></p>
+<p><strong>Рисунок 6.</strong> Игрок и преподаватель используют одну локальную игру; отдельной преподавательской подсистемы нет. GitHub Pages доставляет статические ресурсы. <a href="diagrams/04-c4-context.drawio">Исходник</a>. FR-01, FR-18; NFR-03, NFR-07.</p>
+<p><figure style="height:190.00pt"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="460" viewBox="0 0 1000 460">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#34465a"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10" fill="white" stroke="#34465a"/></marker></defs>
+<rect width="1000" height="460" fill="white"/>
+<text x="24" y="28" font-family="Arial" font-size="19" font-weight="bold" fill="#182c40">C4 L2 — контейнеры и технологии</text>
+<rect x="30" y="75" width="940" height="340" rx="0" fill="#ffffff" stroke="#34465a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="40" y="97" text-anchor="start" font-family="Arial" font-size="14" fill="#182c40" >Компьютер игрока / браузер</text>
+<rect x="100" y="155" width="360" height="135" rx="0" fill="#dcefe9" stroke="#34465a" stroke-width="1.5" />
+<text x="280.0" y="195.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Веб-приложение ОПТИМА</text>
+<text x="280.0" y="213.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >TypeScript → JavaScript</text>
+<text x="280.0" y="231.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >HTML + SVG + CSS</text>
+<text x="280.0" y="249.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >UI, состояние, вычисления в одном процессе</text>
+<rect x="660" y="155" width="245" height="135" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="782.5" y="204.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Локальное хранилище</text>
+<text x="782.5" y="222.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Web Storage / JSON</text>
+<text x="782.5" y="240.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Мета-прогресс</text>
+<rect x="100" y="325" width="360" height="65" rx="0" fill="#fff5df" stroke="#34465a" stroke-width="1.5" />
+<text x="280.0" y="357.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >GitHub Pages: файлы dist/</text>
+<polyline points="460,220 660,220" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="660,220 651.0,224.0 651.0,216.0" fill="#34465a" stroke="#34465a"/>
+<text x="560" y="195" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Чтение / запись JSON</text>
+<text x="560" y="211" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">localStorage API</text>
+<polyline points="280,325 280,290" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="280,290 284.0,299.0 276.0,299.0" fill="#34465a" stroke="#34465a"/>
+<text x="355" y="313" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">HTTPS GET</text>
+</svg></figure></p>
+<p><strong>Рисунок 7.</strong> Веб-приложение и локальное хранилище; протоколы — HTTPS и Web Storage API. <a href="diagrams/05-c4-containers.drawio">Исходник</a>. FR-12; NFR-03, NFR-04.</p>
+<p>Vite собирает TypeScript в браузерные ресурсы. Приложение не обращается к отдельному вычислительному сервису и базе данных: все алгоритмы исполняются в основном потоке браузера. GitHub Actions выполняет проверки и собирает <code>dist/</code>, который затем публикуется на Pages. Поэтому статический хост является средой доставки, а не сервером расчётов.</p>
+<p>Web Storage хранит мета-прогресс конкретного origin. Сохранение не переносится автоматически между браузерами и устройствами. Исчезновение localStorage не должно препятствовать новой кампании, но текущая попытка после перезагрузки не восстанавливается. Эти свойства должны быть понятны пользователю до ухода со страницы.</p><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>10</span></footer></section><section class="sheet"><h3>6.2. C4: компоненты и проектные решения</h3>
+<p><figure style="height:307.07pt"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#34465a"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10" fill="white" stroke="#34465a"/></marker></defs>
+<rect width="1000" height="620" fill="white"/>
+<text x="24" y="28" font-family="Arial" font-size="19" font-weight="bold" fill="#182c40">C4 L3 — компоненты веб-приложения</text>
+<rect x="20" y="50" width="960" height="545" rx="0" fill="#ffffff" stroke="#34465a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="30" y="72" text-anchor="start" font-family="Arial" font-size="14" fill="#182c40" >Контейнер: веб-приложение ОПТИМА</text>
+<rect x="50" y="110" width="230" height="110" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="165.0" y="147.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >UI</text>
+<text x="165.0" y="165.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >App, screens, SVG</text>
+<text x="165.0" y="183.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >ui/**</text>
+<rect x="390" y="110" width="230" height="110" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="505.0" y="147.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >GameStore</text>
+<text x="505.0" y="165.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Оркестрация действий</text>
+<text x="505.0" y="183.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >state/store.ts</text>
+<rect x="735" y="110" width="215" height="110" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="842.5" y="147.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Persistence</text>
+<text x="842.5" y="165.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >JSON / Web Storage</text>
+<text x="842.5" y="183.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >state/persistence.ts</text>
+<rect x="50" y="360" width="230" height="110" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="165.0" y="397.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Terrain + orders</text>
+<text x="165.0" y="415.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Генерация seed</text>
+<text x="165.0" y="433.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >core/terrain.ts, orders.ts</text>
+<rect x="390" y="360" width="230" height="140" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="505.0" y="412.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Методы</text>
+<text x="505.0" y="430.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >cartographer.ts, aco.ts</text>
+<text x="505.0" y="448.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >geologist.ts, annealing.ts</text>
+<rect x="735" y="360" width="215" height="140" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="842.5" y="412.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Validation + economy</text>
+<text x="842.5" y="430.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >progression</text>
+<text x="842.5" y="448.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >core/**</text>
+<polyline points="280,145 390,145" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="390,145 381.0,149.0 381.0,141.0" fill="#34465a" stroke="#34465a"/>
+<text x="335" y="128" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Действия / TS</text>
+<polyline points="390,195 280,195" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="280,195 289.0,191.0 289.0,199.0" fill="#34465a" stroke="#34465a"/>
+<text x="335" y="180" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">UiSnapshot / TS</text>
+<polyline points="620,165 735,165" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="735,165 726.0,169.0 726.0,161.0" fill="#34465a" stroke="#34465a"/>
+<text x="680" y="145" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Мета-прогресс / TS</text>
+<polyline points="430,220 430,280 165,280 165,360" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="165,360 161.0,351.0 169.0,351.0" fill="#34465a" stroke="#34465a"/>
+<text x="270" y="270" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Генерация / TS</text>
+<polyline points="505,220 505,360" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="505,360 501.0,351.0 509.0,351.0" fill="#34465a" stroke="#34465a"/>
+<text x="555" y="295" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Шаги / TS</text>
+<polyline points="580,220 580,280 840,280 840,360" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="840,360 836.0,351.0 844.0,351.0" fill="#34465a" stroke="#34465a"/>
+<text x="760" y="270" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Приёмка / TS</text>
+</svg></figure></p>
+<p><strong>Рисунок 8.</strong> Внутренние компоненты браузерного приложения и вызовы TypeScript. <a href="diagrams/06-c4-components.drawio">Исходник</a>. FR-03…FR-15; NFR-02, NFR-06.</p>
+<p><strong>ADR-01 — детерминированное ядро.</strong> <code>core</code> содержит генератор мира, методы, экономику и валидацию. Оно получает данные и RNG аргументами и возвращает состояние / результат без DOM. Это позволяет воспроизводить сложные заказы и тестировать формулы отдельно от интерфейса.</p>
+<p><strong>ADR-02 — единый оркестратор.</strong> <code>GameStore</code> управляет бюджетом, порядком этапов и уведомлением подписчиков. <code>subscribe</code> немедленно выдаёт текущий снимок, <code>emit</code> передаёт следующие. Отрисовка не является источником истины для результата. Существующий store крупнее рекомендуемого в AGENTS.md модуля; его разбиение по действиям этапов предусмотрено планом, без изменения публичного поведения.</p>
+<p><strong>ADR-03 — HTML и SVG.</strong> Интерактивные схемы рисуются SVG, остальная оболочка — DOM/CSS. Canvas и сторонний графический движок для прототипа не нужны. При этом интерактивный SVG требует отдельной работы для клавиатуры и чтения экранным диктором.</p>
+<p><strong>ADR-04 — разные контракты методов.</strong> Сужение возвращает области, ACO — путь, Пиявский — пробы, отжиг — раскладку. Текущий код использует именованные функции и типы, а не общий <code>Optimizer.solve</code>. Для будущей замены алгоритмов предлагается адаптер <code>StageSolver&lt;Input, Params, State, Result&gt;</code> с <code>init</code> и <code>step</code>, где RNG передаётся явно. Адаптер пока не реализован; одинаковая сигнатура не должна скрывать различия результатов.</p>
+<p><strong>ADR-05 — постепенное развитие сервиса.</strong> Кабинет преподавателя потребует отдельной модели сценария и результатов. Он не добавляется на диаграммы действующей архитектуры как уже существующий контейнер. Сначала нужен локальный формат отчёта и сопоставимый солвер, затем — решение о сервере, идентификаторах и хранении данных учащихся.</p><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>11</span></footer></section><section class="sheet"><h2>7. UML</h2>
+<h3>7.1. Структурная диаграмма классов и интерфейсов</h3>
+<p><figure style="height:376.41pt"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="760" viewBox="0 0 1000 760">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#34465a"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10" fill="white" stroke="#34465a"/></marker></defs>
+<rect width="1000" height="760" fill="white"/>
+<text x="24" y="28" font-family="Arial" font-size="19" font-weight="bold" fill="#182c40">UML — классы и типы предметной области</text>
+<rect x="340" y="70" width="320" height="165" rx="0" fill="#dcefe9" stroke="#34465a" stroke-width="1.5" />
+<text x="500.0" y="107.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >GameStore</text>
+<line x1="340" y1="119.5" x2="660" y2="119.5" stroke="#34465a"/>
+<text x="500.0" y="143.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >- state: GameState</text>
+<text x="500.0" y="161.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >+ getSnapshot(): UiSnapshot</text>
+<text x="500.0" y="179.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >+ drillAt(s): void</text>
+<text x="500.0" y="197.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >+ finishAnnealing(): void</text>
+<rect x="340" y="330" width="320" height="160" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="500.0" y="365.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >«interface» GameState</text>
+<line x1="340" y1="377.0" x2="660" y2="377.0" stroke="#34465a"/>
+<text x="500.0" y="401.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >screen: Screen</text>
+<text x="500.0" y="419.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >activeOrder: OrderPublicState | null</text>
+<text x="500.0" y="437.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >truth: OrderGroundTruth | null</text>
+<text x="500.0" y="455.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >known: KnownPoint[]</text>
+<rect x="20" y="535" width="275" height="145" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="157.5" y="571.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >«interface» OrderPublicState</text>
+<line x1="20" y1="583.5" x2="295" y2="583.5" stroke="#34465a"/>
+<text x="157.5" y="607.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >seed: number; tier: Tier</text>
+<text x="157.5" y="625.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >B, F, L, W: number</text>
+<text x="157.5" y="643.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >zone; targetEnergy</text>
+<rect x="365" y="555" width="270" height="150" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="500.0" y="594.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >«interface» OrderGroundTruth</text>
+<line x1="365" y1="606.0" x2="635" y2="606.0" stroke="#34465a"/>
+<text x="500.0" y="630.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >costField: number[][]</text>
+<text x="500.0" y="648.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >pathCurve: Point2D[]</text>
+<text x="500.0" y="666.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >s_true, f_min, L_path</text>
+<rect x="710" y="535" width="270" height="145" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="845.0" y="571.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >«interface» AnnealingState</text>
+<line x1="710" y1="583.5" x2="980" y2="583.5" stroke="#34465a"/>
+<text x="845.0" y="607.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >modules: PlacedModule[]</text>
+<text x="845.0" y="625.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >temperature: number</text>
+<text x="845.0" y="643.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >currentEnergy: number</text>
+<rect x="710" y="85" width="270" height="140" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="845.0" y="128.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >«interface» UiSnapshot</text>
+<line x1="710" y1="140.0" x2="980" y2="140.0" stroke="#34465a"/>
+<text x="845.0" y="164.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >GameState без truth</text>
+<text x="845.0" y="182.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >truth: null до проверки</text>
+<polyline points="500,235 500,330" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="500,330 496.0,321.0 504.0,321.0" fill="#34465a" stroke="#34465a"/>
+<text x="500.0" y="274.5" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">1 хранит 1</text>
+<polyline points="660,145 710,145" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="710,145 701.0,149.0 701.0,141.0" fill="#34465a" stroke="#34465a"/>
+<text x="685.0" y="137.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">возвращает</text>
+<polyline points="340,430 155,430 155,535" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="155,535 151.0,526.0 159.0,526.0" fill="#34465a" stroke="#34465a"/>
+<text x="230" y="412" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">1 → 0..1</text>
+<polyline points="500,490 500,555" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="500,555 496.0,546.0 504.0,546.0" fill="#34465a" stroke="#34465a"/>
+<text x="500.0" y="514.5" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">1 → 0..1</text>
+<polyline points="660,430 845,430 845,535" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="845,535 841.0,526.0 849.0,526.0" fill="#34465a" stroke="#34465a"/>
+<text x="780" y="412" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">1 → 0..1</text>
+</svg></figure></p>
+<p><strong>Рисунок 9.</strong> Реальный класс GameStore и TypeScript-интерфейсы состояния, контракта, скрытых данных и раскладки. <a href="diagrams/07-uml-classes.drawio">Исходник</a>. FR-01, FR-10…FR-13; NFR-06.</p>
+<p><code>GameStore</code> владеет одним <code>GameState</code>. Активный заказ, скрытая истина и раскладка могут отсутствовать, поэтому их кратность 0..1. Во время кампании состояние также хранит списки клеток, интервалов, известных проб и построенных террас. На рисунке показаны ключевые поля, а не полная копия <code>types.ts</code>.</p>
+<p><code>OrderPublicState</code> задаёт условия, которые игрок вправе видеть: seed, тир, бюджет, геометрию зоны, g0 и целевую энергию. <code>OrderGroundTruth</code> хранит скрытое поле и контрольные значения. Их разделение предупреждает случайное отображение ответа до сдачи. <code>UiSnapshot</code> является производным типом, а не отдельной базой данных.</p>
+<p>Интерфейсы описывают данные и исчезают при компиляции TypeScript. Их нельзя интерпретировать как отдельные серверные службы или объекты авторизации. Чистые функции методов связаны с этими типами через параметры и результаты; они не являются подклассами общего решателя.</p>
+<p>Публичный доступ к снимку не означает полной неизменяемости: <code>getUiSnapshot</code> не выполняет глубокое копирование всего графа объектов. Поэтому UI должен соблюдать соглашение «читать снимок, изменять через действия store». Для усиления границы в будущем нужны <code>Readonly</code>-типы и тест на отсутствие мутаций со стороны представления.</p><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>12</span></footer></section><section class="sheet"><h3>7.2. Структурная диаграмма объектов</h3>
+<p><figure style="height:292.21pt"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="590" viewBox="0 0 1000 590">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#34465a"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10" fill="white" stroke="#34465a"/></marker></defs>
+<rect width="1000" height="590" fill="white"/>
+<text x="24" y="28" font-family="Arial" font-size="19" font-weight="bold" fill="#182c40">UML — пример объектов перед бурением</text>
+<rect x="35" y="95" width="280" height="155" rx="0" fill="#dcefe9" stroke="#34465a" stroke-width="1.5" />
+<text x="175.0" y="145.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" text-decoration="underline">store : GameStore</text>
+<line x1="35" y1="157.5" x2="315" y2="157.5" stroke="#34465a"/>
+<text x="175.0" y="181.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >state = session</text>
+<text x="175.0" y="199.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >screen = GEOLOGIST</text>
+<rect x="385" y="95" width="280" height="170" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="525.0" y="135.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" text-decoration="underline">session : GameState</text>
+<line x1="385" y1="147.0" x2="665" y2="147.0" stroke="#34465a"/>
+<text x="525.0" y="171.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >B_rem = 90</text>
+<text x="525.0" y="189.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >boreholes = 2</text>
+<text x="525.0" y="207.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >s_best = 35; f_best = 18</text>
+<text x="525.0" y="225.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >keptD_j = [segment]</text>
+<rect x="730" y="95" width="240" height="170" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="850.0" y="144.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" text-decoration="underline">order : OrderPublicState</text>
+<line x1="730" y1="156.0" x2="970" y2="156.0" stroke="#34465a"/>
+<text x="850.0" y="180.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >W = 100; L = 2</text>
+<text x="850.0" y="198.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >B = 152; F = 30</text>
+<text x="850.0" y="216.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >tier = 1</text>
+<rect x="385" y="380" width="280" height="125" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="525.0" y="424.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" text-decoration="underline">segment : Interval</text>
+<line x1="385" y1="436.5" x2="665" y2="436.5" stroke="#34465a"/>
+<text x="525.0" y="460.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >x0 = 25; x1 = 60</text>
+<rect x="35" y="385" width="280" height="120" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="175.0" y="418.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" text-decoration="underline">view : UiSnapshot</text>
+<line x1="35" y1="430.0" x2="315" y2="430.0" stroke="#34465a"/>
+<text x="175.0" y="454.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >truth = null</text>
+<text x="175.0" y="472.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >screen = GEOLOGIST</text>
+<rect x="730" y="390" width="240" height="115" rx="0" fill="#fff5df" stroke="#34465a" stroke-width="1.5" />
+<text x="850.0" y="438.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Учебный пример значений;</text>
+<text x="850.0" y="456.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >не результат конкретного seed.</text>
+<polyline points="315,175 385,175" fill="none" stroke="#34465a" stroke-width="1.5" />
+<text x="350.0" y="167.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">state</text>
+<polyline points="665,175 730,175" fill="none" stroke="#34465a" stroke-width="1.5" />
+<text x="697.5" y="167.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">activeOrder</text>
+<polyline points="525,265 525,380" fill="none" stroke="#34465a" stroke-width="1.5" />
+<text x="525.0" y="314.5" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">keptD_j[0]</text>
+<polyline points="175,250 175,385" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="175,385 171.0,376.0 179.0,376.0" fill="#34465a" stroke="#34465a"/>
+<text x="175.0" y="309.5" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">getSnapshot()</text>
+</svg></figure></p>
+<p><strong>Рисунок 10.</strong> Иллюстративный снимок перед очередным бурением. Значения выбраны для объяснения структуры и не являются протоколом запуска конкретного seed. <a href="diagrams/08-uml-objects.drawio">Исходник</a>. FR-07…FR-09, FR-13.</p>
+<p>На диаграмме <code>store</code> связан с <code>session</code>, активным <code>order</code> и оставленным <code>segment</code>. У интервала есть две границы; он не обязан охватывать всю трассу. В реальном состоянии таких интервалов может быть несколько, и они могут быть несвязными.</p>
+<p>В примере остаток бюджета равен 90 при монтаже F = 30, уже выполнены две пробы. Следующая операция должна учитывать цену новой скважины и ширину оставленных отрезков. Если пользователь укажет s вне [25;60], функция должна вернуть ошибку без успешного измерения. Этот пример показывает, почему ограничение области должно передаваться непосредственно в Геолога.</p>
+<p>Снимок <code>view</code> имеет <code>truth = null</code>, хотя внутри store скрытая истина существует. Объектная схема показывает наблюдаемость данных, а C4 — компоненты приложения; таким образом, две нотации не дублируют друг друга.</p>
+<p>Пример используется для обсуждения инвариантов: размерности W и s согласованы; выбранный отрезок имеет положительную длину; известные пробы принадлежат допустимым отрезкам; результат бурения обновляет бюджет, лучшую точку и список характеристик согласованно. Полноценная проверка численных инвариантов должна находиться в ядре и тестах, а не зависеть от наличия подсказки в UI.</p><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>13</span></footer></section><section class="sheet"><h3>7.3. Поведенческая диаграмма последовательности</h3>
+<p><figure style="height:416.03pt"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="840" viewBox="0 0 1000 840">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#34465a"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10" fill="white" stroke="#34465a"/></marker></defs>
+<rect width="1000" height="840" fill="white"/>
+<text x="24" y="28" font-family="Arial" font-size="19" font-weight="bold" fill="#182c40">UML — последовательность полного заказа</text>
+<rect x="15" y="55" width="150" height="55" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="90.0" y="82.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Игрок</text>
+<rect x="205" y="55" width="150" height="55" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="280.0" y="82.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >UI</text>
+<rect x="425" y="55" width="150" height="55" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="500.0" y="82.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >GameStore</text>
+<rect x="635" y="55" width="150" height="55" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="710.0" y="82.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >core</text>
+<rect x="835" y="55" width="150" height="55" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="910.0" y="82.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Persistence</text>
+<polyline points="90,110 90,810" fill="none" stroke="#34465a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="90.0" y="452.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke"></text>
+<polyline points="280,110 280,810" fill="none" stroke="#34465a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="280.0" y="452.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke"></text>
+<polyline points="500,110 500,810" fill="none" stroke="#34465a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="500.0" y="452.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke"></text>
+<polyline points="710,110 710,810" fill="none" stroke="#34465a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="710.0" y="452.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke"></text>
+<polyline points="910,110 910,810" fill="none" stroke="#34465a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="910.0" y="452.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke"></text>
+<polyline points="90,145 280,145" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="280,145 271.0,149.0 271.0,141.0" fill="#34465a" stroke="#34465a"/>
+<text x="185.0" y="138" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Выбрать контракт</text>
+<polyline points="280,179 500,179" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="500,179 491.0,183.0 491.0,175.0" fill="#34465a" stroke="#34465a"/>
+<text x="390.0" y="172" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">selectOrder(id)</text>
+<polyline points="500,213 710,213" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="710,213 701.0,217.0 701.0,209.0" fill="#34465a" stroke="#34465a"/>
+<text x="605.0" y="206" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">generateOrderPair(seed, tier)</text>
+<polyline points="710,247 500,247" fill="none" stroke="#34465a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<polygon points="500,247 509.0,243.0 509.0,251.0" fill="#34465a" stroke="#34465a"/>
+<text x="605.0" y="240" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">publicOrder + truth</text>
+<polyline points="90,281 280,281" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="280,281 271.0,285.0 271.0,277.0" fill="#34465a" stroke="#34465a"/>
+<text x="185.0" y="274" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Зонды, области, маяки</text>
+<polyline points="280,315 500,315" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="500,315 491.0,319.0 491.0,311.0" fill="#34465a" stroke="#34465a"/>
+<text x="390.0" y="308" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Действия Картографа / ACO</text>
+<polyline points="500,349 710,349" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="710,349 701.0,353.0 701.0,345.0" fill="#34465a" stroke="#34465a"/>
+<text x="605.0" y="342" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">playerNarrow / stepAco</text>
+<polyline points="500,383 710,383" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="710,383 701.0,387.0 701.0,379.0" fill="#34465a" stroke="#34465a"/>
+<text x="605.0" y="376" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">unrollPathTo1D → D_j, f(s)</text>
+<polyline points="90,417 280,417" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="280,417 271.0,421.0 271.0,413.0" fill="#34465a" stroke="#34465a"/>
+<text x="185.0" y="410" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Участки и точки бурения</text>
+<polyline points="280,451 500,451" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="500,451 491.0,455.0 491.0,447.0" fill="#34465a" stroke="#34465a"/>
+<text x="390.0" y="444" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">proceedToGeologist / drillAt</text>
+<polyline points="500,485 710,485" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="710,485 701.0,489.0 701.0,481.0" fill="#34465a" stroke="#34465a"/>
+<text x="605.0" y="478" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">seedEndpoints / playerDrill</text>
+<polyline points="90,519 280,519" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="280,519 271.0,523.0 271.0,515.0" fill="#34465a" stroke="#34465a"/>
+<text x="185.0" y="512" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Температура, LOCK, шаг</text>
+<polyline points="280,553 500,553" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="500,553 491.0,557.0 491.0,549.0" fill="#34465a" stroke="#34465a"/>
+<text x="390.0" y="546" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">runAnnealStep / finishAnnealing</text>
+<polyline points="500,587 710,587" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="710,587 701.0,591.0 701.0,583.0" fill="#34465a" stroke="#34465a"/>
+<text x="605.0" y="580" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">annealStep / validateOrder</text>
+<polyline points="710,621 500,621" fill="none" stroke="#34465a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<polygon points="500,621 509.0,617.0 509.0,625.0" fill="#34465a" stroke="#34465a"/>
+<text x="605.0" y="614" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">ValidationResult</text>
+<polyline points="90,655 280,655" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="280,655 271.0,659.0 271.0,651.0" fill="#34465a" stroke="#34465a"/>
+<text x="185.0" y="648" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Зафиксировать результат</text>
+<polyline points="280,689 500,689" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="500,689 491.0,693.0 491.0,685.0" fill="#34465a" stroke="#34465a"/>
+<text x="390.0" y="682" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">confirmValidationResult</text>
+<polyline points="500,723 910,723" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="910,723 901.0,727.0 901.0,719.0" fill="#34465a" stroke="#34465a"/>
+<text x="705.0" y="716" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">savePersistedMeta(JSON)</text>
+<polyline points="500,757 280,757" fill="none" stroke="#34465a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<polygon points="280,757 289.0,753.0 289.0,761.0" fill="#34465a" stroke="#34465a"/>
+<text x="390.0" y="750" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">UiSnapshot: RESULT</text>
+</svg></figure></p>
+<p><strong>Рисунок 11.</strong> Сценарий от выбора контракта до сохранения результата. <a href="diagrams/09-uml-sequence.drawio">Исходник</a>. FR-01…FR-12.</p>
+<p>Сплошные сообщения обозначают действия и вызовы, пунктирные — показанные на схеме возвраты. Несколько повторяющихся действий Картографа, бурения и отжига сведены в группы сообщений. Инициализация localStorage происходит при создании начального состояния; здесь показана финальная запись после подтверждения.</p>
+<p>Валидация координат и ресурсов выполняется внутри соответствующих операций core/store до изменения результата. Например, <code>playerDrill</code> сообщает ошибку для запрещённой точки или недостаточного бюджета. После <code>validateOrder</code> игрок видит причины отказа и только затем подтверждает начисление. Проверка не должна автоматически превращаться в успех при закрытии экрана.</p><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>14</span></footer></section><section class="sheet"><h3>7.4. Поведенческая диаграмма состояний</h3>
+<p><figure style="height:366.50pt"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="740" viewBox="0 0 1000 740">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#34465a"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10" fill="white" stroke="#34465a"/></marker></defs>
+<rect width="1000" height="740" fill="white"/>
+<text x="24" y="28" font-family="Arial" font-size="19" font-weight="bold" fill="#182c40">UML — состояния игрового заказа</text>
+<ellipse cx="47.0" cy="92.0" rx="12.0" ry="12.0" fill="#34465a" stroke="#34465a" stroke-width="1.5"/>
+<text x="47.0" y="92.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" ></text>
+<rect x="110" y="65" width="200" height="80" rx="12" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="210.0" y="105.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >WORKSHOP</text>
+<rect x="430" y="65" width="200" height="80" rx="12" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="530.0" y="105.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >ORDER_CARD</text>
+<rect x="750" y="65" width="200" height="80" rx="12" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="850.0" y="105.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >CARTOGRAPHER</text>
+<rect x="750" y="275" width="200" height="80" rx="12" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="850.0" y="315.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >PRUNE</text>
+<rect x="430" y="275" width="200" height="80" rx="12" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="530.0" y="315.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >GEOLOGIST</text>
+<rect x="110" y="275" width="200" height="80" rx="12" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="210.0" y="315.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >ANNEALING</text>
+<rect x="110" y="510" width="200" height="80" rx="12" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="210.0" y="550.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >VALIDATION</text>
+<rect x="430" y="510" width="200" height="80" rx="12" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="530.0" y="550.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >RESULT</text>
+<rect x="665" y="505" width="300" height="115" rx="0" fill="#fff5df" stroke="#34465a" stroke-width="1.5" />
+<text x="815.0" y="535.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Зонды, бурение и шаги отжига —</text>
+<text x="815.0" y="553.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >действия внутри состояния.</text>
+<text x="815.0" y="571.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Возврат в мастерскую доступен</text>
+<text x="815.0" y="589.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >из экспедиции; попытка сбрасывается.</text>
+<polyline points="59,92 110,105" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="110,105 100.29085436172312,106.6530247955579 102.26688400239004,98.90090851294154" fill="#34465a" stroke="#34465a"/>
+<text x="84.5" y="90.5" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke"></text>
+<polyline points="310,105 430,105" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="430,105 421.0,109.0 421.0,101.0" fill="#34465a" stroke="#34465a"/>
+<text x="370.0" y="97.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">selectOrder</text>
+<polyline points="630,105 750,105" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="750,105 741.0,109.0 741.0,101.0" fill="#34465a" stroke="#34465a"/>
+<text x="690.0" y="97.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">startOrderExpedition</text>
+<polyline points="850,145 850,275" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="850,275 846.0,266.0 854.0,266.0" fill="#34465a" stroke="#34465a"/>
+<text x="815" y="205" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">finishCartographer</text>
+<text x="815" y="221" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">[трасса и D_j есть]</text>
+<polyline points="750,315 630,315" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="630,315 639.0,311.0 639.0,319.0" fill="#34465a" stroke="#34465a"/>
+<text x="690" y="300" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">proceedToGeologist</text>
+<polyline points="430,315 310,315" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="310,315 319.0,311.0 319.0,319.0" fill="#34465a" stroke="#34465a"/>
+<text x="370" y="300" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">finishGeologist</text>
+<polyline points="210,355 210,510" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="210,510 206.0,501.0 214.0,501.0" fill="#34465a" stroke="#34465a"/>
+<text x="300" y="425" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">finishAnnealing</text>
+<text x="300" y="441" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">/ validateOrder</text>
+<polyline points="310,550 430,550" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="430,550 421.0,554.0 421.0,546.0" fill="#34465a" stroke="#34465a"/>
+<text x="375" y="535" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">confirmValidationResult</text>
+<polyline points="530,590 530,690 65,690 65,170 210,170 210,145" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="210,145 214.0,154.0 206.0,154.0" fill="#34465a" stroke="#34465a"/>
+<text x="300" y="680" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">finishResultToWorkshop</text>
+<polyline points="110,550 70,550 70,460 530,460 530,355" fill="none" stroke="#34465a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<polygon points="530,355 534.0,364.0 526.0,364.0" fill="#34465a" stroke="#34465a"/>
+<text x="560" y="430" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">retryFromValidation(GEOLOGIST)</text>
+<text x="560" y="446" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">[апгрейд, провал, !retryUsed]</text>
+<polyline points="110,530 90,530 90,370 130,370 130,355" fill="none" stroke="#34465a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<polygon points="130,355 134.0,364.0 126.0,364.0" fill="#34465a" stroke="#34465a"/>
+<text x="98" y="395" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">retry ANNEALING</text>
+</svg></figure></p>
+<p><strong>Рисунок 12.</strong> Экранные состояния и основной путь пользователя; пунктиром выделены возвраты по улучшению. <a href="diagrams/10-uml-states.drawio">Исходник</a>. FR-05…FR-14.</p>
+<p>Вместо отдельного экрана ACO встроен в <code>CARTOGRAPHER</code>. Состояние <code>PRUNE</code> служит фильтром отрезков трассы. <code>VALIDATION</code> показывает четыре проверки, <code>RESULT</code> — зафиксированный исход и награды. При этом <code>converged</code> Геолога не является обязательной защитой перехода к отжигу: действующий <code>finishGeologist</code> допускает сдачу с плохими пробами, а результат проверяется позже.</p>
+<p>Диаграмма описывает штатную навигацию UI. Не все методы store сейчас имеют строгую проверку текущего <code>screen</code>; поэтому наличие стрелки нельзя трактовать как доказанную защиту от произвольного вызова метода через код. Рефакторинг с явными guards относится к плану приёмки T-03.</p>
+<p>Неуспешная валидация допускает один возврат при установленном <code>validation_retry</code>. Возврат использует текущий бюджет. Уход в мастерскую сбрасывает попытку, а успешное подтверждение начисляет мета-прогресс. Отдельного восстановления незавершённого заказа после перезагрузки нет.</p><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>15</span></footer></section><section class="sheet"><h2>8. Данные и интерфейсы</h2>
+<h3>8.1. Модель данных и сохранение</h3>
+<table>
+<thead>
+<tr>
+<th>Сущность / тип</th>
+<th>Основные поля</th>
+<th>Жизненный цикл</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OrderPublicState</td>
+<td>seed, tier, B, F, W, L, zone, g0, requiredModules</td>
+<td>Условия активного контракта</td>
+</tr>
+<tr>
+<td>OrderGroundTruth</td>
+<td>suitabilityGrid, rockGrid, dragGrid, costField, pathCurve, s_true, f_min</td>
+<td>Скрытая модель мира; раскрывается при проверке</td>
+</tr>
+<tr>
+<td>GridCell</td>
+<td>id, границы, level, probed, rock, subRock, suitability</td>
+<td>Исследование и независимое сужение</td>
+</tr>
+<tr>
+<td>AcoState</td>
+<td>mode, beacons, edges, bestPathPoints, bestCost, pipeSurcharge</td>
+<td>Трассировка; результат используется дальше</td>
+</tr>
+<tr>
+<td>KnownPoint / IntervalState</td>
+<td>s, f / a, b, R, xStar</td>
+<td>Замеры Геолога и характеристики интервалов</td>
+</tr>
+<tr>
+<td>AnnealingState</td>
+<td>modules, temperature, currentEnergy, bestEnergy, recentLog</td>
+<td>Настройка террасы</td>
+</tr>
+<tr>
+<td>ValidationResult</td>
+<td>budget, accuracy, environment, layout, allPass</td>
+<td>Разбор и подтверждение</td>
+</tr>
+<tr>
+<td>PersistedMeta</td>
+<td>credits, xp, level, optimaVersion, upgrades, completedTerraces, orderIndex</td>
+<td>Между запусками игры</td>
+</tr>
+</tbody>
+</table>
+<p>Сохранение использует ключ <code>optima_tetis7_proto_v2</code>, значение — JSON. Пример минимального мета-прогресса:</p>
+<pre><code class="language-json">{
+  &quot;credits&quot;: 120,
+  &quot;xp&quot;: 0,
+  &quot;level&quot;: 1,
+  &quot;optimaVersion&quot;: &quot;v0.1&quot;,
+  &quot;upgrades&quot;: {},
+  &quot;completedTerraces&quot;: [],
+  &quot;orderIndex&quot;: 0
+}
+</code></pre>
+<p>Начальное состояние дополняет отсутствующие флаги улучшений значениями по умолчанию и вычисляет уровень / версию по XP. Пустое <code>upgrades</code> в примере означает отсутствие купленных улучшений, а не исчерпывающий формат штатной записи.</p>
+<p>Загрузчик перехватывает ошибки JSON и доступа к хранилищу, но проверяет структуру неполно: числовой тип сам по себе не гарантирует конечность и допустимый диапазон. Планируется схема валидации полей и миграций формата. Ошибка записи сейчас подавляется без сообщения пользователю; отображение состояния сохранения — отдельная доработка. Полный GameState не сериализуется, в том числе не сохраняется активная попытка и её скрытое поле.</p><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>16</span></footer></section><section class="sheet"><h3>8.2. Интерфейсы компонентов и макеты</h3>
+<table>
+<thead>
+<tr>
+<th>Интерфейс</th>
+<th>Вход</th>
+<th>Результат / эффект</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>generateOrderPair</td>
+<td>seed, tier, upgrades</td>
+<td>publicOrder и truth</td>
+</tr>
+<tr>
+<td>playerNarrow</td>
+<td>клетки, выбранные ID, K, параметры грунта</td>
+<td>Новый список независимых клеток</td>
+</tr>
+<tr>
+<td>stepAco</td>
+<td>AcoState, клетки, скрытая модель, RNG, число волн</td>
+<td>Обновлённые рёбра, путь и стоимость</td>
+</tr>
+<tr>
+<td>unrollPathTo1D</td>
+<td>путь, клетки, поле, зона, W</td>
+<td>D_j и контрольные параметры профиля</td>
+</tr>
+<tr>
+<td>playerDrill</td>
+<td>GeologistSlice, s, W, L, улучшения, evalFn</td>
+<td>Состояние и возможная ошибка</td>
+</tr>
+<tr>
+<td>annealStep</td>
+<td>раскладка, контекст, RNG</td>
+<td>Новая энергия, температура, переходы</td>
+</tr>
+<tr>
+<td>validateOrder</td>
+<td>агрегированные результаты этапов</td>
+<td>Четыре проверки и общий итог</td>
+</tr>
+<tr>
+<td>getSnapshot / subscribe</td>
+<td>состояние / обработчик</td>
+<td>UiSnapshot, функция отписки</td>
+</tr>
+</tbody>
+</table>
+<p>Это внутрипроцессные TypeScript-контракты. HTTP API, загрузка пользовательской математической функции и экспорт результата в текущей реализации отсутствуют.</p>
+<p><figure style="height:280.00pt"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#34465a"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10" fill="white" stroke="#34465a"/></marker></defs>
+<rect width="1000" height="650" fill="white"/>
+<text x="24" y="28" font-family="Arial" font-size="19" font-weight="bold" fill="#182c40">Схематические макеты экранов</text>
+<rect x="20" y="70" width="310" height="505" rx="0" fill="#ffffff" stroke="#34465a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="30" y="92" text-anchor="start" font-family="Arial" font-size="14" fill="#182c40" >Картограф + ACO</text>
+<rect x="35" y="115" width="280" height="50" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="175.0" y="140.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Заказ | бюджет | режим</text>
+<rect x="35" y="185" width="170" height="225" rx="0" fill="#dcefe9" stroke="#34465a" stroke-width="1.5" />
+<text x="120.0" y="270.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Карта SVG</text>
+<text x="120.0" y="288.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Клетки</text>
+<text x="120.0" y="306.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Маяки</text>
+<text x="120.0" y="324.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Трасса</text>
+<rect x="215" y="185" width="100" height="225" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="265.0" y="279.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Зонд</text>
+<text x="265.0" y="297.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Сужение</text>
+<text x="265.0" y="315.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Режим роя</text>
+<rect x="35" y="435" width="280" height="65" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="175.0" y="467.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >ОПТИМА: результат действия</text>
+<rect x="35" y="515" width="280" height="40" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="175.0" y="535.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Переход к следующему этапу</text>
+<rect x="350" y="70" width="310" height="505" rx="0" fill="#ffffff" stroke="#34465a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="360" y="92" text-anchor="start" font-family="Arial" font-size="14" fill="#182c40" >Геолог</text>
+<rect x="365" y="115" width="280" height="50" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="505.0" y="140.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Заказ | бюджет | режим</text>
+<rect x="365" y="185" width="170" height="225" rx="0" fill="#dcefe9" stroke="#34465a" stroke-width="1.5" />
+<text x="450.0" y="270.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Профиль SVG</text>
+<text x="450.0" y="288.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Пробы</text>
+<text x="450.0" y="306.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Миноранта</text>
+<text x="450.0" y="324.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Интервалы</text>
+<rect x="545" y="185" width="100" height="225" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="595.0" y="279.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Бурение</text>
+<text x="595.0" y="297.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Цена</text>
+<text x="595.0" y="315.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Разрыв</text>
+<rect x="365" y="435" width="280" height="65" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="505.0" y="467.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >ОПТИМА: результат действия</text>
+<rect x="365" y="515" width="280" height="40" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="505.0" y="535.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Переход к следующему этапу</text>
+<rect x="680" y="70" width="310" height="505" rx="0" fill="#ffffff" stroke="#34465a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="690" y="92" text-anchor="start" font-family="Arial" font-size="14" fill="#182c40" >Терраса 5×5</text>
+<rect x="695" y="115" width="280" height="50" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="835.0" y="140.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Заказ | бюджет | режим</text>
+<rect x="695" y="185" width="170" height="225" rx="0" fill="#dcefe9" stroke="#34465a" stroke-width="1.5" />
+<text x="780.0" y="270.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Сетка SVG</text>
+<text x="780.0" y="288.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Модули</text>
+<text x="780.0" y="306.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Связи</text>
+<text x="780.0" y="324.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >LOCK</text>
+<rect x="875" y="185" width="100" height="225" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="925.0" y="279.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Нагрев</text>
+<text x="925.0" y="297.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Шаг</text>
+<text x="925.0" y="315.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Журнал</text>
+<rect x="695" y="435" width="280" height="65" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="835.0" y="467.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >ОПТИМА: результат действия</text>
+<rect x="695" y="515" width="280" height="40" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="835.0" y="535.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Переход к следующему этапу</text>
+</svg></figure></p>
+<p><strong>Рисунок 13.</strong> Информационная структура экранов, а не снимки текущего интерфейса. <a href="diagrams/11-ui-wireframes.drawio">Исходник</a>. FR-03, FR-05, FR-09, FR-10, FR-15; NFR-05.</p>
+<p>Общая оболочка показывает заказ, ресурс, состояние этапа и сообщение ОПТИМЫ. Картографу нужны легенда грунта, выбор областей и управление колонией; Геологу — диапазоны, пробы и цена; Террасе — раскладка, температура и журнал принятия переходов. Числа и формулы инженерного режима дополняют понятные подписи.</p>
+<p>Целевая доработка доступности: альтернативный список клеток и модулей, управление стрелками / Enter, объявление сообщений через live region, фокус после перерисовки и обозначение состояния текстом. Требование «всё на одном экране» не должно препятствовать увеличению текста: для малых экранов и масштаба 200% допустима прокрутка. Проверка этих условий включается в ручную приёмку.</p><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>17</span></footer></section><section class="sheet"><h2>9. Игровой процесс</h2>
+<h3>9.1. Цель, игровой цикл и прогресс</h3>
+<p>Цель одного заказа — построить террасу, прошедшую четыре критерия. Игровой успех означает допустимость конкретного проекта в модели, а не доказанный глобальный оптимум. Цель кампании — выполнять более сложные контракты, открывать улучшения и повышать версию ОПТИМЫ.</p>
+<p><figure style="height:277.35pt"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#34465a"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10" fill="white" stroke="#34465a"/></marker></defs>
+<rect width="1000" height="560" fill="white"/>
+<text x="24" y="28" font-family="Arial" font-size="19" font-weight="bold" fill="#182c40">Игровой и учебный цикл</text>
+<rect x="30" y="95" width="250" height="95" rx="0" fill="#dcefe9" stroke="#34465a" stroke-width="1.5" />
+<text x="155.0" y="142.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Заказ и цель</text>
+<rect x="375" y="95" width="250" height="95" rx="0" fill="#dcefe9" stroke="#34465a" stroke-width="1.5" />
+<text x="500.0" y="142.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Решение игрока</text>
+<rect x="720" y="95" width="250" height="95" rx="0" fill="#dcefe9" stroke="#34465a" stroke-width="1.5" />
+<text x="845.0" y="142.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Измерение и отклик</text>
+<rect x="720" y="355" width="250" height="95" rx="0" fill="#dcefe9" stroke="#34465a" stroke-width="1.5" />
+<text x="845.0" y="402.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Проверка 4 критериев</text>
+<rect x="375" y="355" width="250" height="95" rx="0" fill="#dcefe9" stroke="#34465a" stroke-width="1.5" />
+<text x="500.0" y="402.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Разбор ошибок</text>
+<rect x="30" y="355" width="250" height="95" rx="0" fill="#dcefe9" stroke="#34465a" stroke-width="1.5" />
+<text x="155.0" y="402.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >XP, улучшения, новый тир</text>
+<polyline points="280,142 375,142" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="375,142 366.0,146.0 366.0,138.0" fill="#34465a" stroke="#34465a"/>
+<text x="327.5" y="134.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke"></text>
+<polyline points="625,142 720,142" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="720,142 711.0,146.0 711.0,138.0" fill="#34465a" stroke="#34465a"/>
+<text x="672.5" y="134.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke"></text>
+<polyline points="845,190 845,355" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="845,355 841.0,346.0 849.0,346.0" fill="#34465a" stroke="#34465a"/>
+<text x="845.0" y="264.5" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Все этапы</text>
+<polyline points="720,403 625,403" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="625,403 634.0,399.0 634.0,407.0" fill="#34465a" stroke="#34465a"/>
+<text x="672.5" y="395.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke"></text>
+<polyline points="375,403 280,403" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="280,403 289.0,399.0 289.0,407.0" fill="#34465a" stroke="#34465a"/>
+<text x="327.5" y="395.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke"></text>
+<polyline points="155,355 155,190" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="155,190 159.0,199.0 151.0,199.0" fill="#34465a" stroke="#34465a"/>
+<text x="155.0" y="264.5" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Следующий заказ</text>
+<polyline points="845,95 845,50 500,50 500,95" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="500,95 496.0,86.0 504.0,86.0" fill="#34465a" stroke="#34465a"/>
+<text x="672.5" y="87.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">Новое действие</text>
+</svg></figure></p>
+<p><strong>Рисунок 14.</strong> Повторяемая цепочка «решение → отклик → проверка → разбор → прогресс». <a href="diagrams/12-game-loop.drawio">Исходник</a>. FR-11, FR-12, FR-16, FR-17.</p>
+<table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Действие игрока</th>
+<th>Наблюдаемое последствие</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Картограф</td>
+<td>Зонд, сохранение областей, сужение</td>
+<td>Открытый грунт, отделение чистого кармана, расход бюджета</td>
+</tr>
+<tr>
+<td>ACO</td>
+<td>Разведка / фиксация, маяк, новая волна</td>
+<td>Изменение маршрута и переплаты за вязкий грунт</td>
+</tr>
+<tr>
+<td>Пиявский</td>
+<td>Отключение участков и выбор пробы</td>
+<td>Изменение цены, миноранты и лучшего измерения</td>
+</tr>
+<tr>
+<td>Отжиг</td>
+<td>Нагрев, охлаждение, LOCK и пакет переходов</td>
+<td>Принятые ухудшения, снижение / рост энергии, достижение холодной схемы</td>
+</tr>
+</tbody>
+</table>
+<p>Кампания использует три тира заказов. XP открывает уровни при 200, 500 и 900; уровень влияет на доступные контракты и улучшения. Успех приносит базовую награду и премию за экономию; провал уменьшает кредиты, но даёт 25 XP. Грант при малом остатке кредитов предотвращает блокировку кампании.</p>
+<p>Мета-прогресс стимулирует повторение, но XP не является оценкой знаний. Инженерный режим и журнал должны помогать объяснять действия, а не служить только численным украшением. Сетевой таблицы лидеров нет; встроенные улучшения меняют условия, поэтому результаты разных наборов улучшений нельзя ранжировать как одинаковые испытания.</p><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>18</span></footer></section><section class="sheet"><h3>9.2. Педагогическая модель и развитие</h3>
+<table>
+<thead>
+<tr>
+<th>Учебный блок</th>
+<th>Чему учится игрок</th>
+<th>Как проверять понимание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Исследование карты</td>
+<td>Отличать плохую крупную клетку от её перспективной подобласти</td>
+<td>Объяснить min/max и риск скрытой скалы; выбрать области на новом seed</td>
+</tr>
+<tr>
+<td>Трасса</td>
+<td>Различать геометрическую короткость и стоимость; балансировать исследование и закрепление</td>
+<td>Снизить переплату и объяснить влияние маяка и испарения</td>
+</tr>
+<tr>
+<td>Пиявский</td>
+<td>Строить нижнюю оценку и выбирать наиболее перспективную пробу</td>
+<td>Обосновать min R; рассчитать x* по двум точкам</td>
+</tr>
+<tr>
+<td>Отжиг</td>
+<td>Понимать вероятностное принятие ухудшения и роль температуры</td>
+<td>Интерпретировать ΔE, вероятность и журнал; объяснить необходимость охлаждения</td>
+</tr>
+<tr>
+<td>Комплексный заказ</td>
+<td>Учитывать передачу ограничений и бюджета</td>
+<td>Объяснить последствия удаления области или неудачной трассы для остальных этапов</td>
+</tr>
+</tbody>
+</table>
+<p>Сейчас обучение встроено в сообщения, инженерный режим и последствия действий. Отдельных изолированных уроков, входного теста и проверки текстового объяснения нет. Проектируемая последовательность FR-17: короткое упражнение по каждому методу → связка двух этапов → полный контракт без подсветки ответа → разбор. Подсказка сначала напоминает критерий, затем показывает формулу, затем пример вычисления; её уровень фиксируется в отчёте.</p>
+<p><strong>Метрики обучения (план FR-20).</strong> Входной и итоговый тесты из пяти заданий на одинаковые навыки, но с разными числами; доля верных решений без подсказки; число ошибок по каждому методу; число обращений за подсказкой; способность объяснить влияние первого этапа на последний. Для пилота целевой ориентир — прирост медианы результата теста не менее 20 процентных пунктов. Это гипотеза для проверки, а не установленный эффект игры.</p>
+<p><strong>Адаптация.</strong> Действующая смена тира зависит от XP. Будущий подбор упражнений должен учитывать, например, повторные ошибки в R или чрезмерное охлаждение; изменение сложности выполняется между попытками. Для преподавателя планируются назначение seed и конфигурации, просмотр четырёх критериев и отчёта действий. Внешняя учётная система пока не выбрана.</p>
+<p><strong>Соревнование с алгоритмом.</strong> Целевой режим FR-19 запускает игрока и солвер на одном seed с одинаковыми ресурсами, лимитами и улучшениями. Сравнение показывает допустимость, стоимость, число проб и энергию. Сейчас метрик-тест даёт солверу больше волн ACO и шагов отжига; его результаты нельзя использовать как честный рейтинг игрока.</p>
+<p><strong>Честность.</strong> Скрытие truth защищает упражнение от случайного спойлера, но клиент не является доверенной средой. Для учебного занятия достаточно объяснения хода решения; для публичного рейтинга понадобится серверная проверка журнала и конфигурации. Это расширение, а не свойство прототипа.</p><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>19</span></footer></section><section class="sheet"><h2>10. Качество и риски</h2>
+<h3>10.1. План проверки и критерии приёмки</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Проверка</th>
+<th>Критерий</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T-01</td>
+<td>Unit: <code>prototype/test/core.test.ts</code></td>
+<td>Детерминизм, сужение, ACO, Пиявский, отжиг, экономика и скрытие truth проходят</td>
+</tr>
+<tr>
+<td>T-02</td>
+<td>Метрики: <code>prototype/test/metrics.test.ts</code></td>
+<td>Все существующие пороги сохранены; Тир 1 — 200 seed, Тир 2 — 60</td>
+</tr>
+<tr>
+<td>T-03</td>
+<td>Интеграция store и сохранений, план расширения тестов</td>
+<td>Недопустимые переходы отклоняются; повторная награда невозможна; сбой хранения не блокирует старт</td>
+</tr>
+<tr>
+<td>T-04</td>
+<td><code>npm run lint</code>, <code>npm run build</code>, ревью импортов</td>
+<td>TypeScript и сборка проходят; границы core/state/ui проверены отдельно</td>
+</tr>
+<tr>
+<td>T-05</td>
+<td>Браузерный замер шага, план</td>
+<td>NFR-01 на зафиксированных CPU, браузере и сборке; отдельно ACO, отжиг и рендер</td>
+</tr>
+<tr>
+<td>T-06</td>
+<td>Ручной полный заказ из production-сборки</td>
+<td>Все экраны доступны по относительному URL; нет ошибок консоли и неожиданных передач прогресса</td>
+</tr>
+<tr>
+<td>T-07</td>
+<td>Доступность, план</td>
+<td>Клавиатура, видимый фокус, текстовые альтернативы, масштаб 200%, 1366×768 и узкое окно</td>
+</tr>
+<tr>
+<td>T-08</td>
+<td>Сопоставимый солвер / учебный эксперимент, план</td>
+<td>Равные лимиты; воспроизводимый отчёт; измерены показатели раздела 9.2</td>
+</tr>
+<tr>
+<td>T-09</td>
+<td>Кабинет, сценарии и экспорт, план</td>
+<td>Назначение воспроизводимо; отчёт имеет версию и валидируемую структуру</td>
+</tr>
+<tr>
+<td>T-10</td>
+<td>Аудит документации</td>
+<td>Рабочие ссылки, 12 разделов, 3 уровня C4, 4 UML, исходники схем и изображения</td>
+</tr>
+</tbody>
+</table>
+<p>Текущий <code>vitest.config.ts</code> включает только <code>prototype/test/**/*.test.ts</code>. Файлы в корневом <code>test/</code> ссылаются на архивную реализацию и не являются проверкой нынешней игры. Успех <code>npm test</code> нельзя описывать как покрытие всех найденных тестовых файлов или как браузерное прохождение.</p>
+<p>Гейт Тира 1: солвер &gt;75% успехов, случайная стратегия &lt;20%, валидный путь &gt;95%, сходимость среди успехов &gt;80%, среднее улучшение энергии &gt;25%, 4–10 скважин, остаток при успехе 3–35. Отключение сужения должно снижать успех минимум на 15 процентных пунктов; случайная замена Пиявского — минимум на 35. Тир 2 проверяется на 60 seed, порог успеха &gt;65%. Эти пороги характеризуют тестовый стенд, а не доказанную педагогическую эффективность или достижимость при лимитах UI.</p><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>20</span></footer></section><section class="sheet"><h3>10.2. Реестр рисков</h3>
+<table>
+<thead>
+<tr>
+<th>Риск</th>
+<th>Влияние и реакция</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Выборочная оценка L и эталона</td>
+<td>Не заявлять строгую гарантию; аналитически ограничить производную вдоль трассы и найти минимум по участкам</td>
+</tr>
+<tr>
+<td>Разные лимиты теста и игры</td>
+<td>Ввести сопоставимый солвер T-08; сохранять отдельный широкий стенд для ядра</td>
+</tr>
+<tr>
+<td>Неполная проверка сохранений и переходов</td>
+<td>Валидировать JSON, диапазоны и guards; проверять повторное подтверждение</td>
+</tr>
+<tr>
+<td>Потеря попытки и неявный отказ записи</td>
+<td>Явно сообщать пользователю; спроектировать восстановление или предупреждение</td>
+</tr>
+<tr>
+<td>SVG доступен только мышью</td>
+<td>Добавить клавиатурные альтернативы и ручную приёмку T-07</td>
+</tr>
+<tr>
+<td>Случайный успех принят за знание</td>
+<td>Требовать объяснение и независимые задания до/после</td>
+</tr>
+<tr>
+<td>Документация расходится с кодом</td>
+<td>Зафиксировать базовый коммит; обновлять матрицу вместе с поведением</td>
+</tr>
+</tbody>
+</table><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>21</span></footer></section><section class="sheet"><h2>11. План реализации</h2>
+<h3>11.1. Этапы и результаты</h3>
+<table>
+<thead>
+<tr>
+<th>Этап</th>
+<th>Содержание</th>
+<th>Проверяемый результат</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E0 — база</td>
+<td>Зафиксировать актуальную версию, описать задачу и архитектуру</td>
+<td>Этот документ, исходники схем, материалы а–г с указанием происхождения</td>
+</tr>
+<tr>
+<td>E1 — надёжность</td>
+<td>Проверить переходы, одноразовое начисление, диапазоны JSON, статус записи</td>
+<td>T-03, устранённые причины повторных начислений / повреждений</td>
+</tr>
+<tr>
+<td>E2 — математика и сравнение</td>
+<td>Уточнить границы L, эталон и одинаковые ресурсы player/solver</td>
+<td>Новый протокол сравнения, T-08, без ослабления старых гейтов</td>
+</tr>
+<tr>
+<td>E3 — обучение и доступность</td>
+<td>Изолированные уроки, подсказки, клавиатура и фокус</td>
+<td>FR-17, NFR-05; тестовые задания и T-07</td>
+</tr>
+<tr>
+<td>E4 — учебная аналитика</td>
+<td>Версионируемый отчёт, экспорт, настройка сценариев преподавателем</td>
+<td>FR-18, FR-20, FR-21, T-09</td>
+</tr>
+<tr>
+<td>E5 — проверка и защита</td>
+<td>Пилот, контроль сборки и согласованности документации</td>
+<td>Протокол T-05…T-10 и демонстрация полного заказа</td>
+</tr>
+</tbody>
+</table>
+<p>Сроки этапов определяются после согласования объёма с преподавателем. В таблице нет назначения исполнителей и утверждений о фактическом распределении работы между участниками.</p>
+<h3>11.2. Матрица трассируемости функций</h3>
+<p>Схема оптимизации: <strong>O0</strong> — контракт, <strong>O1</strong> — карта, <strong>O2</strong> — трасса, <strong>O3</strong> — фильтр, <strong>O4</strong> — опора, <strong>O5</strong> — раскладка, <strong>O6</strong> — приёмка, <strong>O7</strong> — мета-прогресс. Пути ниже относятся к <code>prototype/src/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Требования</th>
+<th>Элемент схемы</th>
+<th>Компонент</th>
+<th>Проверка</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-01, FR-02</td>
+<td>O0</td>
+<td>core/orders, terrain, rng; UI/OrderCard</td>
+<td>T-01, T-06</td>
+</tr>
+<tr>
+<td>FR-03, FR-04</td>
+<td>O1</td>
+<td>core/cartographer, terrain; GameStore</td>
+<td>T-01, T-02, T-06</td>
+</tr>
+<tr>
+<td>FR-05, FR-06</td>
+<td>O2</td>
+<td>core/aco; GameStore</td>
+<td>T-01, T-02, T-06</td>
+</tr>
+<tr>
+<td>FR-07</td>
+<td>O3</td>
+<td>GameStore; UI/Prune</td>
+<td>T-03 (план), T-06</td>
+</tr>
+<tr>
+<td>FR-08, FR-09</td>
+<td>O4</td>
+<td>core/geologist; GameStore</td>
+<td>T-01, T-02</td>
+</tr>
+<tr>
+<td>FR-10</td>
+<td>O5</td>
+<td>core/annealing; UI/Annealing</td>
+<td>T-01, T-02, T-06</td>
+</tr>
+<tr>
+<td>FR-11</td>
+<td>O6</td>
+<td>core/validation; UI/ValidationResult</td>
+<td>T-01, T-02, T-06</td>
+</tr>
+<tr>
+<td>FR-12</td>
+<td>O7</td>
+<td>core/economy, progression; persistence</td>
+<td>T-01, T-03 (план)</td>
+</tr>
+<tr>
+<td>FR-13</td>
+<td>O0–O6</td>
+<td>state/gameState: getUiSnapshot</td>
+<td>T-01</td>
+</tr>
+<tr>
+<td>FR-14</td>
+<td>O6 → O4/O5</td>
+<td>GameStore.retryFromValidation</td>
+<td>T-03 (план), T-06</td>
+</tr>
+<tr>
+<td>FR-15</td>
+<td>O1–O6</td>
+<td>UI/screens; GameStore</td>
+<td>T-06</td>
+</tr>
+<tr>
+<td>FR-16</td>
+<td>O7 → O0</td>
+<td>core/progression, orders</td>
+<td>T-01, T-06</td>
+</tr>
+<tr>
+<td>FR-17</td>
+<td>O1–O6</td>
+<td>План: учебные сценарии и подсказки</td>
+<td>T-08 (план)</td>
+</tr>
+<tr>
+<td>FR-18, FR-21</td>
+<td>O0, O6</td>
+<td>План: сценарии и формат отчёта</td>
+<td>T-09 (план)</td>
+</tr>
+<tr>
+<td>FR-19, FR-20</td>
+<td>O1–O7</td>
+<td>core/solver + план учебной аналитики</td>
+<td>T-02; T-08 (план)</td>
+</tr>
+</tbody>
+</table><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>22</span></footer></section><section class="sheet"><h3>11.3. Трассируемость качества и состояние поставки</h3>
+<table>
+<thead>
+<tr>
+<th>Требование</th>
+<th>Элемент схемы</th>
+<th>Компонент / артефакт</th>
+<th>Проверка</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-01</td>
+<td>O1, O2, O4, O5</td>
+<td>core + UI, основной поток браузера</td>
+<td>T-05 (план)</td>
+</tr>
+<tr>
+<td>NFR-02</td>
+<td>O0–O7</td>
+<td>core/rng и все методы</td>
+<td>T-01, T-02</td>
+</tr>
+<tr>
+<td>NFR-03</td>
+<td>O0–O7</td>
+<td>Vite, Pages, относительные URL</td>
+<td>T-04, T-06</td>
+</tr>
+<tr>
+<td>NFR-04</td>
+<td>O7</td>
+<td>state/persistence, gameState</td>
+<td>T-03 (план), T-06</td>
+</tr>
+<tr>
+<td>NFR-05</td>
+<td>O0–O7</td>
+<td>UI/screens, SVG, CSS</td>
+<td>T-07 (план)</td>
+</tr>
+<tr>
+<td>NFR-06</td>
+<td>O0–O7</td>
+<td>core / state / ui</td>
+<td>T-04, ревью</td>
+</tr>
+<tr>
+<td>NFR-07</td>
+<td>O7</td>
+<td>persistence, ресурсы страницы</td>
+<td>T-06</td>
+</tr>
+<tr>
+<td>NFR-08</td>
+<td>O0–O7</td>
+<td>docs/design и docs/optimization</td>
+<td>T-10</td>
+</tr>
+</tbody>
+</table>
+<p>Приёмка <strong>документации</strong> означает, что архитектура соответствует зафиксированной реализации, все диаграммы доступны, ограничения явно обозначены, а каждое требование имеет способ проверки. Это не означает, что все запланированные функции уже разработаны. Статусы требований и план проверок позволяют отличать эти два результата.</p>
+<p>Для защиты предлагается показать контракт, скрытую смешанную клетку, отделение чистого участка после 2×2, изменение трассы маяком и режимом разведки, изменение цены при выборе D_j, следующую пробу по R и журнал отжига с принятием ухудшения. Затем продемонстрировать сдачу с четырьмя проверками и раскрытием профиля. Отдельно объяснить, что min R и глобальный эталон в прототипе имеют численные ограничения.</p>
+<p>До заявления о полноценной учебной системе остаются открытыми: ранее согласованный отчёт по оптимизации, доступность без мыши, сопоставимое соревнование, статистика обучения и роль преподавателя в приложении. Их отсутствие не маскируется диаграммами несуществующих сервисов.</p>
+<p>Артефакты этой поставки располагаются в <code>docs/design/</code> и <code>docs/optimization/</code>. Код приложения остаётся в <code>prototype/</code>: рекомендация методички <code>/app</code> не требует переноса рабочего проекта и изменения маршрутов публикации. В корневом README добавлены ссылки на документ и история его версии.</p><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>23</span></footer></section><section class="sheet"><h2>12. Глоссарий и источники</h2>
+<h3>12.1. Термины</h3>
+<table>
+<thead>
+<tr>
+<th>Термин</th>
+<th>Значение в проекте</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Заказ / контракт</td>
+<td>Условия одного проекта: seed, тир, ресурсы и критерии</td>
+</tr>
+<tr>
+<td>Тир</td>
+<td>Набор параметров сложности, а не пользовательская роль</td>
+</tr>
+<tr>
+<td>Seed</td>
+<td>Начальное значение генератора; воспроизводимость требует также версии, параметров и действий</td>
+</tr>
+<tr>
+<td>G / minG</td>
+<td>Пригодность грунта / худшая пригодность внутри клетки</td>
+</tr>
+<tr>
+<td>F(x,y)</td>
+<td>Скрытое поле стоимости опоры; не путать со сметой монтажа F в заказе</td>
+</tr>
+<tr>
+<td>ACO</td>
+<td>Муравьиный алгоритм поиска трассы по графу</td>
+</tr>
+<tr>
+<td>γ, s, D_j</td>
+<td>Путь на карте, его нормированный параметр и допустимые интервалы поиска</td>
+</tr>
+<tr>
+<td>Миноранта / R</td>
+<td>Нижняя оценка функции / характеристика между соседними измерениями</td>
+</tr>
+<tr>
+<td>L</td>
+<td>Параметр ограничения крутизны; в прототипе оценивается численно вдоль трассы</td>
+</tr>
+<tr>
+<td>Отжиг / T / ΔE</td>
+<td>Вероятностный поиск раскладки / температура / изменение энергии</td>
+</tr>
+<tr>
+<td>LOCK</td>
+<td>Запрет перемещать выбранный модуль при отжиге</td>
+</tr>
+<tr>
+<td>Truth</td>
+<td>Скрытые данные модели; клиентское сокрытие не является защитой сервера</td>
+</tr>
+<tr>
+<td>XP</td>
+<td>Данные калибровки как игровой прогресс, не академическая оценка</td>
+</tr>
+<tr>
+<td>C4 / UML / IDEF0</td>
+<td>Модели архитектуры / структуры и поведения / функционального процесса</td>
+</tr>
+</tbody>
+</table><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>24</span></footer></section><section class="sheet"><h3>12.2. Источники и происхождение</h3>
+<ol>
+<li>«Методические указания к проектному заданию по дисциплине “Проектирование информационных систем”», 5 с. Предоставлены участниками; источник структуры документа, состава схем и критериев оформления.</li>
+<li>«Метод Пиявского (1).pdf», 13 с. Предоставленная учебная презентация: липшицевость, миноранта и выбор точки. Использована для сопоставления математического метода с игровой реализацией.</li>
+<li>«Симплекс метод (полный).pdf», 17 с. Материал по линейному программированию. Симплекс-метод в актуальной ОПТИМЕ не реализован и не добавлялся в постановку ради этой ссылки.</li>
+<li>«Методические указания к лабораторной работе», 27 с., тема множителей Лагранжа; <code>lagrange-lecture.html</code>. Материалы по условному экстремуму; текущая цепочка не использует метод Лагранжа.</li>
+<li><code>battle-lecture.html</code>. Учебная практика по комбинированию методов и бюджету вычислений. Использована как контекст необходимости явной связи этапов; её отдельное задание не приписывается проекту ОПТИМЫ.</li>
+<li><code>dp-lecture.html</code>. Материал по динамическому программированию. Наличие многоэтапного игрового процесса не означает использование динамического программирования в коде.</li>
+<li><a href="https://github.com/aiaanad/optima">Репозиторий ОПТИМЫ</a>, базовая версия <code>68016f4</code>: <a href="../../prototype/docs/ALGORITHMS.md">алгоритмы</a>, <a href="../../prototype/docs/ARCHITECTURE.md">архитектура</a>, <a href="../../prototype/docs/DATA_MODELS.md">данные</a>, <a href="../../prototype/docs/ECONOMY.md">экономика</a>, <a href="../../prototype/docs/GDD.md">GDD</a>, <a href="../../prototype/docs/METRICS.md">метрики</a>.</li>
+<li><a href="../optimization/README.md">Анализ, постановка и схемы текущей задачи</a>. Подготовлены по коду для этой документации; не заменяют подтверждение ранее сданных этапов а–г.</li>
+</ol>
+<p>Имена и авторство, не указанные в предоставленных материалах, не восстанавливаются предположениями. Полные учебные файлы не копируются в публичный репозиторий; их контрольные суммы и назначение перечислены в <a href="references.md">реестре источников</a>. Исторический <a href="../../gdd/optima-gdd.pdf">GDD PDF</a> сохранён в проекте, но при расхождении приоритет имеет текущая реализация с явно отмеченными ограничениями.</p><footer>ОПТИМА // ТЕТИС-7 · 1.0 <span>25</span></footer></section></body></html>

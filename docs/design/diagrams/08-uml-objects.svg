@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="590" viewBox="0 0 1000 590">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#34465a"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10" fill="white" stroke="#34465a"/></marker></defs>
+<rect width="1000" height="590" fill="white"/>
+<text x="24" y="28" font-family="Arial" font-size="19" font-weight="bold" fill="#182c40">UML — пример объектов перед бурением</text>
+<rect x="35" y="95" width="280" height="155" rx="0" fill="#dcefe9" stroke="#34465a" stroke-width="1.5" />
+<text x="175.0" y="145.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" text-decoration="underline">store : GameStore</text>
+<line x1="35" y1="157.5" x2="315" y2="157.5" stroke="#34465a"/>
+<text x="175.0" y="181.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >state = session</text>
+<text x="175.0" y="199.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >screen = GEOLOGIST</text>
+<rect x="385" y="95" width="280" height="170" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="525.0" y="135.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" text-decoration="underline">session : GameState</text>
+<line x1="385" y1="147.0" x2="665" y2="147.0" stroke="#34465a"/>
+<text x="525.0" y="171.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >B_rem = 90</text>
+<text x="525.0" y="189.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >boreholes = 2</text>
+<text x="525.0" y="207.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >s_best = 35; f_best = 18</text>
+<text x="525.0" y="225.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >keptD_j = [segment]</text>
+<rect x="730" y="95" width="240" height="170" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="850.0" y="144.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" text-decoration="underline">order : OrderPublicState</text>
+<line x1="730" y1="156.0" x2="970" y2="156.0" stroke="#34465a"/>
+<text x="850.0" y="180.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >W = 100; L = 2</text>
+<text x="850.0" y="198.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >B = 152; F = 30</text>
+<text x="850.0" y="216.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >tier = 1</text>
+<rect x="385" y="380" width="280" height="125" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="525.0" y="424.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" text-decoration="underline">segment : Interval</text>
+<line x1="385" y1="436.5" x2="665" y2="436.5" stroke="#34465a"/>
+<text x="525.0" y="460.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >x0 = 25; x1 = 60</text>
+<rect x="35" y="385" width="280" height="120" rx="0" fill="#edf4fa" stroke="#34465a" stroke-width="1.5" />
+<text x="175.0" y="418.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" text-decoration="underline">view : UiSnapshot</text>
+<line x1="35" y1="430.0" x2="315" y2="430.0" stroke="#34465a"/>
+<text x="175.0" y="454.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >truth = null</text>
+<text x="175.0" y="472.0" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >screen = GEOLOGIST</text>
+<rect x="730" y="390" width="240" height="115" rx="0" fill="#fff5df" stroke="#34465a" stroke-width="1.5" />
+<text x="850.0" y="438.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >Учебный пример значений;</text>
+<text x="850.0" y="456.5" text-anchor="middle" font-family="Arial" font-size="14" fill="#182c40" >не результат конкретного seed.</text>
+<polyline points="315,175 385,175" fill="none" stroke="#34465a" stroke-width="1.5" />
+<text x="350.0" y="167.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">state</text>
+<polyline points="665,175 730,175" fill="none" stroke="#34465a" stroke-width="1.5" />
+<text x="697.5" y="167.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">activeOrder</text>
+<polyline points="525,265 525,380" fill="none" stroke="#34465a" stroke-width="1.5" />
+<text x="525.0" y="314.5" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">keptD_j[0]</text>
+<polyline points="175,250 175,385" fill="none" stroke="#34465a" stroke-width="1.5" />
+<polygon points="175,385 171.0,376.0 179.0,376.0" fill="#34465a" stroke="#34465a"/>
+<text x="175.0" y="309.5" text-anchor="middle" font-family="Arial" font-size="13" fill="#182c40" stroke="white" stroke-width="4" paint-order="stroke">getSnapshot()</text>
+</svg>
