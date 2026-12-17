@@ -9,5 +9,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["prototype/src", "prototype/test"]
+  "include": ["prototype/src", "prototype/test", "release/src", "release/test"]
 }

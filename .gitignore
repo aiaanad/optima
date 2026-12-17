@@ -51,3 +51,11 @@ desktop.ini
 .aistudio/
 .cursor/
 *.lock
+
+# Локальная проверка релиза
+/release/docs/REPORT.md
+/release/docs/PLAYTEST.md
+/release/test/review.html
+/release/test/timing.html
+optima-0[1-5].csv
+optima-0[1-5] (*).csv

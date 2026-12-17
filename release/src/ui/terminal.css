@@ -1,0 +1,528 @@
+header,
+footer {
+  flex-wrap: wrap;
+  gap: 0.45em;
+}
+header b,
+footer b,
+.signal,
+summary,
+.inspect,
+.readout {
+  color: var(--teal);
+}
+footer strong,
+.trend,
+aside h2 {
+  color: var(--amber);
+}
+footer > div:first-child {
+  flex: 1 1 60%;
+}
+footer small {
+  color: #c6c6bd;
+}
+article {
+  overflow: auto;
+  align-items: safe center;
+  background-image:
+    linear-gradient(#89cebc07 1px, transparent 1px),
+    linear-gradient(90deg, #89cebc07 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+article > div {
+  min-width: 0;
+}
+.terminal main {
+  grid-template-columns: minmax(0, 1fr) clamp(30em, 36vw, 41em);
+}
+aside {
+  scrollbar-color: #437a75 var(--panel);
+}
+details {
+  margin: 0.5em 0;
+  padding: 0.6em;
+  border: 1px solid var(--border-bright);
+  background: #101a2188;
+}
+summary {
+  cursor: pointer;
+}
+details[open] summary {
+  margin-bottom: 0.55em;
+}
+table {
+  width: 100%;
+  font-size: 0.9em;
+  text-align: right;
+}
+dialog {
+  max-height: 90dvh;
+  overflow: auto;
+}
+.deal {
+  max-height: 94%;
+  overflow: auto;
+  width: 42%;
+}
+.room .tickets {
+  left: 42%;
+  max-width: 36%;
+}
+.ruler {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 0.6em auto;
+  color: var(--cream);
+}
+.ruler > div {
+  position: relative;
+  width: 100%;
+  height: 2em;
+  background: #0d141b;
+  border: 1px solid #485758;
+}
+.ruler button {
+  position: absolute;
+  height: 100%;
+  top: 0;
+  padding: 0;
+  margin: 0;
+  opacity: 1;
+  overflow: hidden;
+  font-size: 0.88em;
+}
+.ruler .kept {
+  background: #23665e;
+  border-color: var(--teal);
+}
+.ruler .cut {
+  background: repeating-linear-gradient(45deg, #65332b, #65332b 4px, #3c2829 4px, #3c2829 8px);
+}
+.ruler i {
+  position: absolute;
+  top: -3px;
+  height: 7px;
+  border-left: 2px solid #ffd488;
+  pointer-events: none;
+}
+.layout .board,
+.estimate .map,
+.cart-map .map {
+  margin-inline: auto;
+  width: min(53vh, 95%);
+}
+.layout .board {
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  counter-reset: slot;
+}
+.layout button {
+  counter-increment: slot;
+}
+.layout button:before {
+  content: counter(slot);
+  position: absolute;
+  top: 3%;
+  left: 5%;
+  font-size: 0.75em;
+  color: #d4d7ca;
+}
+.layout button:not(:disabled) {
+  background: linear-gradient(140deg, #33433e, #1c292f);
+}
+.layout button.sel {
+  box-shadow: inset 0 0 18px #ffa73955;
+}
+.trend svg {
+  display: block;
+  width: 100%;
+  height: 6em;
+  background: #10181f;
+  fill: none;
+  stroke-width: 2;
+}
+.readout,
+.inspect {
+  min-height: 2.9em;
+  font-size: 0.88em;
+}
+.map button.pulse {
+  box-shadow: inset 0 0 0 2px #76eee0;
+  background: #235650;
+}
+.map button.pinned:after {
+  content: '◆';
+  color: #ffd488;
+  position: absolute;
+  right: 2%;
+  top: 0;
+}
+.map button.pinned {
+  position: relative;
+}
+.pins [data-do='pins'],
+.trace [data-do='trace'],
+.risk [data-do='risk'] {
+  background: #26796d;
+}
+.risk .map .known small,
+.risk .map .rock {
+  color: #ffac84;
+}
+.risk .map button.known small {
+  font-weight: bold;
+  font-size: 1.08em;
+}
+.trails {
+  display: none;
+}
+.trace .trails {
+  display: block;
+}
+.map .mud {
+  stroke: #ff735d;
+  stroke-width: 1.3;
+}
+.map polyline.direction {
+  stroke: #fff9de;
+  stroke-width: 0.45;
+  stroke-dasharray: 1.4 4;
+  animation: current 0.9s linear infinite;
+}
+@keyframes current {
+  to {
+    stroke-dashoffset: -5.4;
+  }
+}
+.plot .cursor text {
+  fill: white;
+  paint-order: stroke;
+  stroke: #122023;
+  stroke-width: 4;
+}
+.scope circle:last-child,
+.quad.zoom,
+.map .known:focus {
+  animation: appear 0.38s ease-out;
+}
+@keyframes appear {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.still * {
+  animation: none !important;
+  transition: none !important;
+}
+.large .terminal,
+.large dialog {
+  font-size: 1.17em;
+}
+@media (max-width: 980px), (max-aspect-ratio: 6/5), (max-height: 590px) {
+  #app:has(.terminal) {
+    display: block;
+    height: auto;
+  }
+  .terminal,
+  .terminal:has(.map:not(.wet)) {
+    width: 100%;
+    height: auto;
+    min-height: 100dvh;
+    font-size: 13px;
+  }
+  .terminal main,
+  .terminal:has(.map:not(.wet)) main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
+  .terminal article,
+  .terminal aside {
+    overflow: visible;
+  }
+  .terminal .layout .board,
+  .terminal .estimate .map {
+    width: min(97%, 390px);
+  }
+  .terminal .result .plot {
+    height: auto;
+    width: 100%;
+  }
+  .terminal .result .map,
+  .terminal .result .board {
+    width: 46%;
+    height: auto;
+  }
+  .terminal footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+  }
+  .terminal header,
+  .terminal footer {
+    font-size: 0.86em;
+  }
+  .terminal .plot {
+    max-height: none;
+  }
+}
+@media (max-width: 700px) {
+  .terminal footer {
+    position: static;
+  }
+  .room .deal {
+    width: 94%;
+    font-size: clamp(12px, 2.4cqw, 18px);
+  }
+  .room .tickets button {
+    font-size: 2cqw;
+  }
+  .terminal aside {
+    padding: 0.5em;
+  }
+  .layout button:before {
+    font-size: 0.58em;
+  }
+}
+.settlement .sky {
+  display: block;
+  width: 100%;
+  max-height: 14vh;
+}
+.prior {
+  stroke: #b0bec6;
+  opacity: 0.65;
+  stroke-dasharray: 3 5;
+}
+.room .tickets {
+  left: 54%;
+  max-width: 25%;
+  display: flex;
+  flex-wrap: wrap;
+}
+@media (max-width: 700px) {
+  .room .tickets button {
+    font-size: 1.55cqw;
+  }
+}
+.agent {
+  animation: swarm 3s linear infinite;
+  offset-anchor: center;
+}
+@keyframes swarm {
+  to {
+    offset-distance: 100%;
+  }
+}
+.replay {
+  accent-color: var(--teal);
+  display: block;
+  width: 100%;
+}
+.layout .board button.linked {
+  outline: 2px solid #61edd7;
+  box-shadow: inset 0 0 1.3em #279e88;
+}
+.layout .board button.conflict {
+  outline: 2px dashed #ff8765;
+  box-shadow: inset 0 0 1.3em #c44030;
+}
+#seed {
+  font: inherit;
+  color: var(--cream);
+  background: var(--panel);
+  padding: 0.55em;
+  border: 1px solid var(--teal);
+  width: 10em;
+}
+.lesson {
+  border-left: 3px solid var(--amber);
+}
+.live .board button:not([class='']) {
+  animation-delay: 0.7s;
+  animation-fill-mode: backwards;
+}
+.terminal .cart-map .map {
+  width: min(52vh, 94%);
+}
+@media (max-width: 980px), (max-aspect-ratio: 6/5) {
+  .terminal .cart-map .map {
+    width: min(94%, 420px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .agent {
+    display: none;
+  }
+}
+.still .agent {
+  display: none;
+}
+
+.terms,
+.trail-guide,
+.wave-data:not(:empty) {
+  border-left: 3px solid var(--amber);
+  padding: 0.5em 0.8em;
+  background: #382d20;
+  color: #ffe4b2;
+  margin: 0.6em 0;
+}
+.trail-guide {
+  display: none;
+}
+.trace .trail-guide {
+  display: block;
+}
+.trace .map .trails path {
+  stroke-width: 1.05;
+  stroke-dasharray: 1.6 0.8;
+  animation: current 2s linear infinite;
+}
+.wave-data:not(:empty) {
+  border-color: var(--teal);
+  color: var(--teal);
+  background: #193431;
+}
+.terminal article {
+  position: relative;
+  background-color: #1d2121;
+}
+.terminal[data-stage='geo'] article {
+  background-color: #0f2325;
+  background-size: 16px 16px;
+}
+.terminal[data-stage='board'] article {
+  background-color: #272422;
+  background-size: 36px 36px;
+}
+.terminal[data-stage='board'] .board {
+  box-shadow:
+    0 0 0 4px #2b2521,
+    0 0 0 6px #865c37,
+    0 8px 18px #0007;
+}
+.terminal[data-stage='board'] .layout p {
+  margin: 1em 0;
+}
+.terminal[data-stage='board'] .board [data-do^='move:']:not(:disabled) {
+  border: 1px dashed #e6b360;
+}
+.terminal[data-stage='board'] .board [data-do^='move:']:hover {
+  background: #615133;
+}
+.terminal .scope,
+.trend {
+  border: 1px solid #365553;
+  padding: 0.5em;
+  background: #0e2022;
+}
+.terminal .trend {
+  margin: 0.5em 0;
+}
+.terminal .trend svg {
+  height: 4em;
+}
+.terminal .plot .forecast {
+  stroke-width: 2.5;
+}
+.terminal .map:not(.wet) {
+  box-shadow:
+    0 0 0 4px #111c1d,
+    0 0 0 5px #52716b;
+}
+.terminal .map button:not(.known, .site, .source, .beacon, .silt, .pulse) {
+  background-image: linear-gradient(140deg, #3b47462e, #121b1d55);
+}
+.terminal .map .pulse {
+  background: #215c59;
+}
+.terminal .map .pulse:focus {
+  outline-color: #ffc565;
+}
+.terminal[data-stage='report'] .live .board button {
+  animation-delay: calc(0.45s + var(--delay, 0s));
+}
+.last-desk {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 1em;
+  background: #211e1a;
+  border: 2px solid #715034;
+  padding: 0.6em;
+}
+.last-desk svg {
+  width: 48%;
+  flex-shrink: 0;
+}
+#app:has(.final) {
+  height: auto;
+  min-height: 100dvh;
+}
+@media (min-width: 1000px) and (min-height: 650px) {
+  .terminal article > .layout .board {
+    width: min(55vh, 90%);
+  }
+  .terminal aside h2 {
+    font-size: 1.25em;
+  }
+}
+@media (max-width: 980px), (max-aspect-ratio: 6/5) {
+  .terminal main article {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    max-height: 44dvh;
+    overflow: auto;
+    background-color: #152221;
+  }
+  .terminal main article:has(.result),
+  .terminal main article:has(.cart-map),
+  .terminal main article:has(.estimate) {
+    position: relative;
+    max-height: none;
+  }
+  .terminal .layout .board {
+    width: min(30vh, 90%);
+  }
+  .terminal .layout .inspect,
+  .terminal[data-stage='board'] .layout p {
+    font-size: 0.85em;
+    margin: 0.4em 0;
+  }
+  .terminal .scope .plot {
+    max-height: 24dvh;
+  }
+  .terminal article:has(.scope) .ruler,
+  .terminal article:has(.scope) p {
+    display: none;
+  }
+  .terminal article:has(.scope) h3 {
+    margin: 0;
+  }
+  .terminal main aside {
+    scroll-margin: 45dvh;
+  }
+  .terminal aside button {
+    scroll-margin: 45vh 0 20vh;
+  }
+  .towns {
+    grid-template-columns: 1fr;
+  }
+  .last-desk {
+    flex-direction: column;
+  }
+  .last-desk svg {
+    width: 90%;
+  }
+}
+@media (max-height: 500px) {
+  .terminal main article {
+    position: relative;
+    max-height: none;
+  }
+}
