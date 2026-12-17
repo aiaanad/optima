@@ -1,55 +1,32 @@
 # ОПТИМА // ТЕТИС-7
 
-- [Играть в ОПТИМУ — релиз на GitHub Pages](https://aiaanad.github.io/optima/release/)
-- [Актуальный ГДД релиза](./release/docs/GDD.md) и [исходный ГДД в PDF](./gdd/optima-gdd.pdf)
-- [Презентация PowerPoint](./docs/presentation/output/optima-optimization-latex.pptx), [PDF](./docs/presentation/output/optima-optimization-latex.pdf)
-- [Источники ресурсов и инструментов](./THIRD_PARTY.md)
+- [Играть](https://aiaanad.github.io/optima/release/)
+- [Актуальный Game Design Document](docs/GDD.md)
+- [Презентация PowerPoint](docs/presentation.pptx) · [PDF](docs/presentation.pdf)
 
-Браузерная инженерная игра о возвращении воды поселениям Тетис-7. Игрок исследует грунт, прокладывает водопровод, уточняет опору и собирает террасу в пределах бюджета.
+Браузерная инженерная игра о возвращении воды поселениям Тетис-7. Игрок исследует грунт, прокладывает водопровод, уточняет опору и собирает террасу в пределах бюджета. Релиз содержит 15 сюжетных заказов, оборудование, архив и четыре испытания.
 
-![Стартовый экран игры ОПТИМА // ТЕТИС-7](./release/docs/release-screen.png)
+## Игры
 
-## Играть на GitHub Pages
-
-| Раздел | Содержание |
+| Раздел | Ссылка |
 |---|---|
-| [Витрина](https://aiaanad.github.io/optima/) | Навигация по проекту |
-| [Релиз](https://aiaanad.github.io/optima/release/) | Кампания из 15 заказов, оборудование, архив и испытания |
-| [Прототип](https://aiaanad.github.io/optima/prototype/) | Исходная игровая версия для сравнения |
-| [Моти-Тетрис](https://aiaanad.github.io/optima/mochi-tetris/) | Отдельная браузерная мини-игра |
-| [Исходный GDD в PDF](https://aiaanad.github.io/optima/gdd/optima-gdd.pdf) | Исторический геймдизайн-документ |
-
-## Документация
-
-Проектирование информационной системы:
-
-- [Дизайн-документ по дисциплине «Проектирование информационных систем»](./docs/design/design-document.md)
-- [Печатная версия PDF](./docs/design/design-document.pdf) и [HTML](./docs/design/design-document.html)
-- [Диаграммы, проверка и история документа](./docs/design/README.md)
-- [Анализ, постановка и схемы актуальной оптимизационной задачи](./docs/optimization/README.md) — подготовлены по коду; статус ранее сданных материалов курса указан внутри
-- Общий [репозиторий проекта и материалов по оптимизации](https://github.com/aiaanad/optima)
-- [Презентация по методам оптимизации](./docs/presentation/output/optima-optimization-latex.pptx) — [PDF](./docs/presentation/output/optima-optimization-latex.pdf)
-
-Основные спецификации релиза находятся в [release/docs](./release/docs/).
-
-- [Игровой цикл и правила](./release/docs/GDD.md)
-- [Кампания](./release/docs/CAMPAIGN.md) и [экономика](./release/docs/ECONOMY.md)
-- [Алгоритмы](./release/docs/ALGORITHMS.md) и [метрики](./release/docs/METRICS.md)
-- [Архитектура](./release/docs/ARCHITECTURE.md) и [модели данных](./release/docs/DATA_MODELS.md)
-- [Интерфейс](./release/docs/UI_STYLE.md) и [задачи релиза](./release/tasks/)
-
-Спецификации прототипа доступны в [prototype/docs](./prototype/docs/), очередь задач — в [prototype/tasks](./prototype/tasks/README.md). Исходный PDF хранится в [gdd](./gdd/). Для текущих правил релиза используйте спецификации release.
+| Витрина проекта | [Открыть](https://aiaanad.github.io/optima/) |
+| ОПТИМА — релиз | [Играть](https://aiaanad.github.io/optima/release/) |
+| ОПТИМА — прототип | [Играть](https://aiaanad.github.io/optima/prototype/) |
+| Моти-Тетрис | [Играть](https://aiaanad.github.io/optima/mochi-tetris/) |
 
 ## Локальный запуск
 
-Требуется Node.js 22.
+Требуется Node.js 22. Из корня репозитория:
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Откройте http://localhost:3000/ или адрес из вывода Vite. Игра доступна по пути `/release/`, прототип — `/prototype/`.
+Откройте http://localhost:3000/ или адрес из вывода Vite. Релиз доступен по пути `/release/`, прототип — `/prototype/`.
+
+## Проверка и сборка
 
 ```bash
 npm run lint
@@ -57,10 +34,12 @@ npm test -- --no-file-parallelism
 npm run build
 ```
 
-## Публикация
+`npm run build:pages` собирает сайт с базовым путём `/optima/`. Обычная сборка использует относительные пути. [GitHub Actions](.github/workflows/deploy-pages.yml) проверяет проект и публикует содержимое `dist/` при push в `main` или ручном запуске.
 
-[Конфигурация Vite](./vite.config.ts) собирает страницы в `dist/`. [GitHub Actions](./.github/workflows/deploy-pages.yml) запускает проверки и публикует сборку при push в `main` или вручную через `workflow_dispatch`.
+## Структура
 
-Для GitHub Pages используйте `npm run build:pages`: команда задаёт базовый путь `/optima/`. Обычная `npm run build` сохраняет относительные пути для локальной проверки.
-
-Отложенные замечания преподавателя, включая личную обратную связь участников для презентации, зафиксированы в [списке правок](./docs/teacher-feedback.md).
+- `release/` — релиз ОПТИМЫ и его тесты.
+- `prototype/` — прототип и общие алгоритмы, используемые релизом.
+- `mochi-tetris/` — отдельная мини-игра.
+- `archive/prototype-v0/` — исходники ранней версии.
+- `docs/` — актуальный ГДД и презентация. Источники ресурсов перечислены в конце ГДД.

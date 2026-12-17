@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, readdirSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
@@ -30,12 +30,7 @@ export default defineConfig({
           resolve(mochiDir, 'index.html'),
         );
 
-        const gddDir = resolve(rootDir, 'gdd');
-        const outputGddDir = resolve(outputDir, 'gdd');
-        mkdirSync(outputGddDir, { recursive: true });
-        for (const file of readdirSync(gddDir)) {
-          copyFileSync(resolve(gddDir, file), resolve(outputGddDir, file));
-        }
+        cpSync(resolve(rootDir, 'docs'), resolve(outputDir, 'docs'), { recursive: true });
       },
     },
   ],

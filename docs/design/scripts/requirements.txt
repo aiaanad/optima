@@ -1,4 +1,0 @@
-reportlab==5.1.0
-Markdown==3.10.3
-svglib==2.6.0
-pypdf==7.4.0
