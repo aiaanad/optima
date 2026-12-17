@@ -1,5 +1,10 @@
 # ОПТИМА // ТЕТИС-7
 
+- [Играть в ОПТИМУ — релиз на GitHub Pages](https://aiaanad.github.io/optima/release/)
+- [Актуальный ГДД релиза](./release/docs/GDD.md) и [исходный ГДД в PDF](./gdd/optima-gdd.pdf)
+- [Презентация PowerPoint](./docs/presentation/output/optima-optimization-latex.pptx), [PDF](./docs/presentation/output/optima-optimization-latex.pdf) и [текст выступления](./docs/presentation/speaker-notes.md) — каталог [`docs/presentation/`](./docs/presentation/README.md)
+- [Источники ресурсов и инструментов](./THIRD_PARTY.md)
+
 Браузерная инженерная игра о возвращении воды поселениям Тетис-7. Игрок исследует грунт, прокладывает водопровод, уточняет опору и собирает террасу в пределах бюджета.
 
 ![Стартовый экран игры ОПТИМА // ТЕТИС-7](./release/docs/release-screen.png)
@@ -55,3 +60,7 @@ npm run build
 ## Публикация
 
 [Конфигурация Vite](./vite.config.ts) собирает страницы в `dist/`. [GitHub Actions](./.github/workflows/deploy-pages.yml) запускает проверки и публикует сборку при push в `main` или вручную через `workflow_dispatch`.
+
+Для GitHub Pages используйте `npm run build:pages`: команда задаёт базовый путь `/optima/`. Обычная `npm run build` сохраняет относительные пути для локальной проверки.
+
+Отложенные замечания преподавателя, включая личную обратную связь участников для презентации, зафиксированы в [списке правок](./docs/teacher-feedback.md).
