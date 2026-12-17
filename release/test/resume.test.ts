@@ -17,7 +17,7 @@ it('ошибка записи, неверная версия и подтверж
     expect(load().error).toBeTruthy();
     expect(save(g)).toBeTruthy();
     expect(setItem).toHaveBeenCalledWith(key, encode(g));
-    expect(() => restore(encode(g).replace('"v":1', '"v":9'))).toThrow();
+    expect(() => restore(encode(g).replace('"v":2', '"v":9'))).toThrow();
     play(g, 'open');
     play(g, 'enter');
     play(g, 'reset');
@@ -30,7 +30,7 @@ it('ошибка записи, неверная версия и подтверж
 });
 it('провал → повтор → успешное возвращение без повторной выплаты', () => {
   let g = fresh();
-  for (const k of ['open', 'enter', ...routes[0]!.slice(0, 6), 'pay', 'board', 'cycle', 'submit'])
+  for (const k of ['open', 'enter', ...routes[0]!.slice(0, routes[0]!.indexOf('beacon:8')), 'pay', 'board', 'cycle', 'submit'])
     play(g, k);
   expect(g.active?.report?.pass).toBe(false);
   play(g, 'back');
@@ -50,6 +50,7 @@ it('экипировка меняет цены, зонд, цикл и возвр
   expect(a.waves).toBe(c.waves + 5);
   act(c, a, 'probe', 13);
   expect(a.base[12]?.probed).toBe(true);
+  act(c, a, 'mark', 13);
   act(c, a, 'narrow', 0);
   expect(a.budget).toBe(c.budget);
   act(c, a, 'pad', 3);

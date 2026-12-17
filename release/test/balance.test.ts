@@ -1,3 +1,4 @@
+import { finish } from './finish';
 import { it, expect } from 'vitest';
 import { routes } from './routes';
 import { orders, order } from '../src/campaign/orders';
@@ -114,12 +115,7 @@ it.each([
       play(g, key);
       if (key === 'board') break;
     }
-    for (let i = 0; i < order(id).cycles; i++) {
-      play(g, 'cycle');
-      if (energy(g.active!.board!) <= order(id).target) break;
-    }
-    while (g.active!.board!.temp > 8) play(g, 'heat:0');
-    play(g, 'submit');
+    for (const action of finish(g.active!, order(id))) play(g, action);
     expect(g.active?.report?.pass, 'заказ ' + id + ' комплект ' + g.kit).toBe(true);
     play(g, 'back');
     play(g, 'enter');

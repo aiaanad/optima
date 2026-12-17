@@ -4,6 +4,7 @@ import { orders, queue } from '../src/campaign/orders';
 import { fresh, play, done, level } from '../src/state/game';
 import { restore, encode } from '../src/state/save';
 import { forecasts } from '../src/core/profile';
+import { field } from '../src/ui/field';
 import { limit } from '../src/state/expedition';
 
 it.each([false, true])('цепочка заказов, обратная очередь %s', (reverse) => {
@@ -18,6 +19,11 @@ it.each([false, true])('цепочка заказов, обратная очер
       const a = g.active;
       if (a) {
         expect(a.report).toBeNull();
+        if (a.stage === 'map' || a.stage === 'pipe') {
+          const controls = field(g).split('<button ').slice(1).map(b => b.split('>')[0]!);
+          expect(controls.some(b => b.includes('data-do="' + s + '"') && !b.includes('disabled')),
+            'заказ ' + id + ', действие ' + s).toBe(true);
+        }
         if (s === 'cycle') expect(a.board!.cycles).toBeLessThan(limit(orders[id - 1]!, a));
         if (s.startsWith('drill:'))
           expect(

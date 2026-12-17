@@ -20,9 +20,6 @@ export function index(id: string) {
 export function terrain(c: Contract) {
   const tier = c.id <= 5 ? 1 : c.id <= 10 ? 2 : 3;
   const { truth, publicOrder: o } = generateOrderPair(c.seed, tier, defaultUpgrades());
-  const corridor = truth.corridorCellIds;
-  const last = index(corridor.at(-1)!);
-  const zones = Array.from({ length: c.regions }, (_, i) => last - 2 * i);
   const sources = c.sources.length ? c.sources : [index(o.sourceCellId)];
   if (c.id === 17) {
     // Прорези в стенах чередуются. Оба коридора достижимы.
@@ -33,10 +30,12 @@ export function terrain(c: Contract) {
     }
   }
   const base = buildInitialCells(truth, cellId(sources[0]!), o.g0);
-  base.forEach((b, i) => {
-    b.drag = truth.dragGrid[Math.floor(i / 8)]![i % 8]!;
-  });
-  return { truth, base, zones, sources, g: o.g0, modules: o.requiredModules };
+  // В прототипе поле rock заполнено и до зондирования. В попытку попадают только открытые данные.
+  for (const cell of base) if (!cell.probed) cell.rock = false;
+  return {
+    truth, base, zone: o.zone, keepLimit: o.keepLimit, probes: o.freeProbesLeft,
+    sources, g: o.g0, modules: o.requiredModules,
+  };
 }
 export function route(
   c: Contract,
@@ -45,6 +44,7 @@ export function route(
   pad: GridCell,
   prev?: AcoState,
   explore = false,
+  iterations = prev ? 6 : 2,
 ) {
   const { truth } = terrain(c);
   const from = cellId(source);
@@ -57,10 +57,13 @@ export function route(
     from,
     pad.id,
     rng,
-    explore ? 6 : 3,
+    iterations,
   );
   if (next.bestPathIds.at(-1) === rootCellId(pad.id)) next.bestPathPoints.push(cellCenter(pad));
-  return next;
+  const silt = next.bestPathIds.map(index).filter(
+    (i) => truth.dragGrid[Math.floor(i / 8)]![i % 8]! > 1.5,
+  );
+  return { ...next, silt };
 }
 export function segments(points: Point2D[]) {
   let start = 0;

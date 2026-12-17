@@ -55,23 +55,31 @@ export function profile(path: Point2D[], initial: Interval[], wells: Basin[]) {
     }
   const min = Math.min(...candidates.map(value));
   const minima = [...new Set(candidates.filter((s) => value(s) <= min + 1e-7))];
-  function assess(s: number, tol: number) {
+  function audit(s: number, tol: number) {
     const iv = initial.find((i) => s >= i.x0 && s <= i.x1);
-    if (!iv) return false;
+    if (!iv) return { slope: Infinity, gentle: false, precise: false };
     const f = value(s);
     const slopes = [Math.max(s - 0.01, iv.x0), Math.min(s + 0.01, iv.x1)]
       .filter((x) => x !== s)
       .map((x) => (f - value(x)) / Math.abs(x - s));
     const gentle = Math.max(0, ...slopes) <= L * 0.55;
-    return gentle && (f - min <= tol * min || minima.some((x) => Math.abs(s - x) <= tol * W));
+    return {
+      slope: Math.max(0, ...slopes),
+      gentle,
+      precise: f - min <= tol * min || minima.some((x) => Math.abs(s - x) <= tol * W),
+    };
   }
-  return { value, minima, min, assess, W };
+  function assess(s: number, tol: number) {
+    const d = audit(s, tol);
+    return d.gentle && d.precise;
+  }
+  return { value, minima, min, audit, assess, W };
 }
-export function ground(c: Contract, path: Point2D[], initial: Interval[]) {
+export function ground(c: Contract, path: Point2D[], initial: Interval[], classic = false) {
   const rng = createRng(c.seed * 67);
   const W = segments(path).reduce((s, p) => s + p.length, 0);
   const wells = initial.flatMap((i, k) => {
-    const double = c.id === 13 || c.id === 18;
+    const double = c.id === 13 || c.id === 18 || (!classic && [10, 12, 15].includes(c.id));
     return (double ? [0.21, 0.77] : [0.32 + rng() * 0.36]).map((u, j) => ({
       ...pointOnCurve(path, i.x0 + u * (i.x1 - i.x0), W),
       floor:

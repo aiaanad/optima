@@ -17,6 +17,9 @@ export interface Board {
   heats: number;
   log: string[];
   start: number;
+  history?: number[];
+  partial?: number;
+  draws?: number;
 }
 export const slots = Array.from({ length: 25 }, (_, i) => i);
 export const pos = (n: number) => ({ row: Math.floor(n / 5), col: n % 5 });
@@ -82,7 +85,7 @@ export function initBoard(
   }
   b.start = energy(b);
   if (!context.preheatBonus) return b;
-  return { ...step(b, rng, 5), cycles: 0, log: [] };
+  return { ...step(b, rng, 5), cycles: 0, log: [], history: [] };
 }
 export function lock(b: Board, n: number) {
   const m = b.modules.find((x) => at(x) === n);
@@ -103,7 +106,12 @@ export function heat(b: Board, up: boolean) {
   };
 }
 function step(input: Board, rng: () => number, n: number) {
-  let b: Board = { ...input, cycles: input.cycles + 1, log: [] };
+  let b: Board = {
+    ...input,
+    cycles: input.cycles + 1,
+    log: input.partial ? [...input.log] : [],
+    history: input.history?.length ? [...input.history] : [energy(input)],
+  };
   for (let k = 0; k < n; k++) {
     const free = b.modules.filter((m) => !m.locked);
     const m = free[Math.floor(rng() * free.length)];
@@ -117,8 +125,11 @@ function step(input: Board, rng: () => number, n: number) {
     const delta = money(energy({ ...b, modules }) - energy(b));
     const accept = delta <= 0 || rng() < metropolisAcceptProb(delta, b.temp);
     if (accept) b = { ...b, modules };
+    b.history!.push(energy(b));
     b.log.push(
       MODULE_CATALOG[m.type].short +
+        ' ' +
+        (at(m) + 1) +
         ' → ' +
         (place + 1) +
         ' · ' +
@@ -130,8 +141,54 @@ function step(input: Board, rng: () => number, n: number) {
   }
   return b;
 }
-export function cycle(b: Board, seed: number, limit: number) {
-  return b.cycles >= limit ? b : step(b, createRng(seed + b.cycles * 53 + 9), 5);
+export function cycle(b: Board, seed: number, limit: number, single = false) {
+  if (b.cycles >= limit) return b;
+  const rng = createRng(seed + b.cycles * 53 + 9);
+  let draws = b.draws ?? 0;
+  for (let i = 0; i < draws; i++) rng();
+  const partial = b.partial ?? 0,
+    count = single ? 1 : 5 - partial;
+  const next = step(
+    b,
+    () => {
+      draws++;
+      return rng();
+    },
+    count,
+  );
+  return partial + count === 5
+    ? { ...next, partial: 0, draws: 0 }
+    : { ...next, cycles: b.cycles, partial: partial + count, draws };
+}
+export function shift(b: Board, from: number, to: number) {
+  const m = b.modules.find((v) => at(v) === from);
+  if (
+    !m ||
+    m.locked ||
+    from === to ||
+    !b.heats ||
+    b.partial ||
+    !b.cycles ||
+    !slots.includes(to) ||
+    b.inputs.includes(to) ||
+    b.rocks.includes(to) ||
+    b.modules.some((v) => at(v) === to && v.locked)
+  )
+    return b;
+  const next = heat(
+    {
+      ...b,
+      modules: b.modules.map((v) =>
+        v === m ? { ...v, ...pos(to) } : at(v) === to ? { ...v, ...pos(from) } : v,
+      ),
+    },
+    true,
+  );
+  next.history = [...(b.history ?? []), energy(next)];
+  next.log = [
+    'Перенос ' + (from + 1) + ' → ' + (to + 1) + ' · Δ ' + money(energy(next) - energy(b)),
+  ];
+  return next;
 }
 export function solverAnneal(b: Board, seed: number) {
   const rng = createRng(seed);

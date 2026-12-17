@@ -34,7 +34,7 @@ export function icon(type: ModuleType) {
   };
   return `<svg aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges">${icons[type] + box(1, 19, 22, 4, iron, steel)}</svg>`;
 }
-export function landscape(i: number) {
+export function landscape(i: number, built = 5) {
   const stone = ['a15839', '5c4665', '3a3b51'][i]!;
   const bright = ['da934b', 'a86760', '575473'][i]!;
   const color = ['42798d', '3d506e', '282f50'][i]!;
@@ -70,5 +70,5 @@ export function landscape(i: number) {
           : ''),
     );
   });
-  return `<svg class="sky" viewBox="0 0 180 72" shape-rendering="crispEdges">${sky + city + R(0, 55, 180, 19, ink) + R(0, 59, 180, 6, '2f747c') + rows(20, (j) => R((j * 37) % 175, 59 + (j % 5), 5, 1, '67d6e0')) + rows(7, (j) => leaf(7 + 26 * j, 57 + (j % 2) * 3)) + R(0, 67, 180, 5, iron)}</svg>`;
+  return `<svg class="sky" viewBox="0 0 180 72" shape-rendering="crispEdges">${sky + city + R(0, 55, 180, 19, ink) + R(0, 59, 36 * built, 6, '2f747c') + rows(4 * built, (j) => R((j * 37) % 175, 59 + (j % 5), 5, 1, '67d6e0')) + rows(Math.floor((7 * built) / 5), (j) => leaf(7 + 26 * j, 57 + (j % 2) * 3)) + R(0, 67, 180, 5, iron)}</svg>`;
 }
