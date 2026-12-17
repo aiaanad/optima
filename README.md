@@ -1,59 +1,46 @@
 # ОПТИМА // ТЕТИС-7
 
-Репозиторий содержит витрину проекта, браузерный прототип игры, страницу будущего релиза, Моти-Тетрис и документацию.
+Браузерная инженерная игра о возвращении воды поселениям Тетис-7. Игрок исследует грунт, прокладывает водопровод, уточняет опору и собирает террасу в пределах бюджета.
 
-## Играть
+## Играть на GitHub Pages
 
-- [Открыть витрину проекта на GitHub Pages](https://aiaanad.github.io/optima/)
-- [Открыть прототип ОПТИМА // ТЕТИС-7](https://aiaanad.github.io/optima/prototype/)
-- [Открыть страницу будущего релиза](https://aiaanad.github.io/optima/release/)
-- [Играть в Моти-Тетрис](https://aiaanad.github.io/optima/mochi-tetris/)
-- [Открыть исходный GDD в PDF](https://aiaanad.github.io/optima/gdd/optima-gdd.pdf)
+| Раздел | Содержание |
+|---|---|
+| [Витрина](https://aiaanad.github.io/optima/) | Навигация по проекту |
+| [Релиз](https://aiaanad.github.io/optima/release/) | Кампания из 15 заказов, оборудование, архив и испытания |
+| [Прототип](https://aiaanad.github.io/optima/prototype/) | Исходная игровая версия для сравнения |
+| [Моти-Тетрис](https://aiaanad.github.io/optima/mochi-tetris/) | Отдельная браузерная мини-игра |
+| [Исходный GDD в PDF](https://aiaanad.github.io/optima/gdd/optima-gdd.pdf) | Исторический геймдизайн-документ |
 
-## Документация проекта
+## Документация
 
-Актуальные спецификации прототипа лежат в [`prototype/docs/`](./prototype/docs/):
+Основные спецификации релиза находятся в [release/docs](./release/docs/).
 
-- [Геймдизайн-документ прототипа](./prototype/docs/GDD.md)
-- [Алгоритмы и математические формулы](./prototype/docs/ALGORITHMS.md)
-- [Архитектура и переходы экранов](./prototype/docs/ARCHITECTURE.md)
-- [Модели данных и изоляция скрытой информации](./prototype/docs/DATA_MODELS.md)
-- [Экономика, заказы и улучшения](./prototype/docs/ECONOMY.md)
-- [Метрики и критерии качества](./prototype/docs/METRICS.md)
-- [Стиль и интерфейс](./prototype/docs/UI_STYLE.md)
-- [Очередь задач прототипа](./prototype/tasks/README.md)
+- [Игровой цикл и правила](./release/docs/GDD.md)
+- [Кампания](./release/docs/CAMPAIGN.md) и [экономика](./release/docs/ECONOMY.md)
+- [Алгоритмы](./release/docs/ALGORITHMS.md) и [метрики](./release/docs/METRICS.md)
+- [Архитектура](./release/docs/ARCHITECTURE.md) и [модели данных](./release/docs/DATA_MODELS.md)
+- [Интерфейс](./release/docs/UI_STYLE.md) и [задачи релиза](./release/tasks/)
 
-PDF в [`gdd/`](./gdd/) — исходный исторический GDD; для текущей реализации приоритетны спецификации в `prototype/docs/`.
+Спецификации прототипа доступны в [prototype/docs](./prototype/docs/), очередь задач — в [prototype/tasks](./prototype/tasks/README.md). Исходный PDF хранится в [gdd](./gdd/). Для текущих правил релиза используйте спецификации release.
 
-## Запуск и проверка
+## Локальный запуск
 
-Требуется Node.js (в CI используется версия 22).
+Требуется Node.js 22.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Vite покажет адрес локального сервера, обычно `http://localhost:3000/`. Прототип доступен по адресу `/prototype/`.
-
-Проверки и production-сборка:
+Откройте http://localhost:3000/ или адрес из вывода Vite. Игра доступна по пути `/release/`, прототип — `/prototype/`.
 
 ```bash
 npm run lint
-npm test
+npm test -- --no-file-parallelism
 npm run build
 ```
 
-## Страницы и публикация
+## Публикация
 
-GitHub Pages публикует сборку из `dist/`. Страницы соответствуют маршрутам, настроенным в [vite.config.ts](./vite.config.ts) и [workflow публикации](./.github/workflows/deploy-pages.yml):
-
-| Страница | GitHub Pages |
-|---|---|
-| Витрина | [aiaanad.github.io/optima/](https://aiaanad.github.io/optima/) |
-| Прототип | [aiaanad.github.io/optima/prototype/](https://aiaanad.github.io/optima/prototype/) |
-| Будущий релиз | [aiaanad.github.io/optima/release/](https://aiaanad.github.io/optima/release/) |
-| Моти-Тетрис | [aiaanad.github.io/optima/mochi-tetris/](https://aiaanad.github.io/optima/mochi-tetris/) |
-| GDD PDF | [aiaanad.github.io/optima/gdd/optima-gdd.pdf](https://aiaanad.github.io/optima/gdd/optima-gdd.pdf) |
-
-Публикация запускается GitHub Actions при push в `main` или вручную через `workflow_dispatch`.
+[Конфигурация Vite](./vite.config.ts) собирает страницы в `dist/`. [GitHub Actions](./.github/workflows/deploy-pages.yml) запускает проверки и публикует сборку при push в `main` или вручную через `workflow_dispatch`.
