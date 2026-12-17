@@ -2,7 +2,7 @@
 
 - [Играть в ОПТИМУ — релиз на GitHub Pages](https://aiaanad.github.io/optima/release/)
 - [Актуальный ГДД релиза](./release/docs/GDD.md) и [исходный ГДД в PDF](./gdd/optima-gdd.pdf)
-- [Презентация PowerPoint](./docs/presentation/output/optima-optimization-latex.pptx), [PDF](./docs/presentation/output/optima-optimization-latex.pdf) и [текст выступления](./docs/presentation/speaker-notes.md) — каталог [`docs/presentation/`](./docs/presentation/README.md)
+- [Презентация PowerPoint](./docs/presentation/output/optima-optimization-latex.pptx), [PDF](./docs/presentation/output/optima-optimization-latex.pdf)
 - [Источники ресурсов и инструментов](./THIRD_PARTY.md)
 
 Браузерная инженерная игра о возвращении воды поселениям Тетис-7. Игрок исследует грунт, прокладывает водопровод, уточняет опору и собирает террасу в пределах бюджета.
@@ -28,7 +28,7 @@
 - [Диаграммы, проверка и история документа](./docs/design/README.md)
 - [Анализ, постановка и схемы актуальной оптимизационной задачи](./docs/optimization/README.md) — подготовлены по коду; статус ранее сданных материалов курса указан внутри
 - Общий [репозиторий проекта и материалов по оптимизации](https://github.com/aiaanad/optima)
-- [Презентация по методам оптимизации на 4–5 минут](./docs/presentation/README.md) — PowerPoint, PDF, текст выступления и ответы на вопросы
+- [Презентация по методам оптимизации](./docs/presentation/output/optima-optimization-latex.pptx) — [PDF](./docs/presentation/output/optima-optimization-latex.pdf)
 
 Основные спецификации релиза находятся в [release/docs](./release/docs/).
 

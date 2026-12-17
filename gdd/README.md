@@ -2,7 +2,7 @@
 
 - [Актуальный ГДД релиза](../release/docs/GDD.md)
 - [Исходный исторический ГДД в PDF](./optima-gdd.pdf)
-- [Презентация и текст выступления](../docs/presentation/README.md)
+- [Презентация](../docs/presentation/output/optima-optimization-latex.pptx)
 - [Источники ресурсов](../THIRD_PARTY.md)
 
 Ссылки на документы относительные и открываются в клонированном репозитории или на GitHub. Актуальные правила находятся в `release/docs/`; исходный PDF описывает первоначальный замысел.
