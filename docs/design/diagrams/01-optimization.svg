@@ -1,57 +1,57 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="388" viewBox="0 0 900 388">
-  <rect x="5" y="20" width="230" height="94" rx="14" fill="#15334A" stroke="#15334A" stroke-width="2" />
-  <text x="120.0" y="61.7" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF" text-decoration="none">S0   Заказ</text>
-  <text x="120.0" y="85.89999999999999" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF" text-decoration="none">seed, лимиты</text>
-  <rect x="335" y="20" width="230" height="94" rx="14" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
-  <text x="450.0" y="61.7" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#15334A" text-decoration="none">S1   Сужение</text>
-  <text x="450.0" y="85.89999999999999" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#15334A" text-decoration="none">сетки</text>
-  <rect x="665" y="20" width="230" height="94" rx="14" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
-  <text x="780.0" y="61.7" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#15334A" text-decoration="none">S2   Поиск</text>
-  <text x="780.0" y="85.89999999999999" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#15334A" text-decoration="none">трассы · ACO</text>
-  <rect x="665" y="270" width="230" height="94" rx="14" fill="#E4F6F1" stroke="#188778" stroke-width="2" />
-  <text x="780.0" y="311.7" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#006962" text-decoration="none">S3   Измерения</text>
-  <text x="780.0" y="335.90000000000003" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#006962" text-decoration="none">по Пиявскому</text>
-  <rect x="335" y="270" width="230" height="94" rx="14" fill="#E4F6F1" stroke="#188778" stroke-width="2" />
-  <text x="450.0" y="311.7" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#006962" text-decoration="none">S4   Отжиг</text>
-  <text x="450.0" y="335.90000000000003" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#006962" text-decoration="none">на поле 5 × 5</text>
-  <rect x="5" y="270" width="230" height="94" rx="14" fill="#15334A" stroke="#15334A" stroke-width="2" />
-  <text x="120.0" y="311.7" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF" text-decoration="none">S5   Приёмка</text>
-  <text x="120.0" y="335.90000000000003" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF" text-decoration="none">четыре проверки</text>
-  <polyline points="235,67 335,67" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="335,67 323.0,62.0 323.0,72.0" fill="#476071" />
-  <rect x="245.15" y="36.63" width="79.7" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="285.0" y="52.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">карта</text>
-  <polyline points="565,67 665,67" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="665,67 653.0,62.0 653.0,72.0" fill="#476071" />
-  <rect x="561.21" y="36.63" width="107.58" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="615.0" y="52.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">P, зоны</text>
-  <polyline points="780,114 780,270" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="780,270 785.0,258.0 775.0,258.0" fill="#476071" />
-  <rect x="784.21" y="170.26" width="107.58" height="41.48" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="838.0" y="186.495" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">путь γ,</text>
-  <text x="838.0" y="207.065" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">участки</text>
-  <polyline points="665,317 565,317" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="565,317 577.0,322.0 577.0,312.0" fill="#476071" />
-  <rect x="558.34" y="280.02" width="113.32" height="21.96" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="615.0" y="297.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="normal" fill="#476071" text-decoration="none">s, f(s)</text>
-  <polyline points="335,317 235,317" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="235,317 247.0,322.0 247.0,312.0" fill="#476071" />
-  <rect x="228.34" y="281.02" width="113.32" height="21.96" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="285.0" y="298.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="normal" fill="#476071" text-decoration="none">M, E, T</text>
-  <polyline points="450,114 450,160 690,160 690,270" fill="none" stroke="#006962" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="690,270 695.0,258.0 685.0,258.0" fill="#006962" />
-  <rect x="466.42" y="131.63" width="205.16" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="569.0" y="147.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#006962" text-decoration="none">области поиска</text>
-  <polyline points="120,114 120,270" fill="none" stroke="#95441B" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="120,270 125.0,258.0 115.0,258.0" fill="#95441B" />
-  <rect x="11.21" y="174.26" width="107.58" height="41.48" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="65.0" y="190.495" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#95441B" text-decoration="none">бюджет,</text>
-  <text x="65.0" y="211.065" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#95441B" text-decoration="none">условия</text>
-  <polyline points="722,114 722,218 450,218 450,270" fill="none" stroke="#006962" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="450,270 455.0,258.0 445.0,258.0" fill="#006962" />
-  <rect x="452.54" y="227.63" width="260.91999999999996" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="583.0" y="243.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#006962" text-decoration="none">цена пути и резерв</text>
-  <rect x="117.76000000000002" y="183.24" width="390.47999999999996" height="19.52" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="313.0" y="198.44" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="normal" fill="#476071" text-decoration="none">Смета меняется после расходов</text>
+  <rect x="5" y="20" width="230" height="94" rx="0" fill="#EEEEEE" stroke="#171717" stroke-width="1.8" />
+  <text x="120.0" y="61.7" text-anchor="middle" font-family="Times New Roman, serif" font-size="20" font-weight="bold" fill="#171717" text-decoration="none">S0   Заказ</text>
+  <text x="120.0" y="85.89999999999999" text-anchor="middle" font-family="Times New Roman, serif" font-size="20" font-weight="bold" fill="#171717" text-decoration="none">seed, лимиты</text>
+  <rect x="335" y="20" width="230" height="94" rx="0" fill="#FFFFFF" stroke="#171717" stroke-width="1.8" />
+  <text x="450.0" y="61.7" text-anchor="middle" font-family="Times New Roman, serif" font-size="20" font-weight="bold" fill="#171717" text-decoration="none">S1   Сужение</text>
+  <text x="450.0" y="85.89999999999999" text-anchor="middle" font-family="Times New Roman, serif" font-size="20" font-weight="bold" fill="#171717" text-decoration="none">сетки</text>
+  <rect x="665" y="20" width="230" height="94" rx="0" fill="#FFFFFF" stroke="#171717" stroke-width="1.8" />
+  <text x="780.0" y="61.7" text-anchor="middle" font-family="Times New Roman, serif" font-size="20" font-weight="bold" fill="#171717" text-decoration="none">S2   Поиск</text>
+  <text x="780.0" y="85.89999999999999" text-anchor="middle" font-family="Times New Roman, serif" font-size="20" font-weight="bold" fill="#171717" text-decoration="none">трассы · ACO</text>
+  <rect x="665" y="270" width="230" height="94" rx="0" fill="#FFFFFF" stroke="#171717" stroke-width="1.8" />
+  <text x="780.0" y="311.7" text-anchor="middle" font-family="Times New Roman, serif" font-size="20" font-weight="bold" fill="#171717" text-decoration="none">S3   Измерения</text>
+  <text x="780.0" y="335.90000000000003" text-anchor="middle" font-family="Times New Roman, serif" font-size="20" font-weight="bold" fill="#171717" text-decoration="none">по Пиявскому</text>
+  <rect x="335" y="270" width="230" height="94" rx="0" fill="#FFFFFF" stroke="#171717" stroke-width="1.8" />
+  <text x="450.0" y="311.7" text-anchor="middle" font-family="Times New Roman, serif" font-size="20" font-weight="bold" fill="#171717" text-decoration="none">S4   Отжиг</text>
+  <text x="450.0" y="335.90000000000003" text-anchor="middle" font-family="Times New Roman, serif" font-size="20" font-weight="bold" fill="#171717" text-decoration="none">на поле 5 × 5</text>
+  <rect x="5" y="270" width="230" height="94" rx="0" fill="#EEEEEE" stroke="#171717" stroke-width="1.8" />
+  <text x="120.0" y="311.7" text-anchor="middle" font-family="Times New Roman, serif" font-size="20" font-weight="bold" fill="#171717" text-decoration="none">S5   Приёмка</text>
+  <text x="120.0" y="335.90000000000003" text-anchor="middle" font-family="Times New Roman, serif" font-size="20" font-weight="bold" fill="#171717" text-decoration="none">четыре проверки</text>
+  <polyline points="235,67 335,67" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="335,67 323.0,62.0 323.0,72.0" fill="#171717" />
+  <rect x="245.15" y="36.63" width="79.7" height="20.74" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="285.0" y="53.12" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">карта</text>
+  <polyline points="565,67 665,67" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="665,67 653.0,62.0 653.0,72.0" fill="#171717" />
+  <rect x="561.21" y="36.63" width="107.58" height="20.74" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="615.0" y="53.12" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">P, зоны</text>
+  <polyline points="780,114 780,270" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="780,270 785.0,258.0 775.0,258.0" fill="#171717" />
+  <rect x="784.21" y="170.26" width="107.58" height="41.48" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="838.0" y="186.23000000000002" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">путь γ,</text>
+  <text x="838.0" y="208.01" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">участки</text>
+  <polyline points="665,317 565,317" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="565,317 577.0,322.0 577.0,312.0" fill="#171717" />
+  <rect x="558.34" y="280.02" width="113.32" height="21.96" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="615.0" y="297.46" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="normal" fill="#171717" text-decoration="none">s, f(s)</text>
+  <polyline points="335,317 235,317" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="235,317 247.0,322.0 247.0,312.0" fill="#171717" />
+  <rect x="228.34" y="281.02" width="113.32" height="21.96" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="285.0" y="298.46" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="normal" fill="#171717" text-decoration="none">M, E, T</text>
+  <polyline points="450,114 450,160 690,160 690,270" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="690,270 695.0,258.0 685.0,258.0" fill="#171717" />
+  <rect x="466.42" y="131.63" width="205.16" height="20.74" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="569.0" y="148.12" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">области поиска</text>
+  <polyline points="120,114 120,270" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="120,270 125.0,258.0 115.0,258.0" fill="#171717" />
+  <rect x="11.21" y="174.26" width="107.58" height="41.48" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="65.0" y="190.23000000000002" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">бюджет,</text>
+  <text x="65.0" y="212.01" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">условия</text>
+  <polyline points="722,114 722,218 450,218 450,270" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="450,270 455.0,258.0 445.0,258.0" fill="#171717" />
+  <rect x="452.54" y="227.63" width="260.91999999999996" height="20.74" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="583.0" y="244.12" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">цена пути и резерв</text>
+  <rect x="117.76000000000002" y="183.24" width="390.47999999999996" height="19.52" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="313.0" y="198.78" text-anchor="middle" font-family="Times New Roman, serif" font-size="17" font-weight="normal" fill="#171717" text-decoration="none">Смета меняется после расходов</text>
 </svg>

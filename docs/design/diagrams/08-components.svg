@@ -1,76 +1,76 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="678" viewBox="0 0 900 678">
-  <rect x="5" y="10" width="230" height="90" rx="14" fill="#15334A" stroke="#15334A" stroke-width="2" />
-  <text x="120.0" y="50.23" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#FFFFFF" text-decoration="none">main.ts</text>
-  <text x="120.0" y="72.01" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#FFFFFF" text-decoration="none">send, draw</text>
-  <rect x="665" y="10" width="230" height="90" rx="14" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
-  <text x="780.0" y="50.23" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15334A" text-decoration="none">ui/*</text>
-  <text x="780.0" y="72.01" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15334A" text-decoration="none">field, shop, chart</text>
-  <rect x="5" y="222" width="230" height="90" rx="14" fill="#E4F6F1" stroke="#188778" stroke-width="2" />
-  <text x="120.0" y="262.23" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#006962" text-decoration="none">state/game.ts</text>
-  <text x="120.0" y="284.01" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#006962" text-decoration="none">play, current</text>
-  <rect x="665" y="222" width="230" height="90" rx="14" fill="#E4F6F1" stroke="#188778" stroke-width="2" />
-  <text x="780.0" y="262.23" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#006962" text-decoration="none">state/save.ts</text>
-  <text x="780.0" y="284.01" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#006962" text-decoration="none">encode, restore</text>
-  <rect x="5" y="438" width="230" height="90" rx="14" fill="#E4F6F1" stroke="#188778" stroke-width="2" />
-  <text x="120.0" y="478.23" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#006962" text-decoration="none">state/expedition.ts</text>
-  <text x="120.0" y="500.01" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#006962" text-decoration="none">begin, act, validate</text>
-  <rect x="665" y="438" width="230" height="90" rx="14" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
-  <text x="780.0" y="478.23" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15334A" text-decoration="none">core/*</text>
-  <text x="780.0" y="500.01" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15334A" text-decoration="none">route, profile, board</text>
-  <rect x="337" y="328" width="230" height="90" rx="14" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
-  <text x="452.0" y="368.23" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15334A" text-decoration="none">state/cartographer.ts</text>
-  <text x="452.0" y="390.01" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15334A" text-decoration="none">surveyAction</text>
-  <rect x="337" y="118" width="230" height="90" rx="14" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
-  <text x="452.0" y="158.23000000000002" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15334A" text-decoration="none">campaign/*</text>
-  <text x="452.0" y="180.01" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15334A" text-decoration="none">orders, records</text>
-  <polyline points="235,65 665,65" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="665,65 653.0,60.0 653.0,70.0" fill="#476071" />
-  <rect x="237.5" y="40.019999999999996" width="425" height="21.96" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="450.0" y="57.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="normal" fill="#476071" text-decoration="none">вызов рендера · Game → HTML</text>
-  <polyline points="92,100 92,222" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="92,222 97.0,210.0 87.0,210.0" fill="#476071" />
-  <rect x="95.0" y="134.26" width="102" height="41.48" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="146.0" y="150.495" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">play(g,</text>
-  <text x="146.0" y="171.065" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">команда)</text>
-  <polyline points="215,100 215,111 795,111 795,222" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="795,222 800.0,210.0 790.0,210.0" fill="#476071" />
-  <rect x="609.72" y="135.48" width="180.56" height="39.04" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="700.0" y="150.76" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="normal" fill="#476071" text-decoration="none">load / save</text>
-  <text x="700.0" y="170.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="normal" fill="#476071" text-decoration="none">вызов из main</text>
-  <polyline points="665,268 235,268" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="235,268 247.0,273.0 247.0,263.0" fill="#476071" />
-  <rect x="237.5" y="243.63" width="425" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="450.0" y="259.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">restore → play · команды</text>
-  <polyline points="95,312 95,438" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="95,438 100.0,426.0 90.0,426.0" fill="#476071" />
-  <rect x="100.0" y="345.26" width="100" height="41.48" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="150.0" y="361.49499999999995" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">act</text>
-  <text x="150.0" y="382.065" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">Attempt</text>
-  <polyline points="235,488 665,488" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="665,488 653.0,483.0 653.0,493.0" fill="#476071" />
-  <rect x="237.5" y="463.63" width="425" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="450.0" y="479.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">вызовы расчётов · путь, пробы, поле</text>
-  <rect x="320" y="579" width="575" height="85" rx="0" fill="#F3F4F7" stroke="#83919E" stroke-width="2" />
-  <text x="607.5" y="616.73" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15334A" text-decoration="none">prototype/src/core · общие функции</text>
-  <text x="607.5" y="638.51" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15334A" text-decoration="none">playerNarrow, stepAco, computeIntervalsState, …</text>
-  <polyline points="777,528 777,579" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="777,579 782.0,567.0 772.0,567.0" fill="#476071" />
-  <rect x="607.27" y="543.63" width="135.45999999999998" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="675.0" y="559.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">вызовы TS</text>
-  <polyline points="113,528 113,620 320,620" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="320,620 308.0,615.0 308.0,625.0" fill="#476071" />
-  <rect x="84.54000000000002" y="569.26" width="260.91999999999996" height="41.48" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="215.0" y="585.495" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">импорт TS</text>
-  <text x="215.0" y="606.0649999999999" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">проверка интервала</text>
-  <polyline points="213,222 213,188 337,188" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="337,188 325.0,183.0 325.0,193.0" fill="#476071" />
-  <rect x="210.96" y="141.48" width="128.07999999999998" height="39.04" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="275.0" y="156.76" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="normal" fill="#476071" text-decoration="none">order(id)</text>
-  <text x="275.0" y="176.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="normal" fill="#476071" text-decoration="none">контракт</text>
-  <polyline points="215,438 215,400 337,400" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="337,400 325.0,395.0 325.0,405.0" fill="#476071" />
-  <rect x="219.52" y="356.48" width="114.96" height="39.04" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="277.0" y="371.76" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="normal" fill="#476071" text-decoration="none">вызов</text>
-  <text x="277.0" y="391.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="normal" fill="#476071" text-decoration="none">разведки</text>
+  <rect x="5" y="10" width="230" height="90" rx="0" fill="#EEEEEE" stroke="#171717" stroke-width="1.8" />
+  <text x="120.0" y="49.965" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">main.ts</text>
+  <text x="120.0" y="72.95500000000001" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">send, draw</text>
+  <rect x="665" y="10" width="230" height="90" rx="0" fill="#FFFFFF" stroke="#171717" stroke-width="1.8" />
+  <text x="780.0" y="49.965" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">ui/*</text>
+  <text x="780.0" y="72.95500000000001" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">field, shop, chart</text>
+  <rect x="5" y="222" width="230" height="90" rx="0" fill="#FFFFFF" stroke="#171717" stroke-width="1.8" />
+  <text x="120.0" y="261.965" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">state/game.ts</text>
+  <text x="120.0" y="284.955" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">play, current</text>
+  <rect x="665" y="222" width="230" height="90" rx="0" fill="#FFFFFF" stroke="#171717" stroke-width="1.8" />
+  <text x="780.0" y="261.965" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">state/save.ts</text>
+  <text x="780.0" y="284.955" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">encode, restore</text>
+  <rect x="5" y="438" width="230" height="90" rx="0" fill="#FFFFFF" stroke="#171717" stroke-width="1.8" />
+  <text x="120.0" y="477.965" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">state/expedition.ts</text>
+  <text x="120.0" y="500.955" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">begin, act, validate</text>
+  <rect x="665" y="438" width="230" height="90" rx="0" fill="#FFFFFF" stroke="#171717" stroke-width="1.8" />
+  <text x="780.0" y="477.965" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">core/*</text>
+  <text x="780.0" y="500.955" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">route, profile, board</text>
+  <rect x="337" y="328" width="230" height="90" rx="0" fill="#FFFFFF" stroke="#171717" stroke-width="1.8" />
+  <text x="452.0" y="367.965" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">state/cartographer.ts</text>
+  <text x="452.0" y="390.955" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">surveyAction</text>
+  <rect x="337" y="118" width="230" height="90" rx="0" fill="#FFFFFF" stroke="#171717" stroke-width="1.8" />
+  <text x="452.0" y="157.965" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">campaign/*</text>
+  <text x="452.0" y="180.955" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">orders, records</text>
+  <polyline points="235,65 665,65" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="665,65 653.0,60.0 653.0,70.0" fill="#171717" />
+  <rect x="237.5" y="40.019999999999996" width="425" height="21.96" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="450.0" y="57.46" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="normal" fill="#171717" text-decoration="none">вызов рендера · Game → HTML</text>
+  <polyline points="92,100 92,222" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="92,222 97.0,210.0 87.0,210.0" fill="#171717" />
+  <rect x="95.0" y="134.26" width="102" height="41.48" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="146.0" y="150.23000000000002" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">play(g,</text>
+  <text x="146.0" y="172.01" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">команда)</text>
+  <polyline points="215,100 215,111 795,111 795,222" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="795,222 800.0,210.0 790.0,210.0" fill="#171717" />
+  <rect x="609.72" y="135.48" width="180.56" height="39.04" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="700.0" y="150.495" text-anchor="middle" font-family="Times New Roman, serif" font-size="17" font-weight="normal" fill="#171717" text-decoration="none">load / save</text>
+  <text x="700.0" y="171.065" text-anchor="middle" font-family="Times New Roman, serif" font-size="17" font-weight="normal" fill="#171717" text-decoration="none">вызов из main</text>
+  <polyline points="665,268 235,268" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="235,268 247.0,273.0 247.0,263.0" fill="#171717" />
+  <rect x="237.5" y="243.63" width="425" height="20.74" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="450.0" y="260.12" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">restore → play · команды</text>
+  <polyline points="95,312 95,438" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="95,438 100.0,426.0 90.0,426.0" fill="#171717" />
+  <rect x="100.0" y="345.26" width="100" height="41.48" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="150.0" y="361.23" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">act</text>
+  <text x="150.0" y="383.01" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">Attempt</text>
+  <polyline points="235,488 665,488" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="665,488 653.0,483.0 653.0,493.0" fill="#171717" />
+  <rect x="237.5" y="463.63" width="425" height="20.74" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="450.0" y="480.12" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">вызовы расчётов · путь, пробы, поле</text>
+  <rect x="320" y="579" width="575" height="85" rx="0" fill="#F7F7F7" stroke="#171717" stroke-width="1.8" />
+  <text x="607.5" y="616.465" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">prototype/src/core · общие функции</text>
+  <text x="607.5" y="639.455" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">playerNarrow, stepAco, computeIntervalsState, …</text>
+  <polyline points="777,528 777,579" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="777,579 782.0,567.0 772.0,567.0" fill="#171717" />
+  <rect x="607.27" y="543.63" width="135.45999999999998" height="20.74" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="675.0" y="560.12" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">вызовы TS</text>
+  <polyline points="113,528 113,620 320,620" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="320,620 308.0,615.0 308.0,625.0" fill="#171717" />
+  <rect x="84.54000000000002" y="569.26" width="260.91999999999996" height="41.48" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="215.0" y="585.23" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">импорт TS</text>
+  <text x="215.0" y="607.01" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">проверка интервала</text>
+  <polyline points="213,222 213,188 337,188" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="337,188 325.0,183.0 325.0,193.0" fill="#171717" />
+  <rect x="210.96" y="141.48" width="128.07999999999998" height="39.04" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="275.0" y="156.495" text-anchor="middle" font-family="Times New Roman, serif" font-size="17" font-weight="normal" fill="#171717" text-decoration="none">order(id)</text>
+  <text x="275.0" y="177.065" text-anchor="middle" font-family="Times New Roman, serif" font-size="17" font-weight="normal" fill="#171717" text-decoration="none">контракт</text>
+  <polyline points="215,438 215,400 337,400" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="337,400 325.0,395.0 325.0,405.0" fill="#171717" />
+  <rect x="219.52" y="356.48" width="114.96" height="39.04" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="277.0" y="371.49499999999995" text-anchor="middle" font-family="Times New Roman, serif" font-size="17" font-weight="normal" fill="#171717" text-decoration="none">вызов</text>
+  <text x="277.0" y="392.065" text-anchor="middle" font-family="Times New Roman, serif" font-size="17" font-weight="normal" fill="#171717" text-decoration="none">разведки</text>
 </svg>

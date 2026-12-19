@@ -1,66 +1,66 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="556" viewBox="0 0 900 556">
-  <rect x="4" y="7" width="136" height="48" rx="0" fill="#15334A" stroke="#15334A" stroke-width="2" />
-  <text x="72.0" y="37.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#FFFFFF" text-decoration="none">main.ts</text>
-  <polyline points="72,55 72,548" fill="none" stroke="#9AB2C0" stroke-width="2.3" stroke-dasharray="7 5" />
-  <rect x="190" y="7" width="136" height="48" rx="0" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
-  <text x="258.0" y="37.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15334A" text-decoration="none">save.ts</text>
-  <polyline points="258,55 258,548" fill="none" stroke="#9AB2C0" stroke-width="2.3" stroke-dasharray="7 5" />
-  <rect x="378" y="7" width="136" height="48" rx="0" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
-  <text x="446.0" y="37.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15334A" text-decoration="none">game.ts</text>
-  <polyline points="446,55 446,548" fill="none" stroke="#9AB2C0" stroke-width="2.3" stroke-dasharray="7 5" />
-  <rect x="567" y="7" width="136" height="48" rx="0" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
-  <text x="635.0" y="37.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15334A" text-decoration="none">expedition.ts</text>
-  <polyline points="635,55 635,548" fill="none" stroke="#9AB2C0" stroke-width="2.3" stroke-dasharray="7 5" />
-  <rect x="759" y="7" width="136" height="48" rx="0" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
-  <text x="827.0" y="37.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15334A" text-decoration="none">core/*</text>
-  <polyline points="827,55 827,548" fill="none" stroke="#9AB2C0" stroke-width="2.3" stroke-dasharray="7 5" />
-  <polyline points="72,95 258,95" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="258,95 246.0,90.0 246.0,100.0" fill="#476071" />
-  <rect x="76.5" y="70.63" width="177" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="165.0" y="86.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">load()</text>
-  <polyline points="258,135 446,135" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="446,135 434.0,130.0 434.0,140.0" fill="#476071" />
-  <rect x="262.5" y="110.63" width="179" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="352.0" y="126.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">restore → play × N</text>
-  <polyline points="258,175 72,175" fill="none" stroke="#006962" stroke-width="2.3" stroke-dasharray="7 5" />
-  <polygon points="72,175 84.0,180.0 84.0,170.0" fill="#006962" />
-  <rect x="76.5" y="150.63" width="177" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="165.0" y="166.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#006962" text-decoration="none">Game, ошибка</text>
-  <polyline points="72,215 446,215" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="446,215 434.0,210.0 434.0,220.0" fill="#476071" />
-  <rect x="-17.5" y="190.63" width="365" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="165.0" y="206.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">play(g, «start»)</text>
-  <polyline points="446,255 635,255" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="635,255 623.0,250.0 623.0,260.0" fill="#476071" />
-  <rect x="450.5" y="230.63" width="180" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="540.5" y="246.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">begin(c, kit)</text>
-  <polyline points="72,295 446,295" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="446,295 434.0,290.0 434.0,300.0" fill="#476071" />
-  <rect x="-17.5" y="270.63" width="365" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="165.0" y="286.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">play(g, шаг) × N</text>
-  <polyline points="446,335 635,335" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="635,335 623.0,330.0 623.0,340.0" fill="#476071" />
-  <rect x="450.5" y="310.63" width="180" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="540.5" y="326.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">act(c, a, cmd, n, …)</text>
-  <polyline points="635,375 827,375" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="827,375 815.0,370.0 815.0,380.0" fill="#476071" />
-  <rect x="639.5" y="350.63" width="183" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="731.0" y="366.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">route, ground, cycle</text>
-  <polyline points="72,415 446,415" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="446,415 434.0,410.0 434.0,420.0" fill="#476071" />
-  <rect x="-17.5" y="390.63" width="365" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="165.0" y="406.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">play(g, «submit»)</text>
-  <polyline points="446,455 635,455" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="635,455 623.0,450.0 623.0,460.0" fill="#476071" />
-  <rect x="450.5" y="430.63" width="180" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="540.5" y="446.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">act · submit</text>
-  <polyline points="635,495 446,495" fill="none" stroke="#006962" stroke-width="2.3" stroke-dasharray="7 5" />
-  <polygon points="446,495 458.0,500.0 458.0,490.0" fill="#006962" />
-  <rect x="450.5" y="470.63" width="180" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="540.5" y="486.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#006962" text-decoration="none">a.report, pass</text>
-  <polyline points="72,535 258,535" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="258,535 246.0,530.0 246.0,540.0" fill="#476071" />
-  <rect x="76.5" y="510.63" width="177" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="165.0" y="526.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">save(g)</text>
+  <rect x="4" y="7" width="136" height="48" rx="0" fill="#EEEEEE" stroke="#171717" stroke-width="1.8" />
+  <text x="72.0" y="37.46" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">main.ts</text>
+  <polyline points="72,55 72,548" fill="none" stroke="#888888" stroke-width="2" stroke-dasharray="7 5" />
+  <rect x="190" y="7" width="136" height="48" rx="0" fill="#FFFFFF" stroke="#171717" stroke-width="1.8" />
+  <text x="258.0" y="37.46" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">save.ts</text>
+  <polyline points="258,55 258,548" fill="none" stroke="#888888" stroke-width="2" stroke-dasharray="7 5" />
+  <rect x="378" y="7" width="136" height="48" rx="0" fill="#FFFFFF" stroke="#171717" stroke-width="1.8" />
+  <text x="446.0" y="37.46" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">game.ts</text>
+  <polyline points="446,55 446,548" fill="none" stroke="#888888" stroke-width="2" stroke-dasharray="7 5" />
+  <rect x="567" y="7" width="136" height="48" rx="0" fill="#FFFFFF" stroke="#171717" stroke-width="1.8" />
+  <text x="635.0" y="37.46" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">expedition.ts</text>
+  <polyline points="635,55 635,548" fill="none" stroke="#888888" stroke-width="2" stroke-dasharray="7 5" />
+  <rect x="759" y="7" width="136" height="48" rx="0" fill="#FFFFFF" stroke="#171717" stroke-width="1.8" />
+  <text x="827.0" y="37.46" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">core/*</text>
+  <polyline points="827,55 827,548" fill="none" stroke="#888888" stroke-width="2" stroke-dasharray="7 5" />
+  <polyline points="72,95 258,95" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="258,95 246.0,90.0 246.0,100.0" fill="#171717" />
+  <rect x="76.5" y="70.63" width="177" height="20.74" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="165.0" y="87.12" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">load()</text>
+  <polyline points="258,135 446,135" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="446,135 434.0,130.0 434.0,140.0" fill="#171717" />
+  <rect x="262.5" y="110.63" width="179" height="20.74" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="352.0" y="127.12" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">restore → play × N</text>
+  <polyline points="258,175 72,175" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="7 5" />
+  <polygon points="72,175 84.0,180.0 84.0,170.0" fill="#171717" />
+  <rect x="76.5" y="150.63" width="177" height="20.74" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="165.0" y="167.12" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">Game, ошибка</text>
+  <polyline points="72,215 446,215" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="446,215 434.0,210.0 434.0,220.0" fill="#171717" />
+  <rect x="-17.5" y="190.63" width="365" height="20.74" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="165.0" y="207.12" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">play(g, «start»)</text>
+  <polyline points="446,255 635,255" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="635,255 623.0,250.0 623.0,260.0" fill="#171717" />
+  <rect x="450.5" y="230.63" width="180" height="20.74" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="540.5" y="247.12" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">begin(c, kit)</text>
+  <polyline points="72,295 446,295" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="446,295 434.0,290.0 434.0,300.0" fill="#171717" />
+  <rect x="-17.5" y="270.63" width="365" height="20.74" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="165.0" y="287.12" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">play(g, шаг) × N</text>
+  <polyline points="446,335 635,335" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="635,335 623.0,330.0 623.0,340.0" fill="#171717" />
+  <rect x="450.5" y="310.63" width="180" height="20.74" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="540.5" y="327.12" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">act(c, a, cmd, n, …)</text>
+  <polyline points="635,375 827,375" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="827,375 815.0,370.0 815.0,380.0" fill="#171717" />
+  <rect x="639.5" y="350.63" width="183" height="20.74" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="731.0" y="367.12" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">route, ground, cycle</text>
+  <polyline points="72,415 446,415" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="446,415 434.0,410.0 434.0,420.0" fill="#171717" />
+  <rect x="-17.5" y="390.63" width="365" height="20.74" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="165.0" y="407.12" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">play(g, «submit»)</text>
+  <polyline points="446,455 635,455" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="635,455 623.0,450.0 623.0,460.0" fill="#171717" />
+  <rect x="450.5" y="430.63" width="180" height="20.74" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="540.5" y="447.12" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">act · submit</text>
+  <polyline points="635,495 446,495" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="7 5" />
+  <polygon points="446,495 458.0,500.0 458.0,490.0" fill="#171717" />
+  <rect x="450.5" y="470.63" width="180" height="20.74" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="540.5" y="487.12" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">a.report, pass</text>
+  <polyline points="72,535 258,535" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="258,535 246.0,530.0 246.0,540.0" fill="#171717" />
+  <rect x="76.5" y="510.63" width="177" height="20.74" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="165.0" y="527.12" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">save(g)</text>
 </svg>

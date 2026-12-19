@@ -1,24 +1,24 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="294" viewBox="0 0 900 294">
-  <rect x="265" y="91" width="370" height="110" rx="0" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
-  <text x="450.0" y="140.435" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="bold" fill="#15334A" text-decoration="none">A0   Рассчитать проект</text>
-  <text x="450.0" y="165.84500000000003" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="bold" fill="#15334A" text-decoration="none">террасы вручную</text>
-  <rect x="133.40000000000003" y="8.41" width="633.1999999999999" height="23.18" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="450.0" y="26.46" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#006962" text-decoration="none">Бюджет, допуски, лимиты и правила оценки</text>
-  <polyline points="450,40 450,91" fill="none" stroke="#006962" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="450,91 455.0,79.0 445.0,79.0" fill="#006962" />
-  <rect x="20.940000000000012" y="101.82" width="228.11999999999998" height="46.36" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="135.0" y="119.965" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#476071" text-decoration="none">Условия задачи</text>
-  <text x="135.0" y="142.955" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#476071" text-decoration="none">и карта</text>
-  <polyline points="5,162 265,162" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="265,162 253.0,157.0 253.0,167.0" fill="#476071" />
-  <rect x="650.94" y="101.82" width="228.11999999999998" height="46.36" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="765.0" y="119.965" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#476071" text-decoration="none">Проект террасы</text>
-  <text x="765.0" y="142.955" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="normal" fill="#476071" text-decoration="none">и оценка</text>
-  <polyline points="635,162 895,162" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="895,162 883.0,157.0 883.0,167.0" fill="#476071" />
-  <polyline points="450,252 450,201" fill="none" stroke="#95441B" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="450,201 445.0,213.0 455.0,213.0" fill="#95441B" />
-  <rect x="94.45000000000005" y="262.41" width="711.0999999999999" height="23.18" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="450.0" y="280.46" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#95441B" text-decoration="none">Студент, преподаватель, таблицы и калькулятор</text>
+  <rect x="265" y="91" width="370" height="110" rx="0" fill="#FFFFFF" stroke="#171717" stroke-width="1.8" />
+  <text x="450.0" y="140.435" text-anchor="middle" font-family="Times New Roman, serif" font-size="21" font-weight="bold" fill="#171717" text-decoration="none">A0   Рассчитать проект</text>
+  <text x="450.0" y="165.84500000000003" text-anchor="middle" font-family="Times New Roman, serif" font-size="21" font-weight="bold" fill="#171717" text-decoration="none">террасы вручную</text>
+  <rect x="133.40000000000003" y="8.41" width="633.1999999999999" height="23.18" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="450.0" y="26.46" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">Бюджет, допуски, лимиты и правила оценки</text>
+  <polyline points="450,40 450,91" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="450,91 455.0,79.0 445.0,79.0" fill="#171717" />
+  <rect x="20.940000000000012" y="101.82" width="228.11999999999998" height="46.36" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="135.0" y="119.965" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="normal" fill="#171717" text-decoration="none">Условия задачи</text>
+  <text x="135.0" y="142.955" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="normal" fill="#171717" text-decoration="none">и карта</text>
+  <polyline points="5,162 265,162" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="265,162 253.0,157.0 253.0,167.0" fill="#171717" />
+  <rect x="650.94" y="101.82" width="228.11999999999998" height="46.36" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="765.0" y="119.965" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="normal" fill="#171717" text-decoration="none">Проект террасы</text>
+  <text x="765.0" y="142.955" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="normal" fill="#171717" text-decoration="none">и оценка</text>
+  <polyline points="635,162 895,162" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="895,162 883.0,157.0 883.0,167.0" fill="#171717" />
+  <polyline points="450,252 450,201" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="450,201 445.0,213.0 455.0,213.0" fill="#171717" />
+  <rect x="94.45000000000005" y="262.41" width="711.0999999999999" height="23.18" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="450.0" y="280.46" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">Студент, преподаватель, таблицы и калькулятор</text>
 </svg>

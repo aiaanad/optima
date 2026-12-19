@@ -1,36 +1,36 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="339" viewBox="0 0 900 339">
-  <rect x="5" y="114" width="200" height="101" rx="14" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
-  <text x="105.0" y="158.935" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="bold" fill="#15334A" text-decoration="none">Игрок</text>
-  <text x="105.0" y="184.34500000000003" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="bold" fill="#15334A" text-decoration="none">человек</text>
-  <rect x="348" y="111" width="240" height="110" rx="14" fill="#15334A" stroke="#15334A" stroke-width="2" />
-  <text x="468.0" y="147.73000000000002" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="bold" fill="#FFFFFF" text-decoration="none">ОПТИМА</text>
-  <text x="468.0" y="173.14" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="bold" fill="#FFFFFF" text-decoration="none">обучающая</text>
-  <text x="468.0" y="198.55" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="bold" fill="#FFFFFF" text-decoration="none">система</text>
-  <rect x="721" y="12" width="174" height="88" rx="14" fill="#F3F4F7" stroke="#83919E" stroke-width="2" />
-  <text x="808.0" y="50.965" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#15334A" text-decoration="none">GitHub Pages</text>
-  <text x="808.0" y="73.95500000000001" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#15334A" text-decoration="none">хостинг</text>
-  <rect x="721" y="232" width="174" height="88" rx="14" fill="#F3F4F7" stroke="#83919E" stroke-width="2" />
-  <text x="808.0" y="270.965" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#15334A" text-decoration="none">Google Fonts</text>
-  <text x="808.0" y="293.955" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#15334A" text-decoration="none">веб-шрифты</text>
-  <polyline points="205,149 348,149" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="348,149 336.0,144.0 336.0,154.0" fill="#476071" />
-  <rect x="207.5" y="104.26" width="138" height="41.48" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="276.5" y="120.495" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">команды</text>
-  <text x="276.5" y="141.065" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">через UI</text>
-  <polyline points="348,202 205,202" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="205,202 217.0,207.0 217.0,197.0" fill="#476071" />
-  <rect x="207.5" y="177.63" width="138" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="276.5" y="193.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">отчёт в UI</text>
-  <polyline points="721,56 468,56 468,111" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="468,111 473.0,99.0 463.0,99.0" fill="#476071" />
-  <rect x="457.15999999999997" y="24.02" width="275.68" height="21.96" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="595.0" y="41.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="normal" fill="#476071" text-decoration="none">файлы игры · HTTPS</text>
-  <polyline points="721,276 468,276 468,221" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
-  <polygon points="468,221 463.0,233.0 473.0,233.0" fill="#476071" />
-  <rect x="440.4" y="290.02" width="305.2" height="21.96" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="593.0" y="307.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="normal" fill="#476071" text-decoration="none">CSS и шрифты · HTTPS</text>
-  <rect x="2.0" y="253.26" width="310" height="41.48" rx="0" fill="none" stroke="none" stroke-width="2" />
-  <text x="157.0" y="269.49499999999995" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#006962" text-decoration="none">Преподаватель обсуждает</text>
-  <text x="157.0" y="290.065" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#006962" text-decoration="none">отчёт вместе с игроком</text>
+  <rect x="5" y="114" width="200" height="101" rx="0" fill="#FFFFFF" stroke="#171717" stroke-width="1.8" />
+  <text x="105.0" y="158.935" text-anchor="middle" font-family="Times New Roman, serif" font-size="21" font-weight="bold" fill="#171717" text-decoration="none">Игрок</text>
+  <text x="105.0" y="184.34500000000003" text-anchor="middle" font-family="Times New Roman, serif" font-size="21" font-weight="bold" fill="#171717" text-decoration="none">человек</text>
+  <rect x="348" y="111" width="240" height="110" rx="0" fill="#EEEEEE" stroke="#171717" stroke-width="1.8" />
+  <text x="468.0" y="147.73000000000002" text-anchor="middle" font-family="Times New Roman, serif" font-size="21" font-weight="bold" fill="#171717" text-decoration="none">ОПТИМА</text>
+  <text x="468.0" y="173.14" text-anchor="middle" font-family="Times New Roman, serif" font-size="21" font-weight="bold" fill="#171717" text-decoration="none">обучающая</text>
+  <text x="468.0" y="198.55" text-anchor="middle" font-family="Times New Roman, serif" font-size="21" font-weight="bold" fill="#171717" text-decoration="none">система</text>
+  <rect x="721" y="12" width="174" height="88" rx="0" fill="#F7F7F7" stroke="#171717" stroke-width="1.8" />
+  <text x="808.0" y="50.965" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">GitHub Pages</text>
+  <text x="808.0" y="73.95500000000001" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">хостинг</text>
+  <rect x="721" y="232" width="174" height="88" rx="0" fill="#F7F7F7" stroke="#171717" stroke-width="1.8" />
+  <text x="808.0" y="270.965" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">Google Fonts</text>
+  <text x="808.0" y="293.955" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="bold" fill="#171717" text-decoration="none">веб-шрифты</text>
+  <polyline points="205,149 348,149" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="348,149 336.0,144.0 336.0,154.0" fill="#171717" />
+  <rect x="207.5" y="104.26" width="138" height="41.48" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="276.5" y="120.23" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">команды</text>
+  <text x="276.5" y="142.01" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">через UI</text>
+  <polyline points="348,202 205,202" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="205,202 217.0,207.0 217.0,197.0" fill="#171717" />
+  <rect x="207.5" y="177.63" width="138" height="20.74" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="276.5" y="194.12" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="normal" fill="#171717" text-decoration="none">отчёт в UI</text>
+  <polyline points="721,56 468,56 468,111" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="468,111 473.0,99.0 463.0,99.0" fill="#171717" />
+  <rect x="457.15999999999997" y="24.02" width="275.68" height="21.96" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="595.0" y="41.46" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="normal" fill="#171717" text-decoration="none">файлы игры · HTTPS</text>
+  <polyline points="721,276 468,276 468,221" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="468,221 463.0,233.0 473.0,233.0" fill="#171717" />
+  <rect x="440.4" y="290.02" width="305.2" height="21.96" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="593.0" y="307.46" text-anchor="middle" font-family="Times New Roman, serif" font-size="19" font-weight="normal" fill="#171717" text-decoration="none">CSS и шрифты · HTTPS</text>
+  <rect x="2.0" y="253.26" width="310" height="41.48" rx="0" fill="none" stroke="none" stroke-width="1.8" />
+  <text x="157.0" y="269.23" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="bold" fill="#171717" text-decoration="none">Преподаватель обсуждает</text>
+  <text x="157.0" y="291.01" text-anchor="middle" font-family="Times New Roman, serif" font-size="18" font-weight="bold" fill="#171717" text-decoration="none">отчёт вместе с игроком</text>
 </svg>
