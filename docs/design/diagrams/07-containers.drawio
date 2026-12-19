@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="07-containers" id="07-containers">
+    <mxGraphModel grid="1" gridSize="5" page="1" pageWidth="900" pageHeight="355">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="3" parent="1" value="GitHub Pages&#10;статика · вне системы" style="rounded=0;arcSize=18;fillColor=#F3F4F7;strokeColor=#83919E;strokeWidth=2;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=18;fontColor=#15334A;fontStyle=1;whiteSpace=nowrap;html=0;" vertex="1">
+          <mxGeometry x="20" y="18" width="262" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" value="Google Fonts&#10;внешний сервис" style="rounded=0;arcSize=18;fillColor=#F3F4F7;strokeColor=#83919E;strokeWidth=2;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=18;fontColor=#15334A;fontStyle=1;whiteSpace=nowrap;html=0;" vertex="1">
+          <mxGeometry x="618" y="18" width="262" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" value="Браузерное приложение&#10;TypeScript → JavaScript&#10;HTML, CSS, SVG" style="rounded=1;arcSize=18;fillColor=#15334A;strokeColor=#15334A;strokeWidth=2;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=19;fontColor=#FFFFFF;fontStyle=1;whiteSpace=nowrap;html=0;" vertex="1">
+          <mxGeometry x="5" y="210" width="310" height="119" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" value="localStorage&#10;хранилище браузера&#10;строковый ключ и JSON" style="rounded=1;arcSize=18;fillColor=#E4F6F1;strokeColor=#188778;strokeWidth=2;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=19;fontColor=#006962;fontStyle=1;whiteSpace=nowrap;html=0;" vertex="1">
+          <mxGeometry x="603" y="210" width="292" height="119" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" value="" style="endArrow=block;endFill=1;strokeColor=#476071;strokeWidth=2;dashed=0;rounded=0;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="90" y="103" as="sourcePoint" />
+            <mxPoint x="90" y="210" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8" parent="1" value="HTTPS&#10;HTML, JS, CSS" style="rounded=0;arcSize=18;fillColor=none;strokeColor=none;strokeWidth=2;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=17;fontColor=#476071;fontStyle=0;whiteSpace=nowrap;html=0;" vertex="1">
+          <mxGeometry x="90.39" y="121.26" width="191.22" height="41.48" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" value="" style="endArrow=block;endFill=1;strokeColor=#476071;strokeWidth=2;dashed=0;rounded=0;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="749" y="103" as="sourcePoint" />
+            <mxPoint x="258" y="210" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="749" y="174" />
+              <mxPoint x="258" y="174" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="10" parent="1" value="HTTPS · стили и файлы шрифтов" style="rounded=0;arcSize=18;fillColor=none;strokeColor=none;strokeWidth=2;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=17;fontColor=#476071;fontStyle=0;whiteSpace=nowrap;html=0;" vertex="1">
+          <mxGeometry x="294.87" y="137.63" width="414.26" height="20.74" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" value="" style="endArrow=block;endFill=1;strokeColor=#476071;strokeWidth=2;dashed=0;rounded=0;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="315" y="253" as="sourcePoint" />
+            <mxPoint x="603" y="253" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="12" parent="1" value="setItem · журнал JSON" style="rounded=0;arcSize=18;fillColor=none;strokeColor=none;strokeWidth=2;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=17;fontColor=#476071;fontStyle=0;whiteSpace=nowrap;html=0;" vertex="1">
+          <mxGeometry x="317.5" y="228.63" width="283" height="20.74" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="1" value="" style="endArrow=block;endFill=1;strokeColor=#476071;strokeWidth=2;dashed=0;rounded=0;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="603" y="307" as="sourcePoint" />
+            <mxPoint x="315" y="307" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="14" parent="1" value="getItem · JSON или null" style="rounded=0;arcSize=18;fillColor=none;strokeColor=none;strokeWidth=2;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=17;fontColor=#476071;fontStyle=0;whiteSpace=nowrap;html=0;" vertex="1">
+          <mxGeometry x="317.5" y="282.63" width="283" height="20.74" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

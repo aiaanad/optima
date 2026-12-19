@@ -1,0 +1,58 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="332" viewBox="0 0 900 332">
+  <rect x="70" y="40" width="160" height="63" rx="14" fill="#E4F6F1" stroke="#188778" stroke-width="2" />
+  <text x="150.0" y="78.64" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="bold" fill="#006962" text-decoration="none">map</text>
+  <rect x="370" y="40" width="160" height="63" rx="14" fill="#E4F6F1" stroke="#188778" stroke-width="2" />
+  <text x="450.0" y="78.64" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="bold" fill="#006962" text-decoration="none">pipe</text>
+  <rect x="670" y="40" width="160" height="63" rx="14" fill="#E4F6F1" stroke="#188778" stroke-width="2" />
+  <text x="750.0" y="78.64" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="bold" fill="#006962" text-decoration="none">geo</text>
+  <rect x="670" y="219" width="160" height="63" rx="14" fill="#E4F6F1" stroke="#188778" stroke-width="2" />
+  <text x="750.0" y="257.64" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="bold" fill="#006962" text-decoration="none">board</text>
+  <rect x="370" y="219" width="160" height="63" rx="14" fill="#15334A" stroke="#15334A" stroke-width="2" />
+  <text x="450.0" y="257.64" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="bold" fill="#FFFFFF" text-decoration="none">report</text>
+  <ellipse cx="14.0" cy="71.0" rx="8.0" ry="8.0" fill="#15334A" stroke="#15334A" stroke-width="2" />
+  <text x="14.0" y="76.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="normal" fill="#FFFFFF" text-decoration="none" />
+  <polyline points="23,71 70,71" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="70,71 58.0,66.0 58.0,76.0" fill="#476071" />
+  <polyline points="230,58 370,58" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="370,58 358.0,53.0 358.0,63.0" fill="#476071" />
+  <rect x="232.5" y="33.63" width="135" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="300.0" y="49.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">pad</text>
+  <polyline points="370,100 230,100" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="230,100 242.0,105.0 242.0,95.0" fill="#476071" />
+  <rect x="232.5" y="76.24" width="135" height="19.52" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="300.0" y="91.44" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="normal" fill="#476071" text-decoration="none">returnMap</text>
+  <polyline points="530,72 670,72" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="670,72 658.0,67.0 658.0,77.0" fill="#476071" />
+  <rect x="532.5" y="47.63" width="135" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="600.0" y="63.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">pay</text>
+  <polyline points="750,103 750,219" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="750,219 755.0,207.0 745.0,207.0" fill="#476071" />
+  <rect x="771.15" y="149.63" width="79.7" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="811.0" y="165.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">board</text>
+  <polyline points="670,235 530,235" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="530,235 542.0,240.0 542.0,230.0" fill="#476071" />
+  <rect x="532.5" y="210.63" width="135" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="600.0" y="226.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">submit</text>
+  <polyline points="530,278 670,278" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="670,278 658.0,273.0 658.0,283.0" fill="#476071" />
+  <rect x="532.5" y="253.63" width="135" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="600.0" y="269.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">retry:0</text>
+  <polyline points="455,219 455,150 688,150 688,103" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="688,103 683.0,115.0 693.0,115.0" fill="#476071" />
+  <rect x="510.21" y="123.63" width="107.58" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="564.0" y="139.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">retry:1</text>
+  <ellipse cx="148.0" cy="251.0" rx="14.0" ry="14.0" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
+  <text x="148.0" y="255.08" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="normal" fill="#15334A" text-decoration="none" />
+  <ellipse cx="148.0" cy="251.0" rx="7.0" ry="7.0" fill="#15334A" stroke="#15334A" stroke-width="2" />
+  <text x="148.0" y="255.08" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="normal" fill="#FFFFFF" text-decoration="none" />
+  <polyline points="370,251 163,251" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="163,251 175.0,256.0 175.0,246.0" fill="#476071" />
+  <rect x="165.5" y="226.63" width="202" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="266.5" y="242.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">back</text>
+  <rect x="45.0" y="159.48" width="330" height="39.04" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="210.0" y="174.76" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#006962" text-decoration="none">retry — после отказа, один раз</text>
+  <text x="210.0" y="194.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#006962" text-decoration="none">с «Перепроверкой»</text>
+  <rect x="369.96000000000004" y="300.24" width="456.08" height="19.52" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="598.0" y="315.44" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="normal" fill="#476071" text-decoration="none">submit — цикл завершён, cycles ≥ 1</text>
+</svg>

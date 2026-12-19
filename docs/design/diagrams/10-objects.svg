@@ -1,0 +1,53 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="349" viewBox="0 0 900 349">
+  <rect x="5" y="10" width="230" height="38" rx="0" fill="#E4F6F1" stroke="#188778" stroke-width="2" />
+  <text x="120.0" y="35.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#006962" text-decoration="underline">g : Game</text>
+  <rect x="5" y="48" width="230" height="70" rx="0" fill="#E4F6F1" stroke="#188778" stroke-width="2" />
+  <text x="120.0" y="78.495" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#006962" text-decoration="none">id = 1</text>
+  <text x="120.0" y="99.065" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#006962" text-decoration="none">credits = 250</text>
+  <rect x="335" y="10" width="230" height="38" rx="0" fill="#E4F6F1" stroke="#188778" stroke-width="2" />
+  <text x="450.0" y="35.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#006962" text-decoration="underline">a : Attempt</text>
+  <rect x="335" y="48" width="230" height="70" rx="0" fill="#E4F6F1" stroke="#188778" stroke-width="2" />
+  <text x="450.0" y="78.495" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#006962" text-decoration="none">stage = report</text>
+  <text x="450.0" y="99.065" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#006962" text-decoration="none">budget = 120,77</text>
+  <rect x="665" y="10" width="230" height="38" rx="0" fill="#E4F6F1" stroke="#188778" stroke-width="2" />
+  <text x="780.0" y="35.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#006962" text-decoration="underline">b : Board</text>
+  <rect x="665" y="48" width="230" height="70" rx="0" fill="#E4F6F1" stroke="#188778" stroke-width="2" />
+  <text x="780.0" y="78.495" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#006962" text-decoration="none">cycles = 2</text>
+  <text x="780.0" y="99.065" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#006962" text-decoration="none">temp = 7,82</text>
+  <rect x="5" y="226" width="230" height="38" rx="0" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
+  <text x="120.0" y="251.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15334A" text-decoration="underline">r : AcoState</text>
+  <rect x="5" y="264" width="230" height="70" rx="0" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
+  <text x="120.0" y="294.49499999999995" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">bestCost ≈ 179,688</text>
+  <text x="120.0" y="315.065" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">pipeSurcharge = 0</text>
+  <rect x="335" y="226" width="230" height="38" rx="0" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
+  <text x="450.0" y="251.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15334A" text-decoration="underline">p : KnownPoint</text>
+  <rect x="335" y="264" width="230" height="70" rx="0" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
+  <text x="450.0" y="294.49499999999995" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">s = 122,6943</text>
+  <text x="450.0" y="315.065" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">f ≈ 15,0599</text>
+  <rect x="665" y="226" width="230" height="38" rx="0" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
+  <text x="780.0" y="251.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15334A" text-decoration="underline">m : PlacedModule</text>
+  <rect x="665" y="264" width="230" height="70" rx="0" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
+  <text x="780.0" y="294.49499999999995" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">type = GREENHOUSE</text>
+  <text x="780.0" y="315.065" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">row = 0, col = 1</text>
+  <polyline points="235,75 335,75" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="335,75 323.0,70.0 323.0,80.0" fill="#476071" />
+  <rect x="237.5" y="50.63" width="95" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="285.0" y="66.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">active</text>
+  <polyline points="565,75 665,75" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="665,75 653.0,70.0 653.0,80.0" fill="#476071" />
+  <rect x="567.5" y="50.63" width="95" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="615.0" y="66.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">board</text>
+  <polyline points="370,118 370,173 120,173 120,226" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="120,226 125.0,214.0 115.0,214.0" fill="#476071" />
+  <rect x="216.09" y="141.63" width="51.82" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="242.0" y="157.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">aco</text>
+  <polyline points="486,118 486,226" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="486,226 491.0,214.0 481.0,214.0" fill="#476071" />
+  <rect x="487.24" y="161.63" width="121.52" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="548.0" y="177.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">known[2]</text>
+  <polyline points="780,118 780,226" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="780,226 785.0,214.0 775.0,214.0" fill="#476071" />
+  <rect x="780.0" y="162.24" width="120" height="19.52" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="840.0" y="177.44" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="normal" fill="#476071" text-decoration="none">modules[0]</text>
+</svg>

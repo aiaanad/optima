@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="381" viewBox="0 0 900 381">
+  <rect x="5" y="12" width="230" height="38" rx="0" fill="#E4F6F1" stroke="#188778" stroke-width="2" />
+  <text x="120.0" y="37.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#006962" text-decoration="none">Game  «type»</text>
+  <rect x="5" y="50" width="230" height="70" rx="0" fill="#E4F6F1" stroke="#188778" stroke-width="2" />
+  <text x="120.0" y="80.495" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#006962" text-decoration="none">id: number</text>
+  <text x="120.0" y="101.065" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#006962" text-decoration="none">steps: string[]</text>
+  <rect x="335" y="12" width="230" height="38" rx="0" fill="#E4F6F1" stroke="#188778" stroke-width="2" />
+  <text x="450.0" y="37.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#006962" text-decoration="none">Attempt  «type»</text>
+  <rect x="335" y="50" width="230" height="70" rx="0" fill="#E4F6F1" stroke="#188778" stroke-width="2" />
+  <text x="450.0" y="80.495" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#006962" text-decoration="none">stage: string</text>
+  <text x="450.0" y="101.065" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#006962" text-decoration="none">budget: number</text>
+  <rect x="665" y="12" width="230" height="38" rx="0" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
+  <text x="780.0" y="37.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15334A" text-decoration="none">Board  «interface»</text>
+  <rect x="665" y="50" width="230" height="70" rx="0" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
+  <text x="780.0" y="80.495" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">temp: number</text>
+  <text x="780.0" y="101.065" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">cycles: number</text>
+  <rect x="5" y="252" width="230" height="38" rx="0" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
+  <text x="120.0" y="277.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15334A" text-decoration="none">AcoState</text>
+  <rect x="5" y="290" width="230" height="70" rx="0" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
+  <text x="120.0" y="320.49499999999995" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">bestCost: number</text>
+  <text x="120.0" y="341.065" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">pipeSurcharge: number</text>
+  <rect x="335" y="252" width="230" height="38" rx="0" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
+  <text x="450.0" y="277.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15334A" text-decoration="none">KnownPoint</text>
+  <rect x="335" y="290" width="230" height="70" rx="0" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
+  <text x="450.0" y="320.49499999999995" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">s: number</text>
+  <text x="450.0" y="341.065" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">f: number</text>
+  <rect x="665" y="252" width="230" height="38" rx="0" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
+  <text x="780.0" y="277.12" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15334A" text-decoration="none">PlacedModule</text>
+  <rect x="665" y="290" width="230" height="70" rx="0" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
+  <text x="780.0" y="320.49499999999995" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">row, col: number</text>
+  <text x="780.0" y="341.065" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#15334A" text-decoration="none">locked: boolean</text>
+  <polyline points="235,83 335,83" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="335,83 323.0,78.0 323.0,88.0" fill="#476071" />
+  <rect x="237.5" y="38.260000000000005" width="95" height="41.48" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="285.0" y="54.495000000000005" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">active</text>
+  <text x="285.0" y="75.065" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">0..1</text>
+  <polyline points="565,83 665,83" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="665,83 653.0,78.0 653.0,88.0" fill="#476071" />
+  <rect x="567.5" y="38.260000000000005" width="95" height="41.48" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="615.0" y="54.495000000000005" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">board</text>
+  <text x="615.0" y="75.065" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">0..1</text>
+  <polyline points="370,120 370,173 120,173 120,252" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="120,252 125.0,240.0 115.0,240.0" fill="#476071" />
+  <rect x="165.3" y="139.63" width="149.4" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="240.0" y="155.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">aco   0..1</text>
+  <polyline points="486,120 486,252" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="486,252 491.0,240.0 481.0,240.0" fill="#476071" />
+  <rect x="508.15" y="166.26" width="79.7" height="41.48" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="548.0" y="182.495" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">known</text>
+  <text x="548.0" y="203.065" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">0..*</text>
+  <polyline points="780,120 780,252" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="780,252 785.0,240.0 775.0,240.0" fill="#476071" />
+  <rect x="792.21" y="166.26" width="107.58" height="41.48" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="846.0" y="182.495" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">modules</text>
+  <text x="846.0" y="203.065" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">0..*</text>
+</svg>

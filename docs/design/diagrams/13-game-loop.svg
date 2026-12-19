@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="345" viewBox="0 0 920 345">
+  <rect x="4" y="15" width="224" height="84" rx="14" fill="#15334A" stroke="#15334A" stroke-width="2" />
+  <text x="116.0" y="52.23" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#FFFFFF" text-decoration="none">Заказ</text>
+  <text x="116.0" y="74.01" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#FFFFFF" text-decoration="none">условия клиента</text>
+  <rect x="338" y="15" width="224" height="84" rx="14" fill="#ECF3FA" stroke="#38709A" stroke-width="2" />
+  <text x="450.0" y="52.23" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15334A" text-decoration="none">Решения игрока</text>
+  <text x="450.0" y="74.01" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15334A" text-decoration="none">карта → терраса</text>
+  <rect x="672" y="15" width="224" height="84" rx="14" fill="#15334A" stroke="#15334A" stroke-width="2" />
+  <text x="784.0" y="52.23" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#FFFFFF" text-decoration="none">Отчёт</text>
+  <text x="784.0" y="74.01" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#FFFFFF" text-decoration="none">четыре критерия</text>
+  <rect x="672" y="196" width="224" height="84" rx="14" fill="#FFF1DA" stroke="#C78235" stroke-width="2" />
+  <text x="784.0" y="233.23000000000002" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#95441B" text-decoration="none">Разбор отказа</text>
+  <text x="784.0" y="255.01" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#95441B" text-decoration="none">причина и гипотеза</text>
+  <rect x="4" y="196" width="224" height="84" rx="14" fill="#E4F6F1" stroke="#188778" stroke-width="2" />
+  <text x="116.0" y="233.23000000000002" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#006962" text-decoration="none">Мастерская</text>
+  <text x="116.0" y="255.01" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#006962" text-decoration="none">прогресс и архив</text>
+  <polyline points="228,68 338,68" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="338,68 326.0,63.0 326.0,73.0" fill="#476071" />
+  <rect x="230.5" y="43.63" width="105" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="283.0" y="59.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">старт</text>
+  <polyline points="562,68 672,68" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="672,68 660.0,63.0 660.0,73.0" fill="#476071" />
+  <rect x="564.5" y="43.63" width="105" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="617.0" y="59.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">сдача</text>
+  <polyline points="784,99 784,196" fill="none" stroke="#95441B" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="784,196 789.0,184.0 779.0,184.0" fill="#95441B" />
+  <rect x="798.15" y="135.63" width="79.7" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="838.0" y="151.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#95441B" text-decoration="none">отказ</text>
+  <polyline points="672,237 451,237 451,99" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="451,99 446.0,111.0 456.0,111.0" fill="#476071" />
+  <rect x="463.39" y="205.63" width="191.22" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="559.0" y="221.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">повтор заказа</text>
+  <polyline points="896,72 915,72 915,325 116,325 116,280" fill="none" stroke="#006962" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="116,280 111.0,292.0 121.0,292.0" fill="#006962" />
+  <rect x="339.15" y="297.63" width="79.7" height="20.74" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="379.0" y="313.78" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#006962" text-decoration="none">успех</text>
+  <polyline points="89,196 89,99" fill="none" stroke="#476071" stroke-width="2.3" stroke-dasharray="none" />
+  <polygon points="89,99 84.0,111.0 94.0,111.0" fill="#476071" />
+  <rect x="121.18" y="124.26" width="93.64" height="41.48" rx="0" fill="none" stroke="none" stroke-width="2" />
+  <text x="168.0" y="140.495" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">выбор</text>
+  <text x="168.0" y="161.065" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#476071" text-decoration="none">заказа</text>
+</svg>
